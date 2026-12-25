@@ -81,8 +81,54 @@ void FormulaRain::resize(int width, int height) {
   rows_ = h_ / CELL_H; if (rows_ > MAX_ROWS) rows_ = MAX_ROWS;
   for (auto& col : cells_) for (auto& cell : col) cell = Cell();
   for (int c = 0; c < cols_; c++) {
-    fill(columns_[c]);
-    columns_[c].due = time_ + random(2500);   // Spalten starten versetzt
+    Column& col = columns_[c];
+    col = Column();
+    if (falling()) {                          // Bild gleich füllen, jede Spalte an anderer Stelle
+      col.stepMs = FALL_MIN_MS + random(FALL_MAX_MS - FALL_MIN_MS + 1);
+      for (int i = 3 * MAX_ROWS + int(random(2 * MAX_ROWS)); i > 0; i--) feed(c);
+    } else {
+      fill(col);
+      col.due = time_ + random(2500);         // Spalten starten versetzt
+    }
+  }
+}
+
+// ---- Formeln laufen hinunter ------------------------------------------------
+// Schiebt eine Spalte um ein Feld nach unten. Oben kommt nach: die Formel vom letzten Zeichen
+// an, dann ihr Schweif, dann die nächste Formel.
+void FormulaRain::feed(int c) {
+  Column& col = columns_[c];
+  for (int r = usedRows() - 1; r > 0; r--) cells_[c][r] = cells_[c][r - 1];
+  Cell& cell = cells_[c][0];
+  cell = Cell();
+  cell.lit = true;
+  if (!col.left && !col.gap) {
+    const int i = pick(rows_);
+    if (i >= 0) {
+      col.left = parse(FORMULAS[i].text, col.next, MAX_ROWS);
+      cell.tip = true;
+    }
+    // Eine Formel je Spalte: Abstand größer als das Bild. Mehrere: je nach Dichte
+    col.gap  = set_[P_MULTI] ? 2 + int(random(uint32_t(1 + rows_ * (100 - set_[P_DENSITY]) / 100))) : rows_ + 2;
+    col.dist = 0;
+  }
+  if (col.left) {
+    cell.token = col.next[--col.left];
+  } else {
+    if (col.gap) col.gap--;
+    if (col.dist < 255) col.dist++;
+    cell.dist = uint8_t(col.dist);
+    rollWire(cell.token);
+  }
+}
+
+void FormulaRain::updateFall(uint32_t dt) {
+  for (int c = 0; c < cols_; c++) {
+    columns_[c].due += dt;                    // hier: Zeit seit dem letzten ganzen Feld
+    while (columns_[c].due >= columns_[c].stepMs) {
+      columns_[c].due -= columns_[c].stepMs;
+      feed(c);
+    }
   }
 }
 
@@ -136,11 +182,12 @@ void FormulaRain::set(int param, long value) {
   if (param < 0 || param >= PARAM_COUNT) return;
   const int before = set_[param];
   set_.set(param, value);
+  if (param == P_FALL && set_[param] != before) resize(w_, h_);
   if (param != P_SYMBOLS || set_[param] == before) return;
   for (int c = 0; c < cols_; c++)               // gleich sichtbar, nicht erst im nächsten Durchgang
-    for (int r = 0; r < rows_; r++) {
+    for (int r = 0; r < usedRows(); r++) {
       if (cells_[c][r].token.wire >= 0) rollWire(cells_[c][r].token);
-      if (columns_[c].next[r].wire >= 0) rollWire(columns_[c].next[r]);
+      if (r < rows_ && columns_[c].next[r].wire >= 0) rollWire(columns_[c].next[r]);
     }
 }
 
@@ -150,14 +197,17 @@ void FormulaRain::update(uint32_t now) {
   lastNow_ = now;
   if (paused_) return;
   if (dt > 200) dt = 200;                       // z. B. Browser-Tab war im Hintergrund
-  time_ += dt * uint32_t(set_[P_SPEED]) / 100;
+  const uint32_t scaled = dt * uint32_t(set_[P_SPEED]) / 100;
+  time_ += scaled;
 
   // Wie im Film: Schaltzeichen wechseln zufällig, unabhängig vom Tempo. Formeln bleiben stehen.
   if (set_[P_SWAP])
     for (int c = 0; c < cols_; c++)
-      for (int r = 0; r < rows_; r++)
+      for (int r = 0; r < usedRows(); r++)
         if (cells_[c][r].lit && cells_[c][r].token.wire >= 0 && random(10000) < dt * uint32_t(set_[P_SWAP]))
           rollWire(cells_[c][r].token);
+
+  if (falling()) { updateFall(scaled); return; }
 
   for (int c = 0; c < cols_; c++) {
     Column& col = columns_[c];
@@ -192,7 +242,7 @@ void FormulaRain::update(uint32_t now) {
 int FormulaRain::formulasIn(int col) const {
   int n = 0;
   bool text = false;
-  for (int r = 0; r < rows_; r++) {
+  for (int r = 0; r < usedRows(); r++) {
     const bool t = cells_[col][r].lit && cells_[col][r].token.wire < 0;
     n += t && !text;
     text = t;
@@ -213,10 +263,11 @@ void FormulaRain::buildPalette() {
 }
 
 // Zeichen mit 4 Bit Deckkraft je Pixel, level 0..63
-void FormulaRain::drawGlyph(uint16_t* buf, int stride, const uint8_t* bits, int gw, int gh,
+void FormulaRain::drawGlyph(uint16_t* buf, int stride, int height, const uint8_t* bits, int gw, int gh,
                             int x, int y, int level, const uint16_t* pal) {
   int i = 0;
   for (int yy = 0; yy < gh; yy++) {
+    if (y + yy < 0 || y + yy >= height) { i += gw; continue; }   // oben und unten angeschnitten
     uint16_t* row = buf + (y + yy) * stride + x;
     for (int xx = 0; xx < gw; xx++, i++) {
       const int a = (i & 1) ? bits[i >> 1] & 15 : bits[i >> 1] >> 4;
@@ -228,7 +279,7 @@ void FormulaRain::drawGlyph(uint16_t* buf, int stride, const uint8_t* bits, int 
 // Senkrechte Leitung von y0 bis vor y1, in der Mitte ggf. ein Schaltzeichen
 void FormulaRain::drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const uint16_t* pal, int level) const {
   const int top = y0 + (y1 - y0 - SYMBOL_H) / 2;
-  for (int y = y0; y < y1; y++) {
+  for (int y = y0 < 0 ? 0 : y0; y < y1 && y < h_; y++) {
     uint16_t* row = buf + y * w_ + x;
     const int s = y - top;
     if (wire > 0 && s >= 0 && s < SYMBOL_H) {
@@ -263,6 +314,29 @@ int FormulaRain::wireGlow(int c, int r, int peak, int dark) const {
   return level;
 }
 
+// Ein Feld, y0 bis vor y1
+void FormulaRain::drawCell(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level, int white) const {
+  const uint16_t* pal = palette_[white];
+  if (t.wire >= 0) { drawWire(buf, x0 + (CELL_W - SYMBOL_W) / 2, y0, y1, t.wire, pal, level); return; }
+  y0 += (y1 - y0 - CELL_H) / 2;
+  if (t.base >= 0) {
+    const bool idx = t.sub >= 0 || t.sup >= 0;
+    const int  x   = x0 + (idx ? 0 : (CELL_W - FONT_BIG_W) / 2);
+    drawGlyph(buf, w_, h_, FONT_BIG[t.base], FONT_BIG_W, FONT_BIG_H, x, y0, level, pal);
+    const int xs = x0 + CELL_W - FONT_SMALL_W;
+    if (t.sub >= 0) drawGlyph(buf, w_, h_, FONT_SMALL[t.sub], FONT_SMALL_W, FONT_SMALL_H, xs, y0 + CELL_H - FONT_SMALL_H, level, pal);
+    if (t.sup >= 0) drawGlyph(buf, w_, h_, FONT_SMALL[t.sup], FONT_SMALL_W, FONT_SMALL_H, xs, y0, level, pal);
+    return;
+  }
+  int n = 0;
+  while (n < 3 && t.small[n] >= 0) n++;
+  const int width = n * FONT_SMALL_W - (n == 3);               // drei Zeichen: 17 px
+  for (int k = 0; k < n; k++) {
+    const int x = x0 + (CELL_W - width) / 2 + k * FONT_SMALL_W - (n == 3 && k == 2);
+    drawGlyph(buf, w_, h_, FONT_SMALL[t.small[k]], FONT_SMALL_W, FONT_SMALL_H, x, y0 + 2, level, pal);
+  }
+}
+
 void FormulaRain::render(uint16_t* buf) const {
   for (int i = 0, n = w_ * h_; i < n; i++) buf[i] = 0;
 
@@ -273,6 +347,20 @@ void FormulaRain::render(uint16_t* buf) const {
 
   for (int c = 0; c < cols_; c++) {
     const int x0 = c * w_ / cols_ + (w_ / cols_ - CELL_W) / 2;
+    if (falling()) {                            // pixelweise verschoben, unterstes Zeichen weiß
+      const int pitch = h_ / rows_, tail = set_[P_TAIL];
+      const int off = int(columns_[c].due * uint32_t(pitch) / columns_[c].stepMs) - pitch;
+      for (int r = 0; r < usedRows(); r++) {
+        const Cell& cell = cells_[c][r];
+        int level = bright;
+        if (cell.token.wire >= 0) {
+          if (!wireLevel || (cell.token.wire == 0 && !set_[P_WIRE])) continue;
+          level = cell.dist > tail ? dark : dark + (wireLevel - dark) * (tail + 1 - cell.dist) / tail;
+        }
+        if (level) drawCell(buf, cell.token, x0, off + r * pitch, off + (r + 1) * pitch, level, cell.tip ? 7 : 0);
+      }
+      continue;
+    }
     for (int r = 0; r < rows_; r++) {
       const Cell& cell = cells_[c][r];
       if (!cell.lit) continue;
@@ -296,28 +384,7 @@ void FormulaRain::render(uint16_t* buf) const {
         const int rest = age < holdMs + fadeMs ? int((holdMs + fadeMs - age) * 63 / fadeMs) : 0;
         level = glow + (bright - glow) * rest * rest / (63 * 63);
       }
-      const uint16_t* pal = palette_[white];
-
-      const int y0 = r * h_ / rows_ + (h_ / rows_ - CELL_H) / 2;
-      const Token& t = cell.token;
-      if (t.wire >= 0) {
-        drawWire(buf, x0 + (CELL_W - SYMBOL_W) / 2, r * h_ / rows_, (r + 1) * h_ / rows_, t.wire, pal, level);
-      } else if (t.base >= 0) {
-        const bool idx = t.sub >= 0 || t.sup >= 0;
-        const int  x   = x0 + (idx ? 0 : (CELL_W - FONT_BIG_W) / 2);
-        drawGlyph(buf, w_, FONT_BIG[t.base], FONT_BIG_W, FONT_BIG_H, x, y0, level, pal);
-        const int xs = x0 + CELL_W - FONT_SMALL_W;
-        if (t.sub >= 0) drawGlyph(buf, w_, FONT_SMALL[t.sub], FONT_SMALL_W, FONT_SMALL_H, xs, y0 + CELL_H - FONT_SMALL_H, level, pal);
-        if (t.sup >= 0) drawGlyph(buf, w_, FONT_SMALL[t.sup], FONT_SMALL_W, FONT_SMALL_H, xs, y0, level, pal);
-      } else {
-        int n = 0;
-        while (n < 3 && t.small[n] >= 0) n++;
-        const int width = n * FONT_SMALL_W - (n == 3);       // drei Zeichen: 17 px
-        for (int k = 0; k < n; k++) {
-          const int x = x0 + (CELL_W - width) / 2 + k * FONT_SMALL_W - (n == 3 && k == 2);
-          drawGlyph(buf, w_, FONT_SMALL[t.small[k]], FONT_SMALL_W, FONT_SMALL_H, x, y0 + 2, level, pal);
-        }
-      }
+      drawCell(buf, cell.token, x0, r * h_ / rows_, (r + 1) * h_ / rows_, level, white);
     }
   }
 }

@@ -34,7 +34,9 @@ int main() {
   // Zehn Minuten Regen je Displaygröße; Wächter vor und hinter dem Bild
   static FormulaRain rain;
   const int sizes[][2] = {{170, 320}, {320, 170}};
+  for (int fall = 0; fall <= 1; fall++)
   for (auto& s : sizes) {
+    rain.set(P_FALL, fall);
     const int n = s[0] * s[1];
     std::vector<uint16_t> buf(n + 2000, 0xDEAD);
     rain.begin(s[0], s[1], 42, false);
@@ -55,7 +57,7 @@ int main() {
         bool any = false;
         for (int y = r * s[1] / rain.rows(); y < (r + 1) * s[1] / rain.rows(); y++)
           for (int x = c * s[0] / rain.cols(); x < (c + 1) * s[0] / rain.cols(); x++) any |= buf[1000 + y * s[0] + x] != 0;
-        CHECK(any, "Lücke in Spalte %d, Zeile %d", c, r);
+        CHECK(any || fall, "Lücke in Spalte %d, Zeile %d", c, r);
       }
     for (int k = 0; k < 1000; k++) CHECK(buf[k] == 0xDEAD && buf[1000 + n + k] == 0xDEAD, "außerhalb des Bilds gezeichnet");
     const double pct = 100.0 * lit / frames / n;
@@ -93,6 +95,7 @@ int main() {
     run();
   }
 
+  rain.set(P_FALL, 0);
   // Tropfen: über der Formel hell und nach oben dunkler, darunter dunkel
   for (int multi = 0; multi <= 1; multi++) {
     std::vector<uint16_t> img(170 * 320);
@@ -153,20 +156,23 @@ int main() {
     rain.set(P_SWAP, 5);
   }
 
-  // Eine oder mehrere Formeln je Spalte
+  // Eine oder mehrere Formeln je Spalte, stehend und laufend
+  for (int fall = 0; fall <= 1; fall++)
   for (int multi = 0; multi <= 1; multi++) {
     int most = 0, empty = 0, n = 0;
     rain.set(P_MULTI, multi);
+    rain.set(P_FALL, fall);
     rain.resize(170, 320);
     for (int i = 0; i < 6000; i++) {
       static uint32_t t = 0;
       rain.update(t += 100);
       if (i > 300) for (int c = 0; c < rain.cols(); c++) { const int k = rain.formulasIn(c); most = k > most ? k : most; empty += !k; n++; }
     }
-    printf("%s: höchstens %d je Spalte, %.0f %% der Zeit leer\n", multi ? "Mehrere" : "Eine", most, 100.0 * empty / n);
+    printf("%s, %s: höchstens %d je Spalte, %.0f %% der Zeit leer\n", fall ? "laufend" : "stehend", multi ? "Mehrere" : "Eine", most, 100.0 * empty / n);
     CHECK(multi ? most > 1 : most == 1, "Formeln je Spalte: %d", most);
-    CHECK(empty < n / 4, "Spalten zu oft ohne Formel");
+    CHECK(empty < n / (fall && !multi ? 2 : 4), "Spalten zu oft ohne Formel");
   }
+  rain.set(P_FALL, 0);
   rain.resize(320, 170);
 
   // Nur Grün und Weiß: der Grünanteil ist überall mindestens so hoch wie Rot und Blau

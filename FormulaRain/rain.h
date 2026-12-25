@@ -42,11 +42,14 @@ private:
     Token    token;
     bool     lit = false;
     uint32_t since = 0;
+    uint8_t  dist = 0;             // nur beim Hinunterlaufen: Abstand zur Formel darunter
+    bool     tip = false;          // ... unterstes Zeichen der Formel
   };
   struct Column {
     Token    next[MAX_ROWS];       // Inhalt des laufenden Durchgangs
     int      head = 0;             // nächste Zeile, die geschrieben wird
     uint32_t stepMs = 100, due = 0;
+    int      left = 0, gap = 0, dist = 0;   // nur beim Hinunterlaufen: was oben als Nächstes kommt
     uint32_t lastText = 0;         // wann zuletzt ein Formelzeichen geschrieben wurde
   };
 
@@ -54,10 +57,15 @@ private:
   void fill(Column& c);
   void rollWire(Token& t);
   int  pick(int maxLen);
+  bool falling() const { return set_[P_FALL] != 0; }
+  int  usedRows() const { return falling() ? rows_ + 2 : rows_; }
+  void feed(int c);
+  void updateFall(uint32_t dt);
+  void drawCell(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level, int white) const;
   void buildPalette();
   int  wireGlow(int c, int r, int peak, int dark) const;
   void drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const uint16_t* pal, int level) const;
-  static void drawGlyph(uint16_t* buf, int stride, const uint8_t* bits, int gw, int gh,
+  static void drawGlyph(uint16_t* buf, int stride, int height, const uint8_t* bits, int gw, int gh,
                         int x, int y, int level, const uint16_t* pal);
 
   int      w_ = 0, h_ = 0, cols_ = 0, rows_ = 0;
@@ -66,7 +74,7 @@ private:
   Settings set_;
   uint32_t rng_ = 1, lastNow_ = 0, time_ = 0, useCounter_ = 0;
   bool     started_ = false;
-  Cell     cells_[MAX_COLS][MAX_ROWS];
+  Cell     cells_[MAX_COLS][MAX_ROWS + 2];   // beim Hinunterlaufen je ein Feld über und unter dem Bild
   Column   columns_[MAX_COLS];
   uint16_t palette_[8][64];  // Grün: [Weißanteil][Helligkeit]
 };
