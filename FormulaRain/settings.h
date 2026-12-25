@@ -5,7 +5,7 @@
 #include <string.h>
 
 enum Param : uint8_t {
-  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_TAIL, P_BELOW, P_SWAP, P_FALL, P_MULTI, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_HOLD, P_FADE,
+  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_TAIL, P_BELOW, P_SWAP, P_FALL, P_MULTI, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_HOLD, P_FADE, P_LINGER,
   P_FIELDS, P_ROTATION, P_BACKLIGHT, PARAM_COUNT
 };
 
@@ -17,7 +17,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"wire",       0,   1,   1},   // reine Leitung zeichnen
   {"tail",       0,  16,   6},   // Schweif über der Formel, Anzahl Felder
   {"below",      0, 100,  10},   // Helligkeit unter der Formel, % (nie heller als symlight)
-  {"swap",       0,  50,   5},   // Schaltzeichen wechseln, je Feld im Schnitt so oft in 10 s; 0 = nie
+  {"change",     2, 101,  20},   // Schaltzeichen wechselt im Schnitt nach so viel 0,1 s; 101 = nie
   {"fall",       0,   1,   0},   // 0 = Formeln stehen, das Licht läuft hinunter; 1 = Formeln laufen hinunter
   {"multi",      0,   1,   1},   // 0 = höchstens eine Formel je Spalte, 1 = mehrere
   {"density",    0, 100,  70},   // Formeldichte bei mehreren, %: weniger Formeln = mehr Platz für Schaltzeichen
@@ -26,6 +26,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"speed",     25, 300, 100},   // Tempo, %
   {"hold",       5, 100,  26},   // Formel bleibt hell, 0,1 s
   {"fade",       2,  60,  22},   // Formel verblasst, 0,1 s
+  {"linger",     0, 100,  30},   // oberer Teil des Tropfens leuchtet so viel länger nach, 0,1 s
   {"fields",     1,  15,  15},   // Fachgebiete, ein Bit je Field (formulas.h)
   {"rotation",   0,   3,   0},   // Drehung in 90°-Schritten
   {"backlight",  5, 100,  78},   // Display-Beleuchtung, %

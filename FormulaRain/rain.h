@@ -55,6 +55,7 @@ private:
 
   uint32_t random(uint32_t n);     // 0 .. n-1
   void fill(Column& c);
+  uint32_t dropMs() const;
   void rollWire(Token& t);
   int  pick(int maxLen);
   bool falling() const { return set_[P_FALL] != 0; }
@@ -63,7 +64,7 @@ private:
   void updateFall(uint32_t dt);
   void drawCell(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level, int white) const;
   void buildPalette();
-  int  wireGlow(int c, int r, int peak, int dark) const;
+  int  dropLevel(int c, int r, int bright, int glow, int peak, int dark) const;
   void drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const uint16_t* pal, int level) const;
   static void drawGlyph(uint16_t* buf, int stride, int height, const uint8_t* bits, int gw, int gh,
                         int x, int y, int level, const uint16_t* pal);

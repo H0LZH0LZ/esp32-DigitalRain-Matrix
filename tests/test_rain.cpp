@@ -126,12 +126,53 @@ int main() {
     CHECK(a[0] > 1.8 * a[3], "unter der Formel nicht dunkler als darüber");
   }
 
+  // Ein Tropfen erlischt von unten nach oben
+  {
+    std::vector<uint16_t> img(170 * 320);
+    rain.set(P_MULTI, 0);
+    rain.resize(170, 320);
+    auto peak = [&](int c, int r) {
+      int m = 0;
+      for (int y = r * 20; y < r * 20 + 20; y++)
+        for (int x = c * 17; x < c * 17 + 17; x++) { const int g = (img[y * 170 + x] >> 5) & 63; m = g > m ? g : m; }
+      return m;
+    };
+    long topLonger = 0, bottomLonger = 0, darkFrames = 0;
+    static uint32_t t = 0;
+    for (int i = 0; i < 6000; i++) {
+      rain.update(t += 100);
+      rain.render(img.data());
+      int brightCols = 0;
+      for (int c = 0; c < rain.cols(); c++) {
+        bool bright = false;
+        for (int r = 0; r < rain.rows(); r++) bright |= rain.wireAt(c, r) < 0 && peak(c, r) > 30;
+        brightCols += bright;
+      }
+      darkFrames += i > 150 && brightCols < 3;
+      for (int c = 0; c < rain.cols(); c++) {
+        int a = 0;
+        while (a < rain.rows() && rain.wireAt(c, a) >= 0) a++;
+        int b = a;
+        while (b + 1 < rain.rows() && rain.wireAt(c, b + 1) < 0) b++;
+        if (b >= rain.rows() || b - a < 4) continue;
+        const int top = peak(c, a), bottom = peak(c, b);
+        topLonger += top > bottom + 5;
+        bottomLonger += bottom > top + 5;
+      }
+    }
+    printf("Nachleuchten: oben heller %ld, unten heller %ld Bilder\n", topLonger, bottomLonger);
+    printf("Fast dunkel (weniger als 3 helle Spalten): %.1f %% der Zeit\n", darkFrames / 58.5);
+    CHECK(darkFrames < 120, "Spalten laufen zu gleichzeitig");
+    CHECK(topLonger > 20 * (bottomLonger + 1), "oberer Teil leuchtet nicht länger nach");
+    rain.set(P_MULTI, 1);
+  }
+
   // Schaltzeichen wechseln so oft wie eingestellt
   {
     rain.resize(170, 320);
     rain.set(P_SYMBOLS, 100);
     double perSecond[3];
-    const int rates[3] = {0, 5, 50};
+    const int rates[3] = {101, 20, 2};
     for (int k = 0; k < 3; k++) {
       rain.set(P_SWAP, rates[k]);
       static uint32_t t = 0;
@@ -153,7 +194,7 @@ int main() {
     CHECK(perSecond[1] - perSecond[0] > 0.4 && perSecond[1] - perSecond[0] < 0.6, "Wechsel normal");
     CHECK(perSecond[2] > 4 && perSecond[2] < 6, "Wechsel schnell");
     rain.set(P_SYMBOLS, 85);
-    rain.set(P_SWAP, 5);
+    rain.set(P_SWAP, 20);
   }
 
   // Eine oder mehrere Formeln je Spalte, stehend und laufend

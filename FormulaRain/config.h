@@ -2,7 +2,7 @@
 #pragma once
 #include <stdint.h>
 
-#define FIRMWARE_VERSION "1.8.0"
+#define FIRMWARE_VERSION "1.9.0"
 
 static constexpr const char* AP_NAME  = "Formelregen";   // Setup-WLAN
 static constexpr const char* HOSTNAME = "formelregen";   // http://formelregen.local

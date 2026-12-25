@@ -34,7 +34,7 @@ window.RainView = function (cv) {
     ex.set(idx[key], value);
     if (key === 'rotation' && value !== rot) {
       rot = value; W = rot % 2 ? 320 : 170; H = rot % 2 ? 170 : 320;
-      ex.resize(W, H); skip(6000);
+      ex.resize(W, H); skip(10000);
     } else { draw(); }
   };
   self.params = function () {   // {Schlüssel: [Wert, kleinster, größter, Standard]} wie /api/config
@@ -50,7 +50,7 @@ window.RainView = function (cv) {
     if (ex._initialize) { ex._initialize(); }
     for (var i = 0; i < ex.params(); i++) { idx[self.str(ex.key(i))] = i; }
     ex.begin(W, H, (Math.random() * 4294967295) >>> 0);
-    skip(6000);
+    skip(10000);
     var last = performance.now(), visible = true;
     if (window.IntersectionObserver) {
       new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; }).observe(cv);

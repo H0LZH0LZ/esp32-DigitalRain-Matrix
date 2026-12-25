@@ -75,6 +75,11 @@ void FormulaRain::begin(int width, int height, uint32_t seed, bool swapBytes) {
   resize(width, height);
 }
 
+// So lange steht ein Tropfen, bevor der nächste kommt. Nach 2/3 der Zeit ist er fast verblasst.
+uint32_t FormulaRain::dropMs() const {
+  return uint32_t(set_[P_HOLD]) * 100 + uint32_t(set_[P_FADE] + (set_[P_MULTI] ? 0 : set_[P_LINGER])) * 200 / 3;
+}
+
 void FormulaRain::resize(int width, int height) {
   w_ = width; h_ = height;
   cols_ = w_ / CELL_W; if (cols_ > MAX_COLS) cols_ = MAX_COLS;
@@ -88,7 +93,10 @@ void FormulaRain::resize(int width, int height) {
       for (int i = 3 * MAX_ROWS + int(random(2 * MAX_ROWS)); i > 0; i--) feed(c);
     } else {
       fill(col);
-      col.due = time_ + random(2500);         // Spalten starten versetzt
+      // Starts gleichmäßig über einen Durchgang verteilt, in gemischter Reihenfolge: sonst
+      // wären alle Spalten gleichzeitig hell und gleichzeitig dunkel
+      const uint32_t slot = (uint32_t(rows_) * (STEP_MIN_MS + STEP_MAX_MS) / 2 + dropMs()) / uint32_t(cols_);
+      col.due = time_ + slot * (uint32_t(c) * 7 % uint32_t(cols_)) + random(slot);
     }
   }
 }
@@ -201,10 +209,10 @@ void FormulaRain::update(uint32_t now) {
   time_ += scaled;
 
   // Wie im Film: Schaltzeichen wechseln zufällig, unabhängig vom Tempo. Formeln bleiben stehen.
-  if (set_[P_SWAP])
+  if (set_[P_SWAP] < PARAMS[P_SWAP].max)
     for (int c = 0; c < cols_; c++)
       for (int r = 0; r < usedRows(); r++)
-        if (cells_[c][r].lit && cells_[c][r].token.wire >= 0 && random(10000) < dt * uint32_t(set_[P_SWAP]))
+        if (cells_[c][r].lit && cells_[c][r].token.wire >= 0 && random(uint32_t(set_[P_SWAP]) * 100) < dt)
           rollWire(cells_[c][r].token);
 
   if (falling()) { updateFall(scaled); return; }
@@ -231,10 +239,9 @@ void FormulaRain::update(uint32_t now) {
       col.head++;
       if (col.head < rows_) { col.due += col.stepMs; continue; }
       col.due += PAUSE_MIN_MS + random(PAUSE_MAX_MS - PAUSE_MIN_MS);
-      if (!set_[P_MULTI]) {                     // die nächste erst, wenn diese verblasst ist
-        const uint32_t faded = col.lastText + uint32_t(set_[P_HOLD] + set_[P_FADE]) * 100;
-        if (int32_t(faded - col.due) > 0) col.due = faded + random(1000);
-      }
+      // Der nächste Durchgang wartet, bis es unten dunkel ist, bei nur einer Formel bis ganz oben
+      const uint32_t faded = col.lastText + dropMs();
+      if (int32_t(faded - col.due) > 0) col.due = faded + random(1000);
     }
   }
 }
@@ -291,27 +298,32 @@ void FormulaRain::drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const
   }
 }
 
-// Helligkeit der Leiterbahn: Jede Formel ist ein Tropfen. Darüber hängt ihr Schweif, nach oben
-// dunkler, und löst sich von oben her auf, bevor die Formel verblasst. Darunter bleibt es dunkel.
-int FormulaRain::wireGlow(int c, int r, int peak, int dark) const {
-  const int tail = set_[P_TAIL];
+// Helligkeit eines Felds. Jede Formel ist ein Tropfen: Darüber hängt ihr Schweif, nach oben
+// dunkler, darunter bleibt es dunkel. Der Tropfen erlischt von unten nach oben.
+int FormulaRain::dropLevel(int c, int r, int bright, int glow, int peak, int dark) const {
+  const int head = columns_[c].head, tail = set_[P_TAIL];
   // Oberhalb des Kopfs gilt der laufende Durchgang, auch wenn dessen Formel noch gar nicht
   // geschrieben ist; unterhalb steht noch der vorige.
-  const bool current = r < columns_[c].head;
-  int k = r + 1;
-  while (k < rows_ && k - r <= tail) {
+  const bool current = r < head;
+  auto text = [&](int k) {
     const Token& t = current ? columns_[c].next[k] : cells_[c][k].token;
-    if (!t.blank() && t.wire < 0) break;
-    k++;
-  }
-  const int d = k - r;                          // Abstand zur Formel, 1 = direkt darüber
-  if (k >= rows_ || d > tail) return dark;
-  int level = dark + (peak - dark) * (tail + 1 - d) / tail;
-  if (current && k >= columns_[c].head) return level;
-  const int hold = set_[P_HOLD] * 100, window = hold < 1500 ? hold : 1500, step = window / (tail + 1) + 1;
-  const int over = int(time_ - cells_[c][k].since) - (hold - step * d);
-  if (over > 0) level = over >= 2 * step ? dark : dark + (level - dark) * (2 * step - over) / (2 * step);
-  return level;
+    return !t.blank() && t.wire < 0;
+  };
+  int first = r;                                // oberstes Zeichen der Formel oder das Feld selbst
+  while (first < rows_ && first - r <= tail && !text(first)) first++;
+  const int d = first - r;                      // Abstand zur Formel, 0 = Teil der Formel
+  if (first >= rows_ || d > tail) return dark;
+  const int from = d ? dark + (peak - dark) * (tail + 1 - d) / tail : bright, to = d ? dark : glow;
+
+  int last = first;
+  while (last + 1 < rows_ && text(last + 1)) last++;
+  if (current && last >= head) return from;     // Formel wird noch geschrieben
+  const int over = int(time_ - cells_[c][last].since) - set_[P_HOLD] * 100;
+  if (over <= 0) return from;
+  const int fade = set_[P_FADE] * 100 + set_[P_LINGER] * 100 * (last - r) / (rows_ - 1);
+  if (over >= fade) return to;
+  const int rest = (fade - over) * 63 / fade;
+  return to + (from - to) * rest * rest / (63 * 63);
 }
 
 // Ein Feld, y0 bis vor y1
@@ -343,7 +355,6 @@ void FormulaRain::render(uint16_t* buf) const {
   const int wireLevel = 63 * set_[P_SYMBOL_LIGHT] / 100, bright = 63 * set_[P_LIGHT] / 100;
   const int below = 63 * set_[P_BELOW] / 100, dark = below < wireLevel ? below : wireLevel;
   const int glow = bright * set_[P_GLOW] / 100;
-  const uint32_t holdMs = uint32_t(set_[P_HOLD]) * 100, fadeMs = uint32_t(set_[P_FADE]) * 100;
 
   for (int c = 0; c < cols_; c++) {
     const int x0 = c * w_ / cols_ + (w_ / cols_ - CELL_W) / 2;
@@ -367,22 +378,16 @@ void FormulaRain::render(uint16_t* buf) const {
       const uint32_t age = time_ - cell.since;
       int white = age < 420 ? 7 - int(age / 60) : 0;   // Kopf leuchtet weiß
 
-      // Formeln: hell, dann gehalten, dann quadratisch bis auf ein Nachglimmen ausgeblendet.
-      // Leiterbahn: blitzt im Kopf auf und fällt schnell auf ihren Platz im Schweif zurück.
-      int level = bright;
+      int level = dropLevel(c, r, bright, glow, wireLevel, dark);
       if (cell.token.wire >= 0) {
         if (!wireLevel || (cell.token.wire == 0 && !set_[P_WIRE])) continue;
-        level = wireGlow(c, r, wireLevel, dark);
-        white = 0;
+        white = 0;                              // blitzt nur kurz auf
         if (age < 300) {
           const int rest = 300 - int(age);
           level += (63 - level) * rest / 300 * rest / 300;
           white = 7 * rest / 300;
         }
         if (!level) continue;
-      } else if (age > holdMs) {
-        const int rest = age < holdMs + fadeMs ? int((holdMs + fadeMs - age) * 63 / fadeMs) : 0;
-        level = glow + (bright - glow) * rest * rest / (63 * 63);
       }
       drawCell(buf, cell.token, x0, r * h_ / rows_, (r + 1) * h_ / rows_, level, white);
     }
