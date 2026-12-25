@@ -5,7 +5,7 @@
 #include <string.h>
 
 enum Param : uint8_t {
-  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_TAIL, P_BELOW, P_SWAP, P_FALL, P_MULTI, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_VARY, P_HOLD, P_FADE, P_LINGER,
+  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_TAIL, P_BELOW, P_SWAP, P_FALL, P_UPWARD, P_MULTI, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_VARY, P_HOLD, P_FADE, P_LINGER,
   P_FIELDS, P_ROTATION, P_BACKLIGHT, PARAM_COUNT
 };
 
@@ -19,6 +19,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"below",      0, 100,  10},   // Helligkeit unter der Formel, % (nie heller als symlight)
   {"change",     2, 101,  20},   // Schaltzeichen wechselt im Schnitt nach so viel 0,1 s; 101 = nie
   {"fall",       0,   1,   1},   // 0 = Formeln stehen, das Licht läuft hinunter; 1 = Formeln laufen hinunter
+  {"upward",     0,   1,   1},   // 1 = Formeln von unten nach oben lesen, das Formelzeichen führt den Tropfen an
   {"multi",      0,   1,   1},   // 0 = höchstens eine Formel je Spalte, 1 = mehrere
   {"density",    0, 100,  70},   // Formeldichte bei mehreren, %: weniger Formeln = mehr Platz für Schaltzeichen
   {"light",     20, 100, 100},   // Helligkeit der Formeln, %

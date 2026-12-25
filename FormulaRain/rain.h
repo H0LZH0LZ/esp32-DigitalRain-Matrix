@@ -10,6 +10,7 @@ struct Token {
   int8_t base = -1, sub = -1, sup = -1;
   int8_t small[3] = {-1, -1, -1};
   int8_t wire = -1;   // 0 = Leitung, ab 1 = Schaltzeichen (symbols.h)
+  bool   white = false;     // bleibt weiß: Formelzeichen bzw. Kopf des Tropfens
   bool blank() const { return base < 0 && small[0] < 0 && wire < 0; }
 };
 
@@ -30,6 +31,7 @@ public:
   bool paused() const { return paused_; }
   int  cols() const { return cols_; }
   int  rows() const { return rows_; }
+  const Token& tokenAt(int col, int row) const { return cells_[col][row].token; }
   int  wireAt(int col, int row) const { return cells_[col][row].token.wire; }   // siehe Token
   uint32_t stepMs(int col) const { return columns_[col].stepMs; }   // Zeit pro Feld
   int  formulasIn(int col) const;       // Formeln, die gerade in der Spalte stehen
@@ -44,7 +46,6 @@ private:
     bool     lit = false;
     uint32_t since = 0;
     uint8_t  dist = 0;             // nur beim Hinunterlaufen: Abstand zur Formel darunter
-    bool     tip = false;          // ... unterstes Zeichen der Formel
   };
   struct Column {
     Token    next[MAX_ROWS];       // Inhalt des laufenden Durchgangs
@@ -66,6 +67,7 @@ private:
   bool falling() const { return set_[P_FALL] != 0; }
   int  usedRows() const { return falling() ? rows_ + 2 : rows_; }
   void feed(int c);
+  int  place(int formula, Token* out, int maxTokens) const;
   void updateFall(uint32_t dt);
   void drawCell(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level, int white) const;
   void buildPalette();

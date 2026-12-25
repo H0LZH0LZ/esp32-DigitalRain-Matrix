@@ -1,7 +1,7 @@
 // Die Formeln, die über den Bildschirm laufen. Zeilen ändern, löschen oder ergänzen – fertig.
 //
 // Schreibweise:
-//   ein Zeichen = ein Feld in der Spalte, gelesen wird von oben nach unten
+//   ein Zeichen = ein Feld in der Spalte, geschrieben wird hier ganz normal von links nach rechts
 //   ² ³        kleine Hochzahl am Zeichen davor
 //   ^2         beliebiges hochgestelltes Zeichen
 //   _1         ein tiefgestelltes Zeichen, steht am Zeichen davor

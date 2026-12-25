@@ -163,6 +163,9 @@ h2.coll[aria-expanded=false]+*{display:none}
 <span class="lbl" data-i="fall">Bewegung der Formeln</span>
 <div class="seg" id="fall"><input type="radio" name="fall" id="fa0" value="0"><label for="fa0" data-i="fa0">Bleiben stehen</label><input type="radio" name="fall" id="fa1" value="1"><label for="fa1" data-i="fa1">Laufen hinunter</label></div>
 <small data-i="h_fall">Bleiben stehen: wie im Film, nur das Licht läuft hinunter. Laufen hinunter: Formel und Schweif wandern zusammen durchs Bild.</small>
+<span class="lbl" data-i="upward">Leserichtung</span>
+<div class="seg" id="upward"><input type="radio" name="upward" id="up1" value="1"><label for="up1" data-i="up1">Von unten nach oben</label><input type="radio" name="upward" id="up0" value="0"><label for="up0" data-i="up0">Von oben nach unten</label></div>
+<small data-i="h_upward">Von unten nach oben: Das Formelzeichen läuft weiß voraus, der Rest der Formel folgt darüber.</small>
 <span class="lbl" data-i="multi">Formeln pro Spalte</span>
 <div class="seg" id="multi"><input type="radio" name="multi" id="mu0" value="0"><label for="mu0" data-i="mu0">Eine</label><input type="radio" name="multi" id="mu1" value="1"><label for="mu1" data-i="mu1">Mehrere</label></div>
 <small data-i="h_multi">Eine: Die nächste Formel kommt erst, wenn die alte verblasst oder unten hinausgelaufen ist. Wirkt ab dem nächsten Durchgang jeder Spalte.</small>
@@ -245,6 +248,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 const EN={title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',sym:'Component symbols',form:'Formulas',disp:'Motion and display',wifi:'Wi-Fi',
 cap:'Preview with your settings',symbols:'Frequency',h_symbols:'How many gaps between the formulas get a symbol, the rest is plain wire.',symlight:'Brightness of the tail',h_symlight:'Symbols right above a formula. The tail gets darker towards the top.',tail:'Length of the tail',below:'Brightness below the formula',h_below:'How bright symbols stay that belong to no tail, never brighter than the tail itself.',change:'Change symbols',h_change:'How often a symbol turns into another one on average. Fastest on the left, never on the far right. Each column changes at a slightly different rate. Formulas do not change.',wire:'Draw wires between the symbols',
 fall:'Motion of the formulas',fa0:'Stay in place',fa1:'Run down',h_fall:'Stay in place: as in the film, only the light runs down. Run down: formula and tail travel across the screen together.',
+upward:'Reading direction',up1:'Bottom to top',up0:'Top to bottom',h_upward:'Bottom to top: the quantity being calculated leads in white, the rest of the formula follows above it.',
 multi:'Formulas per column',mu0:'One',mu1:'Several',h_multi:'One: the next formula only appears once the old one has faded or left the screen. Applies from the next pass of each column.',
 density:'How dense',h_density:'Fewer formulas leave more room for symbols.',light:'Brightness of the formulas',glow:'Afterglow',h_glow:'How bright a faded formula stays until the next one arrives.',
 hold:'Stays bright for',fade:'Fades within',linger:'Longer afterglow at the top',h_linger:'Each drop goes out from bottom to top. This is how much longer the tail and the upper part keep glowing.',fields:'Subjects',f0:'Basics',f1:'Networks',f2:'Electric and magnetic fields',f3:'Alternating current',
@@ -309,7 +313,7 @@ function label(k){const t=unit(k,val(k));$('v_'+k).textContent=t;$(k).setAttribu
 function show(c){cfg=c;
  for(const k in c.p){const [v,min,max]=c.p[k];if(view)view.set(k,v);
   if(ranges.includes(k)){const e=$(k);e.min=min;e.max=max;if(document.activeElement!==e||!busy)e.value=flip(k,v);label(k)}}
- $('wire').checked=!!c.p.wire[0];$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
+ $('wire').checked=!!c.p.wire[0];$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
  if(view)view.pause(c.paused);$('pauseBtn').textContent=c.paused?T('Weiter','Resume'):'Pause'}
 // Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt
 let busy=false,queue=null;
@@ -325,7 +329,7 @@ ranges.forEach(k=>{const e=$(k);
  e.addEventListener('change',()=>send({[k]:val(k)}))});
 $('wire').addEventListener('change',()=>send({wire:$('wire').checked?1:0}));
 document.querySelectorAll('#rotation input').forEach(r=>r.addEventListener('change',()=>send({rotation:r.value})));
-['multi','fall'].forEach(k=>document.querySelectorAll('#'+k+' input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));
+['multi','fall','upward'].forEach(k=>document.querySelectorAll('#'+k+' input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));
 fields.forEach(f=>f.addEventListener('change',()=>{const m=fields.reduce((a,x,i)=>a|(x.checked?1<<i:0),0);
  if(!m){f.checked=true;note(false,T('Mindestens ein Fachgebiet','At least one subject'));return}send({fields:m})}));
 $('pauseBtn').addEventListener('click',()=>send({paused:cfg&&cfg.paused?0:1},true));

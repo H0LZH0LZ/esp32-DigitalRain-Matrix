@@ -124,10 +124,7 @@ void FormulaRain::feed(int c) {
   cell.lit = true;
   if (!col.left && !col.gap) {
     const int i = pick(rows_);
-    if (i >= 0) {
-      col.left = parse(FORMULAS[i].text, col.next, MAX_ROWS);
-      cell.tip = true;
-    }
+    if (i >= 0) col.left = place(i, col.next, MAX_ROWS);
     if (!set_[P_MULTI]) {                       // die vorige Formel ist schon aus dem Bild
       col.luck = int(random(201)) - 100;
       setStep(col);
@@ -169,6 +166,21 @@ int FormulaRain::pick(int maxLen) {
   return best;
 }
 
+// Felder einer Formel in der Reihenfolge von oben nach unten im Bild
+int FormulaRain::place(int formula, Token* out, int maxTokens) const {
+  const int n = parse(FORMULAS[formula].text, out, maxTokens);
+  if (n < 1) return 0;
+  if (!set_[P_UPWARD]) {
+    out[n - 1].white = falling();               // Kopf des Tropfens
+    return n;
+  }
+  // Von unten nach oben: Alles links vom Gleichheitszeichen führt den Tropfen weiß an
+  const int8_t equals = bigGlyph('=');
+  for (int i = 0; i < n && out[i].base != equals; i++) out[i].white = true;
+  for (int a = 0, b = n - 1; a < b; a++, b--) { const Token t = out[a]; out[a] = out[b]; out[b] = t; }
+  return n;
+}
+
 // Stellt den nächsten Durchgang einer Spalte zusammen: so viele ganze Formeln wie passen,
 // dazwischen Schaltzeichen und kurze Stücke Leiterbahn
 void FormulaRain::fill(Column& c) {
@@ -182,7 +194,7 @@ void FormulaRain::fill(Column& c) {
     const int density = set_[P_MULTI] ? set_[P_DENSITY] : 0;
     const int shift = spare <= 3 ? spare : 3 + (spare - 3) * (100 - density) / 100;
     row += int(random(uint32_t(shift) + 1));
-    parse(FORMULAS[i].text, &c.next[row], MAX_ROWS - row);
+    place(i, &c.next[row], MAX_ROWS - row);
     row += len + 1;
     if (random(100) >= uint32_t(density)) break;
   }
@@ -207,7 +219,7 @@ void FormulaRain::set(int param, long value) {
   if (param < 0 || param >= PARAM_COUNT) return;
   const int before = set_[param];
   set_.set(param, value);
-  if (param == P_FALL && set_[param] != before) resize(w_, h_);
+  if ((param == P_FALL || param == P_UPWARD) && set_[param] != before) resize(w_, h_);
   if (param == P_VARY) for (int c = 0; c < cols_; c++) setStep(columns_[c]);
   if (param != P_SYMBOLS || set_[param] == before) return;
   for (int c = 0; c < cols_; c++)               // gleich sichtbar, nicht erst im nächsten Durchgang
@@ -377,7 +389,7 @@ void FormulaRain::render(uint16_t* buf) const {
 
   for (int c = 0; c < cols_; c++) {
     const int x0 = c * w_ / cols_ + (w_ / cols_ - CELL_W) / 2;
-    if (falling()) {                            // pixelweise verschoben, unterstes Zeichen weiß
+    if (falling()) {                            // pixelweise verschoben, Kopf weiß
       const int pitch = h_ / rows_, tail = set_[P_TAIL];
       const int off = int(columns_[c].due * uint32_t(pitch) / columns_[c].stepMs) - pitch;
       for (int r = 0; r < usedRows(); r++) {
@@ -387,7 +399,7 @@ void FormulaRain::render(uint16_t* buf) const {
           if (!wireLevel || (cell.token.wire == 0 && !set_[P_WIRE])) continue;
           level = cell.dist > tail ? dark : dark + (wireLevel - dark) * (tail + 1 - cell.dist) / tail;
         }
-        if (level) drawCell(buf, cell.token, x0, off + r * pitch, off + (r + 1) * pitch, level, cell.tip ? 7 : 0);
+        if (level) drawCell(buf, cell.token, x0, off + r * pitch, off + (r + 1) * pitch, level, cell.token.white ? 7 : 0);
       }
       continue;
     }
@@ -407,6 +419,8 @@ void FormulaRain::render(uint16_t* buf) const {
           white = 7 * rest / 300;
         }
         if (!level) continue;
+      } else if (cell.token.white) {
+        white = 7;
       }
       drawCell(buf, cell.token, x0, r * h_ / rows_, (r + 1) * h_ / rows_, level, white);
     }

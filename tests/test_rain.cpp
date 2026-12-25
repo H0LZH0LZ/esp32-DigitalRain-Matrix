@@ -233,6 +233,55 @@ int main() {
     rain.set(P_SWAP, 20);
   }
 
+  // Leserichtung: Jede ganz sichtbare Formel muss gelesen genau eine aus der Liste ergeben
+  for (int fall = 0; fall <= 1; fall++)
+  for (int up = 0; up <= 1; up++) {
+    auto same = [](const Token& a, const Token& b) {
+      return a.base == b.base && a.sub == b.sub && a.sup == b.sup && !memcmp(a.small, b.small, sizeof(a.small));
+    };
+    rain.set(P_FALL, fall);
+    rain.set(P_UPWARD, up);
+    rain.set(P_MULTI, 0);
+    rain.resize(170, 320);
+    Token eq, sample[1];
+    FormulaRain::parse("=", sample, 1); eq = sample[0];
+    static uint32_t t = 0;
+    long seen = 0, ok = 0, white = 0;
+    for (int i = 0; i < 4000; i++) {
+      rain.update(t += 100);
+      for (int c = 0; c < rain.cols(); c++) {
+        int a = 0;
+        while (a < rain.rows() && rain.wireAt(c, a) >= 0) a++;
+        int b = a;
+        while (b < rain.rows() && rain.wireAt(c, b) < 0 && !rain.tokenAt(c, b).blank()) b++;
+        if (!a || a >= rain.rows() || b >= rain.rows() || rain.tokenAt(c, b).blank()) continue;
+        seen++;
+        for (const Formula& f : FORMULAS) {
+          Token m[FormulaRain::MAX_ROWS];
+          const int n = FormulaRain::parse(f.text, m, FormulaRain::MAX_ROWS);
+          bool hit = n == b - a;
+          for (int k = 0; k < n && hit; k++) hit = same(m[k], rain.tokenAt(c, up ? b - 1 - k : a + k));
+          if (!hit) continue;
+          ok++;
+          // Weiß: beim Lesen von unten alles vor dem Gleichheitszeichen, sonst der Kopf (nur laufend)
+          bool right = true, left = true;
+          for (int k = 0; k < n; k++) {
+            if (same(m[k], eq)) left = false;
+            right &= rain.tokenAt(c, up ? b - 1 - k : a + k).white == (up ? left : fall && k == n - 1);
+          }
+          white += right;
+          break;
+        }
+      }
+    }
+    printf("Leserichtung %s, %s: %ld Formeln, %.1f %% richtig gelesen, %.1f %% richtig eingefärbt\n", up ? "aufwärts" : "abwärts",
+           fall ? "laufend" : "stehend", seen, 100.0 * ok / seen, 100.0 * white / seen);
+    // Stehend wird manche Formel gerade erst geschrieben und ist deshalb noch unvollständig
+    CHECK(seen > 1000 && ok > seen * (fall ? 1.0 : 0.8) - 1 && white == ok, "Leserichtung");
+    rain.set(P_MULTI, 1);
+    rain.set(P_UPWARD, 1);
+  }
+
   // Tempo-Unterschiede zwischen den Spalten
   for (int fall = 0; fall <= 1; fall++) {
     rain.set(P_FALL, fall);
