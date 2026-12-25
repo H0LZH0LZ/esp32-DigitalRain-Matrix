@@ -9,7 +9,7 @@ Read them from bottom to top, the white symbol leads the way.
 
 | Formulas stay in place | Formulas run down |
 |:---:|:---:|
-| <img src="docs/img/formelregen-stehend.gif" width="270" alt="Formulas stay in place"> | <img src="docs/img/formelregen-laufend.gif" width="270" alt="Formulas run down"> |
+| <img src="docs/img/formula-rain-stay.gif" width="270" alt="Formulas stay in place"> | <img src="docs/img/formula-rain-run.gif" width="270" alt="Formulas run down"> |
 | Only the light runs down | Formula and tail move together |
 
 **Project page** with a live display and browser installation:
@@ -49,7 +49,7 @@ to `web/erklaerungen.txt`. After changes:
 ```bash
 python3 tools/make_font.py    # only for new special characters (pip install pillow fonttools)
 bash tests/run.sh             # checks length, characters and animation
-python3 tools/make_gif.py     # regenerates both GIFs (pip install pillow)
+python3 tools/make_gif.py     # regenerates the GIFs (pip install pillow)
 bash tools/build_web.sh       # rebuilds firmware and page (pip install platformio ziglang)
 ```
 

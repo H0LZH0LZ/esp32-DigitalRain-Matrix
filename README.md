@@ -49,7 +49,7 @@ für die Projektseite. Nach Änderungen:
 ```bash
 python3 tools/make_font.py    # nur bei neuen Sonderzeichen (pip install pillow fonttools)
 bash tests/run.sh             # prüft Länge, Zeichen und Animation
-python3 tools/make_gif.py     # beide GIFs neu erzeugen (pip install pillow)
+python3 tools/make_gif.py     # die GIFs neu erzeugen (pip install pillow)
 bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install platformio ziglang)
 ```
 
