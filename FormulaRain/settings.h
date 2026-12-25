@@ -17,7 +17,8 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"wire",       0,   1,   1},   // reine Leitung zeichnen
   {"tail",       0,  16,   6},   // Schweif über der Formel, Anzahl Felder
   {"below",      0, 100,  10},   // Helligkeit unter der Formel, % (nie heller als symlight)
-  {"change",     2, 101,  20},   // Schaltzeichen wechselt im Schnitt nach so viel 0,1 s; 101 = nie
+  {"change",     1, 101,   5},   // Schaltzeichen wechselt im Schnitt nach so viel 0,1 s; 101 = nie.
+                                 // Zum Vergleich: Film etwa 5, ursprüngliche Arduino-Bibliothek 1
   {"fall",       0,   1,   1},   // 0 = Formeln stehen, das Licht läuft hinunter; 1 = Formeln laufen hinunter
   {"upward",     0,   1,   1},   // 1 = Formeln von unten nach oben lesen, das Formelzeichen führt den Tropfen an
   {"multi",      0,   1,   1},   // 0 = höchstens eine Formel je Spalte, 1 = mehrere

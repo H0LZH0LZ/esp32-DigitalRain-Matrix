@@ -154,7 +154,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 <small data-i="h_below">So hell bleiben Schaltzeichen, die zu keinem Schweif gehören, höchstens so hell wie der Schweif selbst.</small>
 <label for="change" data-i="change">Schaltzeichen wechseln</label>
 <div class="rng"><input type="range" id="change" data-p1="change"><span class="val" id="v_change"></span></div>
-<small data-i="h_change">Wie oft sich ein Schaltzeichen im Schnitt in ein anderes verwandelt. Links am schnellsten, ganz rechts nie. Jede Spalte wechselt etwas anders schnell. Formeln ändern sich nicht.</small>
+<small data-i="h_change">Wie oft sich ein Schaltzeichen im Schnitt in ein anderes verwandelt. Links am schnellsten, ganz rechts nie; im Film etwa alle 0,5 s. Jede Spalte wechselt etwas anders schnell. Formeln ändern sich nicht.</small>
 <div class="chk"><input type="checkbox" id="wire"><label for="wire" data-i="wire">Leitungen zwischen den Schaltzeichen zeichnen</label></div>
 </section>
 
@@ -246,7 +246,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 <script>
 // Texte: Deutsch steht im HTML, Englisch kommt aus EN (Schlüssel = data-i).
 const EN={title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',sym:'Component symbols',form:'Formulas',disp:'Motion and display',wifi:'Wi-Fi',
-cap:'Preview with your settings',symbols:'Frequency',h_symbols:'How many gaps between the formulas get a symbol, the rest is plain wire.',symlight:'Brightness of the tail',h_symlight:'Symbols right above a formula. The tail gets darker towards the top.',tail:'Length of the tail',below:'Brightness below the formula',h_below:'How bright symbols stay that belong to no tail, never brighter than the tail itself.',change:'Change symbols',h_change:'How often a symbol turns into another one on average. Fastest on the left, never on the far right. Each column changes at a slightly different rate. Formulas do not change.',wire:'Draw wires between the symbols',
+cap:'Preview with your settings',symbols:'Frequency',h_symbols:'How many gaps between the formulas get a symbol, the rest is plain wire.',symlight:'Brightness of the tail',h_symlight:'Symbols right above a formula. The tail gets darker towards the top.',tail:'Length of the tail',below:'Brightness below the formula',h_below:'How bright symbols stay that belong to no tail, never brighter than the tail itself.',change:'Change symbols',h_change:'How often a symbol turns into another one on average. Fastest on the left, never on the far right; about every 0.5 s in the film. Each column changes at a slightly different rate. Formulas do not change.',wire:'Draw wires between the symbols',
 fall:'Motion of the formulas',fa0:'Stay in place',fa1:'Run down',h_fall:'Stay in place: as in the film, only the light runs down. Run down: formula and tail travel across the screen together.',
 upward:'Reading direction',up1:'Bottom to top',up0:'Top to bottom',h_upward:'Bottom to top: the quantity being calculated leads in white, the rest of the formula follows above it.',
 multi:'Formulas per column',mu0:'One',mu1:'Several',h_multi:'One: the next formula only appears once the old one has faded or left the screen. Applies from the next pass of each column.',
@@ -308,11 +308,14 @@ function noView(){view=null;document.querySelector('.pcb').hidden=true;document.
 const ranges=[...document.querySelectorAll('[data-p1]')].map(e=>e.id),fields=[...document.querySelectorAll('#fields input')];
 const unit=(k,v)=>k==='tail'?(v?v+T(' Zeichen',v>1?' symbols':' symbol'):T('aus','off')):k==='change'?(v>100?T('nie','never'):T('alle ','every ')+(v/10).toFixed(1).replace('.',lang==='de'?',':'.')+' s'):k==='hold'||k==='fade'||k==='linger'?(k==='linger'?'+':'')+(v/10).toFixed(1).replace('.',lang==='de'?',':'.')+' s':v+' %';
 // Tempo läuft umgekehrt: links schnell, rechts langsam
-const flip=(k,v)=>k==='speed'?+$(k).min+ +$(k).max-v:+v,val=k=>flip(k,$(k).value);
+const flip=(k,v)=>k==='speed'?+$(k).min+ +$(k).max-v:+v;
+// Zeichenwechsel in Stufen: fein im schnellen Bereich, grob im langsamen
+const STEPS=[1,2,3,4,5,6,8,10,15,20,30,50,100,101],near=v=>STEPS.reduce((b,s,i)=>Math.abs(s-v)<Math.abs(STEPS[b]-v)?i:b,0);
+const pos=(k,v)=>k==='change'?near(v):flip(k,v),val=k=>k==='change'?STEPS[$(k).value]:flip(k,$(k).value);
 function label(k){const t=unit(k,val(k));$('v_'+k).textContent=t;$(k).setAttribute('aria-valuetext',t)}
 function show(c){cfg=c;
  for(const k in c.p){const [v,min,max]=c.p[k];if(view)view.set(k,v);
-  if(ranges.includes(k)){const e=$(k);e.min=min;e.max=max;if(document.activeElement!==e||!busy)e.value=flip(k,v);label(k)}}
+  if(ranges.includes(k)){const e=$(k);e.min=k==='change'?0:min;e.max=k==='change'?STEPS.length-1:max;if(document.activeElement!==e||!busy)e.value=pos(k,v);label(k)}}
  $('wire').checked=!!c.p.wire[0];$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
  if(view)view.pause(c.paused);$('pauseBtn').textContent=c.paused?T('Weiter','Resume'):'Pause'}
 // Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt

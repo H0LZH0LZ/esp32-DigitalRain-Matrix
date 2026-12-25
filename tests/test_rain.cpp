@@ -185,7 +185,7 @@ int main() {
     rain.resize(170, 320);
     rain.set(P_SYMBOLS, 100);
     double perSecond[3];
-    const int rates[3] = {101, 20, 2};
+    const int rates[3] = {101, 20, 1};
     rain.set(P_VARY, 0);
     for (int k = 0; k < 3; k++) {
       rain.set(P_SWAP, rates[k]);
@@ -203,10 +203,10 @@ int main() {
       }
       perSecond[k] = changes * 50.0 / fields;
     }
-    printf("Wechsel je Schaltzeichen und Sekunde: aus %.2f, normal %.2f, schnell %.2f\n", perSecond[0], perSecond[1], perSecond[2]);
+    printf("Wechsel je Schaltzeichen und Sekunde: nie %.2f, alle 2 s %.2f, alle 0,1 s %.2f\n", perSecond[0], perSecond[1], perSecond[2]);
     CHECK(perSecond[0] < 0.25, "Schaltzeichen wechseln, obwohl abgeschaltet");
     CHECK(perSecond[1] - perSecond[0] > 0.4 && perSecond[1] - perSecond[0] < 0.6, "Wechsel normal");
-    CHECK(perSecond[2] > 4 && perSecond[2] < 6, "Wechsel schnell");
+    CHECK(perSecond[2] > 8.5 && perSecond[2] < 10.5, "Wechsel schnell");
     rain.set(P_SYMBOLS, 85);
     // Je Spalte eigene Rate: bei vollem Unterschied deutlich verschieden, sonst gleich
     for (int vary = 0; vary <= 100; vary += 100) {
@@ -230,7 +230,7 @@ int main() {
       CHECK(vary ? hi / lo > 2.5 : hi / lo < 1.3, "Wechselrate je Spalte");
     }
     rain.set(P_VARY, 50);
-    rain.set(P_SWAP, 20);
+    rain.set(P_SWAP, PARAMS[P_SWAP].def);
   }
 
   // Leserichtung: Jede ganz sichtbare Formel muss gelesen genau eine aus der Liste ergeben
