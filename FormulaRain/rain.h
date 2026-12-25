@@ -30,6 +30,7 @@ public:
   bool paused() const { return paused_; }
   int  cols() const { return cols_; }
   int  rows() const { return rows_; }
+  int  wireAt(int col, int row) const { return cells_[col][row].token.wire; }   // siehe Token
   int  formulasIn(int col) const;       // Formeln, die gerade in der Spalte stehen
 
   // Zerlegt eine Formel in Felder. Ergebnis: Anzahl, -1 = Zeichen fehlt in der Schrift

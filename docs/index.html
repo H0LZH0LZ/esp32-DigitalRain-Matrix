@@ -315,7 +315,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <tr><td data-th="Taste"><kbd>KEY</kbd></td><td data-th="Kurz drücken">Pause und weiter, z. B. um eine Formel in Ruhe zu lesen</td><td data-th="Lang drücken (0,7 s)">Tempo: langsam, normal, schnell</td></tr>
 </tbody></table></div><h3>Einstellungen im Browser</h3>
 <p>Das Board hat eine eigene Einstellungsseite. In der <a href="demo/" target="_blank" rel="noopener">Demo</a> kannst du sie ohne Board ausprobieren.</p>
-<ul><li><b>Schaltzeichen:</b> Häufigkeit, Helligkeit, Leitungen an oder aus</li><li><b>Formeln:</b> eine oder mehrere pro Spalte, Dichte, Helligkeit, Nachglimmen, Leuchtdauer und Fachgebiete</li><li><b>Bewegung und Display:</b> Tempo, Displayhelligkeit, Drehung</li></ul>
+<ul><li><b>Schaltzeichen:</b> Häufigkeit, Helligkeit, wie schnell sie wechseln, Leitungen an oder aus</li><li><b>Formeln:</b> eine oder mehrere pro Spalte, Dichte, Helligkeit, Nachglimmen, Leuchtdauer und Fachgebiete</li><li><b>Bewegung und Display:</b> Tempo, Displayhelligkeit, Drehung</li></ul>
 <p>Jede Änderung ist gleich auf dem Display zu sehen und bleibt gespeichert.</p>
 <h3>WLAN einrichten</h3>
 <div class="step"><b class="n">1</b><div>Das Handy mit dem WLAN <b>Formelregen</b> verbinden. Ab Werk ist es ohne Passwort.</div></div>
@@ -331,7 +331,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <tr><td data-th="Button"><kbd>KEY</kbd></td><td data-th="Short press">pause and resume, for example to read a formula</td><td data-th="Long press (0.7 s)">speed: slow, normal, fast</td></tr>
 </tbody></table></div><h3>Settings in the browser</h3>
 <p>The board has its own settings page. Try it without a board in the <a href="demo/" target="_blank" rel="noopener">demo</a>.</p>
-<ul><li><b>Component symbols:</b> frequency, brightness, wires on or off</li><li><b>Formulas:</b> one or several per column, density, brightness, afterglow, duration and subjects</li><li><b>Motion and display:</b> speed, display brightness, rotation</li></ul>
+<ul><li><b>Component symbols:</b> frequency, brightness, how fast they change, wires on or off</li><li><b>Formulas:</b> one or several per column, density, brightness, afterglow, duration and subjects</li><li><b>Motion and display:</b> speed, display brightness, rotation</li></ul>
 <p>Every change shows on the display right away and is saved.</p>
 <h3>Setting up Wi-Fi</h3>
 <div class="step"><b class="n">1</b><div>Connect your phone to the Wi-Fi <b>Formelregen</b>. It has no password by default.</div></div>
@@ -384,10 +384,10 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
   <h2 id="kap3" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">3</span><span data-l="de">Die Formeln</span><span data-l="en">The formulas</span></h2>
   <section class="doc">
    <div data-l="de">
-<p>Gelesen wird jede Spalte von oben nach unten. Es laufen immer ganze Formeln, keine wird am Rand abgeschnitten. Im Querformat passen nur 8 Zeichen untereinander, dort erscheinen die kürzeren.</p><p>Zwischen den Formeln sitzen dunklere Schaltzeichen auf einer Leiterbahn, 22 verschiedene: zum Beispiel Widerstand, Kondensator, Spule, Diode, Transistor, Motor, Batterie und Schalter.</p>
+<p>Gelesen wird jede Spalte von oben nach unten. Es laufen immer ganze Formeln, keine wird am Rand abgeschnitten. Im Querformat passen nur 8 Zeichen untereinander, dort erscheinen die kürzeren.</p><p>Zwischen den Formeln sitzen dunklere Schaltzeichen auf einer Leiterbahn, 22 verschiedene: zum Beispiel Widerstand, Kondensator, Spule, Diode, Transistor, Motor, Batterie und Schalter. Wie im Film wechseln sie laufend, die Formeln bleiben dagegen stehen.</p>
    </div>
    <div data-l="en">
-<p>Read every column from top to bottom. Formulas always appear whole, none is cut off at the edge. In landscape only 8 characters fit below each other, so the shorter ones are shown.</p><p>Between the formulas sit dimmer component symbols on a circuit trace, 22 different ones: for example resistor, capacitor, inductor, diode, transistor, motor, battery and switch.</p>
+<p>Read every column from top to bottom. Formulas always appear whole, none is cut off at the edge. In landscape only 8 characters fit below each other, so the shorter ones are shown.</p><p>Between the formulas sit dimmer component symbols on a circuit trace, 22 different ones: for example resistor, capacitor, inductor, diode, transistor, motor, battery and switch. As in the film they keep changing, while the formulas stay put.</p>
    </div>
    <details class="sym" data-l="de"><summary>Formelzeichen und Einheiten</summary><div class="tw"><table><thead><tr><th>Zeichen</th><th>Bedeutung</th><th>Einheit</th></tr></thead><tbody>
 <tr><td data-th="Zeichen">U, u, û</td><td data-th="Bedeutung">Spannung (fest, zeitlich, Scheitelwert)</td><td data-th="Einheit">V</td></tr>
@@ -530,7 +530,7 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 
 <script type="module" src="ewt/install-button.js"></script>
 <script src="erklaerungen.js?v=8db037dd"></script>
-<script src="rain.js?v=036edf85"></script>
+<script src="rain.js?v=9b15ce6f"></script>
 <script>
 (function () {
 'use strict';

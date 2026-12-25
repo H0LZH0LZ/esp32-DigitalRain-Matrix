@@ -152,6 +152,13 @@ void FormulaRain::update(uint32_t now) {
   if (dt > 200) dt = 200;                       // z. B. Browser-Tab war im Hintergrund
   time_ += dt * uint32_t(set_[P_SPEED]) / 100;
 
+  // Wie im Film: Schaltzeichen wechseln zufällig, unabhängig vom Tempo. Formeln bleiben stehen.
+  if (set_[P_SWAP])
+    for (int c = 0; c < cols_; c++)
+      for (int r = 0; r < rows_; r++)
+        if (cells_[c][r].lit && cells_[c][r].token.wire >= 0 && random(10000) < dt * uint32_t(set_[P_SWAP]))
+          rollWire(cells_[c][r].token);
+
   for (int c = 0; c < cols_; c++) {
     Column& col = columns_[c];
     while (int32_t(time_ - col.due) >= 0) {

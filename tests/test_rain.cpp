@@ -93,6 +93,36 @@ int main() {
     run();
   }
 
+  // Schaltzeichen wechseln so oft wie eingestellt
+  {
+    rain.resize(170, 320);
+    rain.set(P_SYMBOLS, 100);
+    double perSecond[3];
+    const int rates[3] = {0, 5, 50};
+    for (int k = 0; k < 3; k++) {
+      rain.set(P_SWAP, rates[k]);
+      static uint32_t t = 0;
+      static int before[FormulaRain::MAX_COLS][FormulaRain::MAX_ROWS];
+      long changes = 0, fields = 0;
+      for (int i = 0; i < 6000; i++) {
+        rain.update(t += 20);
+        for (int c = 0; c < rain.cols(); c++)
+          for (int r = 0; r < rain.rows(); r++) {
+            const int w = rain.wireAt(c, r);
+            if (i && w >= 0 && before[c][r] >= 0) { fields++; changes += w != before[c][r]; }
+            before[c][r] = w;
+          }
+      }
+      perSecond[k] = changes * 50.0 / fields;
+    }
+    printf("Wechsel je Schaltzeichen und Sekunde: aus %.2f, normal %.2f, schnell %.2f\n", perSecond[0], perSecond[1], perSecond[2]);
+    CHECK(perSecond[0] < 0.25, "Schaltzeichen wechseln, obwohl abgeschaltet");
+    CHECK(perSecond[1] - perSecond[0] > 0.4 && perSecond[1] - perSecond[0] < 0.6, "Wechsel normal");
+    CHECK(perSecond[2] > 4 && perSecond[2] < 6, "Wechsel schnell");
+    rain.set(P_SYMBOLS, 85);
+    rain.set(P_SWAP, 5);
+  }
+
   // Eine oder mehrere Formeln je Spalte
   for (int multi = 0; multi <= 1; multi++) {
     int most = 0, empty = 0, n = 0;
