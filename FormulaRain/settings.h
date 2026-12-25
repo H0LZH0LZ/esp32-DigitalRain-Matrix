@@ -22,7 +22,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"speed",     25, 300, 100},   // Tempo, %
   {"hold",       5, 100,  26},   // Formel bleibt hell, 0,1 s
   {"fade",       2,  60,  22},   // Formel verblasst, 0,1 s
-  {"fields",     1,  63,  63},   // Fachgebiete, ein Bit je Field (formulas.h)
+  {"fields",     1,  15,  15},   // Fachgebiete, ein Bit je Field (formulas.h)
   {"rotation",   0,   3,   0},   // Drehung in 90°-Schritten
   {"backlight",  5, 100,  78},   // Display-Beleuchtung, %
 };

@@ -3,8 +3,8 @@
 🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
 
 Der Matrix-Effekt für das **LILYGO T-Display-S3** (ESP32-S3): Statt japanischer Schriftzeichen
-laufen 74 Formeln der Elektrotechnik in Grün und Weiß den Bildschirm hinunter, vom Ohmschen
-Gesetz bis zu Maxwell und De Morgan. Dazwischen verbindet eine
+laufen 124 Formeln der Elektrotechnik in Grün und Weiß den Bildschirm hinunter, vom Ohmschen
+Gesetz bis zu Maxwell. Dazwischen verbindet eine
 dunkle Leiterbahn mit Schaltzeichen die Formeln.
 
 ![Formelregen im Hochformat](docs/img/formelregen.gif)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Formelregen</title>
-<meta name="description" content="Formelregen: der Matrix-Effekt mit 74 Formeln der Elektrotechnik für das LILYGO T-Display-S3 (ESP32-S3) – live im Browser ausprobieren und direkt installieren.">
+<meta name="description" content="Formelregen: der Matrix-Effekt mit 124 Formeln der Elektrotechnik für das LILYGO T-Display-S3 (ESP32-S3) – live im Browser ausprobieren und direkt installieren.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6'/%3E%3Cpath d='M7 25h5v-3a8 8 0 1 1 8 0v3h5' fill='none' stroke='%2300ff50' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
 /* Kopf-Skript: Darstellung, Sprache und Menüzustand vor dem ersten Zeichnen setzen.
@@ -281,8 +281,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
     <div class="dev" id="dev"><canvas id="cv" width="170" height="320" role="img" aria-label="Formelregen / Formula rain"></canvas></div>
     <div>
      <p class="ht"><span data-l="de">Matrix-Regen aus Formeln der Elektrotechnik</span><span data-l="en">Matrix rain made of electrical engineering formulas</span></p>
-     <p data-l="de">Auf dem LILYGO T-Display-S3 fallen statt japanischer Schriftzeichen echte Formeln: vom Ohmschen Gesetz über Wechselstrom und Maxwell bis zu De Morgan. Dazwischen verbindet eine Leiterbahn mit Schaltzeichen die Formeln.</p>
-     <p data-l="en">On the LILYGO T-Display-S3, real formulas fall instead of Japanese characters: from Ohm's law through AC circuits and Maxwell to De Morgan. A circuit trace with component symbols connects them.</p>
+     <p data-l="de">Auf dem LILYGO T-Display-S3 fallen statt japanischer Schriftzeichen echte Formeln: vom Ohmschen Gesetz über Netzwerke und Wechselstrom bis zu Maxwell. Dazwischen verbindet eine Leiterbahn mit Schaltzeichen die Formeln.</p>
+     <p data-l="en">On the LILYGO T-Display-S3, real formulas fall instead of Japanese characters: from Ohm's law through networks and AC circuits to Maxwell. A circuit trace with component symbols connects them.</p>
      <p data-l="de">Die Anzeige hier läuft mit demselben Animationscode wie das Board.</p>
      <p data-l="en">The display on this page runs the same animation code as the board.</p>
      <a class="demobtn" href="demo/" target="_blank" rel="noopener"><span data-l="de">Demo öffnen: alle Einstellungen ausprobieren</span><span data-l="en">Open the demo: try all settings</span> ↗</a>
@@ -475,7 +475,7 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 <footer class="copy">© Christian Holz</footer>
 
 <script type="module" src="ewt/install-button.js"></script>
-<script src="rain.js?v=5f3360b2"></script>
+<script src="rain.js?v=036edf85"></script>
 <script>
 (function () {
 'use strict';
@@ -707,7 +707,7 @@ window.addEventListener('afterprint', function () {
 (function () {
   var view = null, ex = null;
   var FIELDS = [['Grundlagen', 'Basics'], ['Netzwerke', 'Networks'], ['Elektrische und magnetische Felder', 'Electric and magnetic fields'],
-                ['Wechselstrom', 'Alternating current'], ['Elektronik', 'Electronics'], ['Digitaltechnik', 'Digital electronics']];
+                ['Wechselstrom', 'Alternating current']];
   var pick = function (p) { return T(p[0], p[1]); };
 
   function html(s) {   // Schreibweise aus formulas.h in sub/sup
