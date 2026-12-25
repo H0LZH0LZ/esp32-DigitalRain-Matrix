@@ -2,6 +2,7 @@
 #include "config.h"
 #include "font.h"
 #include "formulas.h"
+#include "symbols.h"
 
 static uint32_t lastUse[FORMULA_COUNT];
 static uint8_t  formulaLen[FORMULA_COUNT];   // 0 = nicht darstellbar
@@ -98,7 +99,8 @@ int FormulaRain::pick(int maxLen) {
   return best;
 }
 
-// Stellt den nächsten Durchgang einer Spalte zusammen: so viele ganze Formeln wie passen
+// Stellt den nächsten Durchgang einer Spalte zusammen: so viele ganze Formeln wie passen,
+// dazwischen Leiterbahn mit einzelnen Schaltzeichen
 void FormulaRain::fill(Column& c) {
   for (int r = 0; r < MAX_ROWS; r++) c.next[r] = Token();
   int row = 0;
@@ -109,6 +111,12 @@ void FormulaRain::fill(Column& c) {
     row += int(random(uint32_t(spare < 3 ? spare : 3) + 1));
     parse(FORMULAS[i].text, &c.next[row], MAX_ROWS - row);
     row += len + 1;
+  }
+  bool symbol = false;                          // nie zwei Schaltzeichen direkt hintereinander
+  for (int r = 0; r < rows_; r++) {
+    if (!c.next[r].blank()) { symbol = false; continue; }
+    symbol = !symbol && random(100) < SYMBOL_PERCENT;
+    c.next[r].wire = symbol ? int8_t(1 + random(SYMBOL_COUNT)) : 0;
   }
   c.head   = 0;
   c.stepMs = STEP_MIN_MS + random(STEP_MAX_MS - STEP_MIN_MS + 1);
@@ -162,6 +170,21 @@ void FormulaRain::drawGlyph(uint16_t* buf, int stride, const uint8_t* bits, int 
   }
 }
 
+// Senkrechte Leitung von y0 bis vor y1, in der Mitte ggf. ein Schaltzeichen
+void FormulaRain::drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const uint16_t* pal, int level) const {
+  const int top = y0 + (y1 - y0 - SYMBOL_H) / 2;
+  for (int y = y0; y < y1; y++) {
+    uint16_t* row = buf + y * w_ + x;
+    const int s = y - top;
+    if (wire > 0 && s >= 0 && s < SYMBOL_H) {
+      const char* bits = SYMBOLS[wire - 1][s];
+      for (int i = 0; i < SYMBOL_W; i++) if (bits[i] == '#') row[i] = pal[level];
+    } else {
+      row[SYMBOL_W / 2] = pal[level];
+    }
+  }
+}
+
 void FormulaRain::render(uint16_t* buf) const {
   for (int i = 0, n = w_ * h_; i < n; i++) buf[i] = 0;
 
@@ -171,20 +194,24 @@ void FormulaRain::render(uint16_t* buf) const {
       const Cell& cell = cells_[c][r];
       if (!cell.lit) continue;
       const uint32_t age = time_ - cell.since;
-      if (age >= HOLD_MS + FADE_MS) continue;
-
-      // Helligkeit: frisch geschrieben voll, dann gehalten, dann quadratisch ausgeblendet
-      int level = 63;
-      if (age > HOLD_MS) {
-        const int rest = int((HOLD_MS + FADE_MS - age) * 63 / FADE_MS);
-        level = rest * rest / 63;
-      }
       const int white = age < 420 ? 7 - int(age / 60) : 0;   // Kopf leuchtet weiß
+
+      // Formeln: hell, dann gehalten, dann quadratisch bis auf ein Nachglimmen ausgeblendet.
+      // Leiterbahn: blitzt im Kopf auf und bleibt danach dunkel stehen.
+      int level = 63;
+      if (cell.token.wire >= 0) {
+        level = WIRE_LEVEL + (63 - WIRE_LEVEL) * white / 7;
+      } else if (age > HOLD_MS) {
+        const int rest = age < HOLD_MS + FADE_MS ? int((HOLD_MS + FADE_MS - age) * 63 / FADE_MS) : 0;
+        level = GLOW_LEVEL + (63 - GLOW_LEVEL) * rest * rest / (63 * 63);
+      }
       const uint16_t* pal = palette_[white];
 
       const int y0 = r * h_ / rows_ + (h_ / rows_ - CELL_H) / 2;
       const Token& t = cell.token;
-      if (t.base >= 0) {
+      if (t.wire >= 0) {
+        drawWire(buf, x0 + (CELL_W - SYMBOL_W) / 2, r * h_ / rows_, (r + 1) * h_ / rows_, t.wire, pal, level);
+      } else if (t.base >= 0) {
         const bool idx = t.sub >= 0 || t.sup >= 0;
         const int  x   = x0 + (idx ? 0 : (CELL_W - FONT_BIG_W) / 2);
         drawGlyph(buf, w_, FONT_BIG[t.base], FONT_BIG_W, FONT_BIG_H, x, y0, level, pal);

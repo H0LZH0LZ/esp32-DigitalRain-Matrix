@@ -4,7 +4,8 @@
 
 Der Matrix-Effekt für das **LILYGO T-Display-S3** (ESP32-S3): Statt japanischer Schriftzeichen
 laufen 74 Formeln der Elektrotechnik in Grün und Weiß den Bildschirm hinunter, vom Ohmschen
-Gesetz bis zu Maxwell und De Morgan.
+Gesetz bis zu Maxwell und De Morgan. Dazwischen verbindet eine
+dunkle Leiterbahn mit Schaltzeichen die Formeln.
 
 ![Formelregen im Hochformat](docs/img/formelregen.gif)
 
@@ -46,7 +47,7 @@ bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install pla
 
 | Pfad | Inhalt |
 |---|---|
-| `FormulaRain/` | Firmware: `formulas.h` Formeln, `rain.cpp` Animation, `config.h` Tempo und Helligkeit, `board.h` Pins |
+| `FormulaRain/` | Firmware: `formulas.h` Formeln, `symbols.h` Schaltzeichen, `rain.cpp` Animation, `config.h` Tempo und Helligkeit, `board.h` Pins |
 | `docs/` | Projektseite mit Web-Flasher |
 | `emu/` | bindet `rain.cpp` als WebAssembly an die Projektseite an |
 | `src/`, `examples/` | die ursprüngliche Arduino-Bibliothek, unverändert ([Anleitung](README.library.md)) |

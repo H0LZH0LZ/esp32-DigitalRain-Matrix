@@ -3,12 +3,13 @@
 #pragma once
 #include <stdint.h>
 
-// Ein Feld einer Spalte: großes Zeichen mit Tief-/Hochstellung oder bis zu drei kleine Zeichen.
-// Alle Werte sind Indizes in die Schrift (font.h), -1 = nichts.
+// Ein Feld einer Spalte: großes Zeichen mit Tief-/Hochstellung, bis zu drei kleine Zeichen
+// (Indizes in die Schrift, font.h) oder ein Stück Leiterbahn. -1 = nichts.
 struct Token {
   int8_t base = -1, sub = -1, sup = -1;
   int8_t small[3] = {-1, -1, -1};
-  bool blank() const { return base < 0 && small[0] < 0; }
+  int8_t wire = -1;   // 0 = Leitung, ab 1 = Schaltzeichen (symbols.h)
+  bool blank() const { return base < 0 && small[0] < 0 && wire < 0; }
 };
 
 class FormulaRain {
@@ -50,6 +51,7 @@ private:
   void fill(Column& c);
   int  pick(int maxLen);
   void buildPalette();
+  void drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const uint16_t* pal, int level) const;
   static void drawGlyph(uint16_t* buf, int stride, const uint8_t* bits, int gw, int gh,
                         int x, int y, int level, const uint16_t* pal);
 

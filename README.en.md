@@ -4,7 +4,7 @@
 
 The Matrix effect for the **LILYGO T-Display-S3** (ESP32-S3): instead of Japanese characters,
 74 electrical engineering formulas run down the screen in green and white, from Ohm's law to
-Maxwell and De Morgan.
+Maxwell and De Morgan. A dim circuit trace with component symbols connects them.
 
 ![Formula Rain in portrait](docs/img/formelregen.gif)
 

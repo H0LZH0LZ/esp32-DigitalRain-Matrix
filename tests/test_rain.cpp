@@ -4,6 +4,7 @@
 #include <vector>
 #include "../FormulaRain/rain.h"
 #include "../FormulaRain/formulas.h"
+#include "../FormulaRain/symbols.h"
 
 static int failed = 0;
 #define CHECK(ok, ...) do { if (!(ok)) { failed++; printf("FEHLER: " __VA_ARGS__); printf("\n"); } } while (0)
@@ -18,6 +19,9 @@ int main() {
     if (n > 0 && n <= 8) landscape++;
   }
   CHECK(landscape >= 20, "nur %d Formeln passen ins Querformat", landscape);
+
+  for (auto& symbol : SYMBOLS)
+    for (const char* row : symbol) CHECK(row && strlen(row) == SYMBOL_W, "Schaltzeichen: Zeile falsch lang");
 
   // Schreibweise
   CHECK(FormulaRain::parse("U_1", t, 16) == 1 && t[0].sub >= 0, "U_1");
@@ -45,6 +49,14 @@ int main() {
       for (int k = 0; k < n; k++) lit += buf[1000 + k] != 0;
       if (i % 2500 == 0) rain.setSpeed(i / 2500);
     }
+    // Jede Spalte ist von oben bis unten durchgehend gefüllt
+    for (int c = 0; c < rain.cols(); c++)
+      for (int r = 0; r < rain.rows(); r++) {
+        bool any = false;
+        for (int y = r * s[1] / rain.rows(); y < (r + 1) * s[1] / rain.rows(); y++)
+          for (int x = c * s[0] / rain.cols(); x < (c + 1) * s[0] / rain.cols(); x++) any |= buf[1000 + y * s[0] + x] != 0;
+        CHECK(any, "Lücke in Spalte %d, Zeile %d", c, r);
+      }
     for (int k = 0; k < 1000; k++) CHECK(buf[k] == 0xDEAD && buf[1000 + n + k] == 0xDEAD, "außerhalb des Bilds gezeichnet");
     const double pct = 100.0 * lit / frames / n;
     printf("%dx%d: %d Spalten, %d Zeilen, %.1f %% der Pixel leuchten\n", s[0], s[1], rain.cols(), rain.rows(), pct);
