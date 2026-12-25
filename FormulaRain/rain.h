@@ -30,6 +30,7 @@ public:
   bool paused() const { return paused_; }
   int  cols() const { return cols_; }
   int  rows() const { return rows_; }
+  int  formulasIn(int col) const;       // Formeln, die gerade in der Spalte stehen
 
   // Zerlegt eine Formel in Felder. Ergebnis: Anzahl, -1 = Zeichen fehlt in der Schrift
   // oder Schreibweise falsch, -2 = mehr als maxTokens Felder.
@@ -45,6 +46,7 @@ private:
     Token    next[MAX_ROWS];       // Inhalt des laufenden Durchgangs
     int      head = 0;             // nächste Zeile, die geschrieben wird
     uint32_t stepMs = 100, due = 0;
+    uint32_t lastText = 0;         // wann zuletzt ein Formelzeichen geschrieben wurde
   };
 
   uint32_t random(uint32_t n);     // 0 .. n-1

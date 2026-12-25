@@ -5,7 +5,7 @@
 #include <string.h>
 
 enum Param : uint8_t {
-  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_HOLD, P_FADE,
+  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_MULTI, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_HOLD, P_FADE,
   P_FIELDS, P_ROTATION, P_BACKLIGHT, PARAM_COUNT
 };
 
@@ -15,7 +15,8 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"symbols",    0, 100,  85},   // % der Lücken mit Schaltzeichen statt reiner Leitung
   {"symlight",   0, 100,  38},   // Helligkeit von Schaltzeichen und Leitung, %
   {"wire",       0,   1,   1},   // reine Leitung zeichnen
-  {"density",    0, 100,  70},   // Formeldichte, %: weniger Formeln = mehr Platz für Schaltzeichen
+  {"multi",      0,   1,   1},   // 0 = höchstens eine Formel je Spalte, 1 = mehrere
+  {"density",    0, 100,  70},   // Formeldichte bei mehreren, %: weniger Formeln = mehr Platz für Schaltzeichen
   {"light",     20, 100, 100},   // Helligkeit der Formeln, %
   {"glow",       0,  60,  20},   // Nachglimmen verblasster Formeln, %
   {"speed",     25, 300, 100},   // Tempo, %

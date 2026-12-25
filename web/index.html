@@ -151,9 +151,14 @@ h2.coll[aria-expanded=false]+*{display:none}
 
 <h2 id="s_form" data-i="form">Formeln</h2>
 <section class="card">
-<label for="density" data-i="density">Anzahl der Formeln</label>
+<span class="lbl" data-i="multi">Formeln pro Spalte</span>
+<div class="seg" id="multi"><input type="radio" name="multi" id="mu0" value="0"><label for="mu0" data-i="mu0">Eine</label><input type="radio" name="multi" id="mu1" value="1"><label for="mu1" data-i="mu1">Mehrere</label></div>
+<small data-i="h_multi">Eine: Die nächste Formel kommt erst, wenn die alte verblasst ist. Wirkt ab dem nächsten Durchgang jeder Spalte.</small>
+<div id="densbox">
+<label for="density" data-i="density">Wie dicht</label>
 <div class="rng"><input type="range" id="density" data-p1="density"><span class="val" id="v_density"></span></div>
-<small data-i="h_density">Weniger Formeln lassen mehr Platz für Schaltzeichen. Wirkt ab dem nächsten Durchgang jeder Spalte.</small>
+<small data-i="h_density">Weniger Formeln lassen mehr Platz für Schaltzeichen.</small>
+</div>
 <label for="light" data-i="light">Helligkeit der Formeln</label>
 <div class="rng"><input type="range" id="light" data-p1="light"><span class="val" id="v_light"></span></div>
 <label for="glow" data-i="glow">Nachglimmen</label>
@@ -220,7 +225,8 @@ h2.coll[aria-expanded=false]+*{display:none}
 // Texte: Deutsch steht im HTML, Englisch kommt aus EN (Schlüssel = data-i).
 const EN={title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',sym:'Component symbols',form:'Formulas',disp:'Motion and display',wifi:'Wi-Fi',
 cap:'Preview with your settings',symbols:'Frequency',h_symbols:'How many gaps between the formulas get a symbol, the rest is plain wire.',symlight:'Brightness of symbols and wires',wire:'Draw wires between the symbols',
-density:'Number of formulas',h_density:'Fewer formulas leave more room for symbols. Applies from the next pass of each column.',light:'Brightness of the formulas',glow:'Afterglow',h_glow:'How bright a faded formula stays until the next one arrives.',
+multi:'Formulas per column',mu0:'One',mu1:'Several',h_multi:'One: the next formula only appears once the old one has faded. Applies from the next pass of each column.',
+density:'How dense',h_density:'Fewer formulas leave more room for symbols.',light:'Brightness of the formulas',glow:'Afterglow',h_glow:'How bright a faded formula stays until the next one arrives.',
 hold:'Stays bright for',fade:'Fades within',fields:'Subjects',f0:'Basics',f1:'Networks',f2:'Electric and magnetic fields',f3:'Alternating current',f4:'Electronics',f5:'Digital electronics',
 speed:'Speed',backlight:'Display brightness',rotation:'Rotation',h_rotation:'On the board: short-press BOOT.',defs:'Reset everything to defaults',
 h_wifi:'Enter your Wi-Fi here to reach this page in your home network at http://formelregen.local. Without Wi-Fi the display works just the same, it is then set up through the setup Wi-Fi “Formelregen” only.',
@@ -281,7 +287,7 @@ function label(k){$('v_'+k).textContent=unit(k,+$(k).value)}
 function show(c){cfg=c;
  for(const k in c.p){const [v,min,max]=c.p[k];if(view)view.set(k,v);
   if(ranges.includes(k)){const e=$(k);e.min=min;e.max=max;if(document.activeElement!==e||!busy)e.value=v;label(k)}}
- $('wire').checked=!!c.p.wire[0];$('r'+c.p.rotation[0]).checked=true;fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
+ $('wire').checked=!!c.p.wire[0];$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
  if(view)view.pause(c.paused);$('pauseBtn').textContent=c.paused?T('Weiter','Resume'):'Pause'}
 // Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt
 let busy=false,queue=null;
@@ -297,6 +303,7 @@ ranges.forEach(k=>{const e=$(k);
  e.addEventListener('change',()=>send({[k]:e.value}))});
 $('wire').addEventListener('change',()=>send({wire:$('wire').checked?1:0}));
 document.querySelectorAll('#rotation input').forEach(r=>r.addEventListener('change',()=>send({rotation:r.value})));
+document.querySelectorAll('#multi input').forEach(r=>r.addEventListener('change',()=>send({multi:r.value})));
 fields.forEach(f=>f.addEventListener('change',()=>{const m=fields.reduce((a,x,i)=>a|(x.checked?1<<i:0),0);
  if(!m){f.checked=true;note(false,T('Mindestens ein Fachgebiet','At least one subject'));return}send({fields:m})}));
 $('pauseBtn').addEventListener('click',()=>send({paused:cfg&&cfg.paused?0:1},true));

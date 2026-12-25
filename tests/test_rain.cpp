@@ -93,6 +93,22 @@ int main() {
     run();
   }
 
+  // Eine oder mehrere Formeln je Spalte
+  for (int multi = 0; multi <= 1; multi++) {
+    int most = 0, empty = 0, n = 0;
+    rain.set(P_MULTI, multi);
+    rain.resize(170, 320);
+    for (int i = 0; i < 6000; i++) {
+      static uint32_t t = 0;
+      rain.update(t += 100);
+      if (i > 300) for (int c = 0; c < rain.cols(); c++) { const int k = rain.formulasIn(c); most = k > most ? k : most; empty += !k; n++; }
+    }
+    printf("%s: höchstens %d je Spalte, %.0f %% der Zeit leer\n", multi ? "Mehrere" : "Eine", most, 100.0 * empty / n);
+    CHECK(multi ? most > 1 : most == 1, "Formeln je Spalte: %d", most);
+    CHECK(empty < n / 4, "Spalten zu oft ohne Formel");
+  }
+  rain.resize(320, 170);
+
   // Nur Grün und Weiß: der Grünanteil ist überall mindestens so hoch wie Rot und Blau
   {
     std::vector<uint16_t> img(320 * 170);

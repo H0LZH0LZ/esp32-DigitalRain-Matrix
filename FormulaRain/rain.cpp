@@ -109,11 +109,12 @@ void FormulaRain::fill(Column& c) {
     if (i < 0) break;
     const int len = formulaLen[i], spare = rows_ - row - len;
     // Bei geringer Dichte darf der Anfang weiter unten liegen, sonst stünden alle Formeln oben
-    const int shift = spare <= 3 ? spare : 3 + (spare - 3) * (100 - set_[P_DENSITY]) / 100;
+    const int density = set_[P_MULTI] ? set_[P_DENSITY] : 0;
+    const int shift = spare <= 3 ? spare : 3 + (spare - 3) * (100 - density) / 100;
     row += int(random(uint32_t(shift) + 1));
     parse(FORMULAS[i].text, &c.next[row], MAX_ROWS - row);
     row += len + 1;
-    if (random(100) >= uint32_t(set_[P_DENSITY])) break;
+    if (random(100) >= uint32_t(density)) break;
   }
   for (int r = 0; r < rows_; r++) {
     if (c.next[r].blank()) rollWire(c.next[r]);
@@ -159,10 +160,37 @@ void FormulaRain::update(uint32_t now) {
       cell.token = col.next[col.head];
       cell.lit   = !cell.token.blank();
       cell.since = col.due;
+      if (cell.token.wire < 0) {
+        if (!set_[P_MULTI] && (col.head == 0 || col.next[col.head - 1].wire >= 0)) {
+          // Nur eine Formel je Spalte: Reste der alten weiter unten weichen der Leiterbahn
+          for (int r = col.head + 1; r < rows_; r++)
+            if (cells_[c][r].lit && cells_[c][r].token.wire < 0) {
+              cells_[c][r].token = Token();
+              rollWire(cells_[c][r].token);
+            }
+        }
+        col.lastText = col.due;
+      }
       col.head++;
-      col.due += col.head >= rows_ ? PAUSE_MIN_MS + random(PAUSE_MAX_MS - PAUSE_MIN_MS) : col.stepMs;
+      if (col.head < rows_) { col.due += col.stepMs; continue; }
+      col.due += PAUSE_MIN_MS + random(PAUSE_MAX_MS - PAUSE_MIN_MS);
+      if (!set_[P_MULTI]) {                     // die nächste erst, wenn diese verblasst ist
+        const uint32_t faded = col.lastText + uint32_t(set_[P_HOLD] + set_[P_FADE]) * 100;
+        if (int32_t(faded - col.due) > 0) col.due = faded + random(1000);
+      }
     }
   }
+}
+
+int FormulaRain::formulasIn(int col) const {
+  int n = 0;
+  bool text = false;
+  for (int r = 0; r < rows_; r++) {
+    const bool t = cells_[col][r].lit && cells_[col][r].token.wire < 0;
+    n += t && !text;
+    text = t;
+  }
+  return n;
 }
 
 // ---- Zeichnen ---------------------------------------------------------------
