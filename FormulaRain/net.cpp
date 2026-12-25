@@ -18,7 +18,7 @@ int       netCount = 0;
 String    apPassword;
 Found     results[MAX_FOUND];
 int       resultCount = 0;
-bool      scanRunning = false, ap = false;
+bool      scanRunning = false, ap = false, english = false;
 State     state = State::Idle;
 int       order[MAX_NETS], orderCount = 0, orderPos = 0;
 uint32_t  since = 0, apUntil = 0;   // apUntil 0 = Setup-WLAN bleibt offen
@@ -60,7 +60,7 @@ void apStart() {
   WiFi.softAP(AP_NAME, apPassword.length() ? apPassword.c_str() : nullptr);
   dns.start(53, "*", WiFi.softAPIP());
   ap = true;
-  Serial.printf("Setup-WLAN \"%s\", http://%s\n", AP_NAME, WiFi.softAPIP().toString().c_str());
+  Serial.printf(english ? "Setup Wi-Fi \"%s\", http://%s\n" : "Setup-WLAN \"%s\", http://%s\n", AP_NAME, WiFi.softAPIP().toString().c_str());
 }
 
 void apStop() {
@@ -82,7 +82,7 @@ void joinNext(uint32_t now) {
   }
   const Net& n = nets[order[orderPos++]];
   state = State::Join;
-  Serial.printf("Verbinde mit \"%s\"\n", n.ssid.c_str());
+  Serial.printf(english ? "Connecting to \"%s\"\n" : "Verbinde mit \"%s\"\n", n.ssid.c_str());
   WiFi.begin(n.ssid.c_str(), n.pass.length() ? n.pass.c_str() : nullptr);
 }
 
@@ -121,6 +121,8 @@ void pollScan(uint32_t now) {
 }
 }  // namespace
 
+void setEnglish(bool on) { english = on; }
+
 void startScan() {
   if (scanRunning || state == State::Join) return;           // beim Verbinden sucht der Chip nicht
   WiFi.scanDelete();
@@ -158,7 +160,7 @@ void loop(uint32_t now) {
       if (connected) {
         state = State::Online;
         since = now;
-        Serial.printf("Verbunden: http://%s.local oder http://%s\n", HOSTNAME, WiFi.localIP().toString().c_str());
+        Serial.printf(english ? "Connected: http://%s.local or http://%s\n" : "Verbunden: http://%s.local oder http://%s\n", HOSTNAME, WiFi.localIP().toString().c_str());
         // Noch kurz offen lassen, damit die Seite im Setup-WLAN die neue Adresse zeigen kann
         if (ap) apUntil = (now + AP_LINGER_MS) | 1;
       } else if (now - since > JOIN_MS) {

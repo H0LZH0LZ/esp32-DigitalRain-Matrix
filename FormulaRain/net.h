@@ -8,6 +8,7 @@ namespace net {
 constexpr int MAX_NETS = 8;
 
 void begin();
+void setEnglish(bool on);        // Sprache der Meldungen auf der seriellen Konsole
 void loop(uint32_t now);
 
 bool   online();                 // im Heimnetz

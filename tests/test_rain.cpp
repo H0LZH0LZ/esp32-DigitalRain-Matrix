@@ -422,6 +422,43 @@ int main() {
     rain.set(P_BLOOM, PARAMS[P_BLOOM].def);
   }
 
+  // Jede der Formeln in beiden Sprachen vom Bild zurücklesen: Schreibweise muss genau stimmen
+  for (int lang = 0; lang <= 1; lang++) {
+    static uint32_t t = 0;
+    static bool found[256];
+    memset(found, 0, sizeof(found));
+    long wrong = 0;
+    rain.set(P_FALL, 1); rain.set(P_MULTI, 0); rain.set(P_LANG, lang);
+    rain.resize(170, 320);
+    for (int i = 0; i < 40000; i++) {
+      rain.update(t += 100);
+      for (int c = 0; c < rain.cols(); c++) {
+        int a = 0;
+        while (a < rain.rows() && rain.wireAt(c, a) >= 0) a++;
+        int b = a;
+        while (b < rain.rows() && rain.wireAt(c, b) < 0) b++;
+        if (!a || a >= rain.rows() || b >= rain.rows()) continue;
+        int hit = -1;
+        for (int f = 0; f < FORMULA_COUNT && hit < 0; f++) {
+          Token m[FormulaRain::MAX_ROWS];
+          const int n = FormulaRain::parse(FORMULAS[f].textFor(lang), m, FormulaRain::MAX_ROWS);
+          bool same = n == b - a;
+          for (int k = 0; k < n && same; k++) {
+            const Token& x = rain.tokenAt(c, b - 1 - k);
+            same = m[k].base == x.base && m[k].sub == x.sub && m[k].sup == x.sup && !memcmp(m[k].small, x.small, sizeof(x.small));
+          }
+          if (same) hit = f;
+        }
+        if (hit < 0) wrong++; else found[hit] = true;
+      }
+    }
+    int n = 0;
+    for (int f = 0; f < FORMULA_COUNT; f++) n += found[f];
+    printf("Vom Bild gelesen, %s: %d von %d Formeln, %ld falsch\n", lang ? "englisch" : "deutsch", n, FORMULA_COUNT, wrong);
+    CHECK(n == FORMULA_COUNT && !wrong, "Schreibweise im Bild");
+  }
+  rain.set(P_MULTI, 1);
+
   // Englisches Display: V statt U, und zwar überall und sofort
   for (int fall = 0; fall <= 1; fall++)
   for (int lang = 1; lang >= 0; lang--) {

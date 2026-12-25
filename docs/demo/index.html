@@ -211,7 +211,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 
 <h2 id="s_recent" data-i="recent">Zuletzt gefallen</h2>
 <section class="card" id="recentBox">
-<small data-i="h_recent">Die letzten Formeln auf dem Display, die neueste oben. Zum Nachlesen anhalten, der Regen läuft dabei weiter.</small>
+<small data-i="h_recent">Die letzten Formeln auf dem Display, die neueste oben. Zum Nachlesen anhalten, der Regen läuft dabei weiter. Die Liste erscheint in der Sprache des Displays.</small>
 <ol class="rec" id="recList" tabindex="0"></ol>
 <button type="button" class="sec" id="recBtn"></button>
 </section>
@@ -436,7 +436,7 @@ window.ERKLAERUNGEN={"U=R·I":["Je größer Widerstand oder Strom, desto größe
 <script>
 // Texte: Deutsch steht im HTML, Englisch kommt aus EN (Schlüssel = data-i).
 const EN={pre:'Presets',m0:'My settings',m1:'Standard',m2:'Film',m3:'Calm, for reading',m4:'Fast',mine:'Save as my settings',
-recent:'Recently fallen',h_recent:'The latest formulas on the display, newest first. Hold the list to read, the rain keeps running.',
+recent:'Recently fallen',h_recent:'The latest formulas on the display, newest first. Hold the list to read, the rain keeps running. The list uses the display language.',
 extra:'Extras',moment:'Formula of the moment',h_moment:'Every now and then the rain goes dark and one formula appears large with its name. On the board: hold KEY for 2 seconds to show it at once.',momevery:'Interval',momshow:'Stays for',momnow:'Show one now',
 clock:'Time in the rain',h_clock:'The current time falls as a white drop every now and then, read from top to bottom. It comes from the internet over your Wi-Fi, without Wi-Fi from the browser showing this page.',clkevery:'Interval',
 title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',adv:'Advanced',h_adv:'All the details. To simply change the look, pick a preset at the top.',g_tail:'Tail and glow',g_sym:'Component symbols',g_col:'Columns and reading direction',bloom:'Glow',h_bloom:'Soft glow around the white characters.',intro:'Start-up animation',h_intro:'When switched on, the name falls into place letter by letter and dissolves into rain.',form:'Formulas',disp:'Speed and display',wifi:'Wi-Fi',
@@ -512,7 +512,7 @@ function label(k){const t=unit(k,val(k));$('v_'+k).textContent=t;$(k).setAttribu
 function show(c){cfg=c;
  for(const k in c.p){const [v,min,max]=c.p[k];if(view)view.set(k,v);
   if(ranges.includes(k)){const e=$(k);e.min=k==='change'?0:min;e.max=k==='change'?STEPS.length-1:max;if(document.activeElement!==e||!busy)e.value=pos(k,v);label(k)}}
- ['wire','moment','clock','intro'].forEach(k=>$(k).checked=!!c.p[k][0]);$('mombox').hidden=!c.p.moment[0];$('clkbox').hidden=!c.p.clock[0];modes(c);$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('la'+c.p.lang[0]).checked=true;$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
+ ['wire','moment','clock','intro'].forEach(k=>$(k).checked=!!c.p[k][0]);$('mombox').hidden=!c.p.moment[0];$('clkbox').hidden=!c.p.clock[0];modes(c);$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('la'+c.p.lang[0]).checked=true;if(c.p.lang[0]!==recLang)recShow();$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
  if(view)view.pause(c.paused);$('pauseBtn').textContent=c.paused?T('Weiter','Resume'):'Pause'}
 // Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt
 let busy=false,queue=null;
@@ -551,12 +551,14 @@ $('mineBtn').addEventListener('click',()=>{if(confirm(T('Das aktuelle Aussehen a
 $('momBtn').addEventListener('click',()=>{if(view)view.moment();call('/api/moment',{})});
 // ---- Zuletzt gefallen ----
 // Fragt das Board nur, solange der Abschnitt offen und zu sehen ist
-let rec=[],recSeq=0,recHold=false,recSeen=false,recBusy=false;
+// Schreibweise, Name und Erklärung in der Sprache des Displays, sonst passten die Zeichen nicht zum Text
+let rec=[],recLang=0,recSeq=0,recHold=false,recSeen=false,recBusy=false;
 function recShow(){$('recBtn').textContent=recHold?T('Weiterlaufen lassen','Resume list'):T('Liste anhalten','Hold list');
+ const en=recLang=cfg?cfg.p.lang[0]:0;
  const l=$('recList'),old=l.scrollHeight,top=l.scrollTop;
  l.innerHTML=!rec.length||!view?'<li class="empty">'+T('Gleich fällt die erste Formel …','The first formula is about to fall …')+'</li>':rec.map(r=>{
-  const f=view.formula(r.i,0),e=(window.ERKLAERUNGEN||{})[f];
-  return '<li><span class="fm">'+formulaHtml(view.formula(r.i,cfg&&cfg.p.lang[0]?3:0))+'</span><time>'+r.t+'</time><p><b>'+formulaHtml(view.formula(r.i,lang==='en'?2:1))+'</b>'+(e?e[lang==='en'?1:0]:'')+'</p></li>'}).join('');
+  const e=(window.ERKLAERUNGEN||{})[view.formula(r.i,0)];
+  return '<li><span class="fm">'+formulaHtml(view.formula(r.i,en?3:0))+'</span><time>'+r.t+'</time><p><b>'+formulaHtml(view.formula(r.i,en?2:1))+'</b>'+(e?e[en?1:0]:'')+'</p></li>'}).join('');
  if(top>0)l.scrollTop=top+l.scrollHeight-old}   // wer weiter unten liest, bleibt an seiner Stelle
 async function recLoad(){
  if(recBusy||recHold||!recSeen||document.hidden||!view||!view.ex)return;recBusy=true;

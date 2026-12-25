@@ -44,6 +44,9 @@ static void onSettingChanged(int param) {
     lcd.setRotation(rain.get(P_ROTATION));
     rain.resize(lcd.width(), lcd.height());
     infoText = "";                      // Info im neuen Format zeichnen
+  } else if (param == P_LANG) {
+    net::setEnglish(rain.get(P_LANG));
+    infoText = "";
   } else if (param == P_BACKLIGHT) {
     lcd.setBrightness(255 * rain.get(P_BACKLIGHT) / 100);
   }
@@ -151,16 +154,18 @@ void setup() {
 
   // 110 KB im internen, DMA-fähigen RAM, vor dem WLAN reserviert
   frame = static_cast<uint16_t*>(heap_caps_malloc(size_t(lcd.width()) * lcd.height() * 2, MALLOC_CAP_DMA));
-  if (!frame) Serial.println("FEHLER: kein Speicher fuer das Bild");
+  if (!frame) Serial.println(rain.get(P_LANG) ? "ERROR: no memory for the picture" : "FEHLER: kein Speicher fuer das Bild");
   rain.begin(lcd.width(), lcd.height(), esp_random(), true);
   if (rain.get(P_INTRO)) rain.playIntro();
 
   bootButton.begin();
   keyButton.begin();
+  const bool en = rain.get(P_LANG);
+  net::setEnglish(en);
   net::begin();
   configTzTime(TIMEZONE, "pool.ntp.org", "time.google.com");
   web::begin(rain, profiles, onSettingChanged);
-  Serial.println("Formelregen " FIRMWARE_VERSION);
+  Serial.println(en ? "Formula Rain " FIRMWARE_VERSION : "Formelregen " FIRMWARE_VERSION);
 }
 
 void loop() {
