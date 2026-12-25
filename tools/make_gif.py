@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Erzeugt docs/img/formelregen.gif aus dem Animationscode der Firmware.
+"""Erzeugt die beiden GIFs der README (docs/img/) aus dem Animationscode der Firmware.
 
     pip install pillow        (dazu g++ oder clang++)
     python3 tools/make_gif.py
 
-Links bleiben die Formeln stehen, rechts laufen sie hinunter, beides mit Standardwerten.
+formelregen-stehend.gif: Formeln bleiben stehen; formelregen-laufend.gif: sie laufen hinunter.
+Beide mit Standardwerten.
 Am Übergang der Schleife blendet das Bild kurz ab und wieder auf, statt zu springen.
 """
 import os
@@ -17,7 +18,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 W, H, SCALE = 170, 320, 2
 FPS, SECONDS, FADE = 20, 8, 7            # FADE: Bilder zum Ab- und Aufblenden
-PAD, GAP, FRAME = 16, 24, 10             # Rand, Abstand der Displays, Gehäuse
+FRAME = 10                               # Gehäuse
 COLORS = 32
 
 MAIN = r"""
@@ -54,30 +55,17 @@ def frames(exe, fall, seed, n):
         yield Image.frombytes("RGB", (W, H), bytes(rgb))
 
 
-def main():
-    n = FPS * SECONDS
-    with tempfile.TemporaryDirectory() as tmp:
-        src, exe = Path(tmp, "main.cpp"), str(Path(tmp, "gif"))
-        src.write_text(MAIN)
-        subprocess.run([os.environ.get("CXX", "g++"), "-O2", f"-I{ROOT}/FormulaRain", "-o", exe, src,
-                        ROOT / "FormulaRain/rain.cpp"], check=True)
-        both = [list(frames(exe, fall, seed, n)) for fall, seed in ((0, 11), (1, 4))]
-
-    dw, dh = W * SCALE, H * SCALE
-    size = (2 * (PAD + FRAME + dw + FRAME) + GAP, 2 * (PAD + FRAME) + dh)
-    base = Image.new("RGB", size, "#16181c")
-    draw = ImageDraw.Draw(base)
-    xs = [PAD + FRAME, PAD + FRAME + dw + FRAME + GAP + FRAME]
-    for x in xs:
-        draw.rounded_rectangle((x - FRAME, PAD, x + dw + FRAME - 1, PAD + 2 * FRAME + dh - 1), 14, "#050506", "#34373e", 2)
-
+def build(name, seq):
+    n, dw, dh = len(seq), W * SCALE, H * SCALE
+    size = (dw + 2 * FRAME, dh + 2 * FRAME)
     out = []
-    for i in range(n):
-        img = base.copy()
-        for x, seq in zip(xs, both):
-            edge = min(i, n - 1 - i)     # Abstand zum Übergang
-            f = seq[i] if edge >= FADE else seq[i].point(lambda v: v * (edge + 1) // (FADE + 1))
-            img.paste(f.resize((dw, dh), Image.NEAREST), (x, PAD + FRAME))
+    for i, f in enumerate(seq):
+        edge = min(i, n - 1 - i)         # Abstand zum Übergang
+        if edge < FADE:
+            f = f.point(lambda v: v * (edge + 1) // (FADE + 1))
+        img = Image.new("RGB", size, "#050506")
+        ImageDraw.Draw(img).rectangle((0, 0, size[0] - 1, size[1] - 1), outline="#34373e", width=2)
+        img.paste(f.resize((dw, dh), Image.NEAREST), (FRAME, FRAME))
         out.append(img)
     out = out[n // 2:] + out[:n // 2]    # nicht mit dem dunklen Bild beginnen (Standbild)
 
@@ -87,9 +75,19 @@ def main():
         sample.paste(out[k * n // 6], (0, k * size[1]))
     palette = sample.quantize(COLORS, method=Image.Quantize.MEDIANCUT)
     out = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in out]
-    path = ROOT / "docs/img/formelregen.gif"
+    path = ROOT / "docs/img" / name
     out[0].save(path, save_all=True, append_images=out[1:], duration=1000 // FPS, loop=0, optimize=True)
-    print(f"{path.name}: {size[0]}x{size[1]}, {n} Bilder, {path.stat().st_size / 1e6:.1f} MB")
+    print(f"{name}: {size[0]}x{size[1]}, {n} Bilder, {path.stat().st_size / 1e6:.1f} MB")
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        src, exe = Path(tmp, "main.cpp"), str(Path(tmp, "gif"))
+        src.write_text(MAIN)
+        subprocess.run([os.environ.get("CXX", "g++"), "-O2", f"-I{ROOT}/FormulaRain", "-o", exe, src,
+                        ROOT / "FormulaRain/rain.cpp"], check=True)
+        for name, fall, seed in (("formelregen-stehend.gif", 0, 11), ("formelregen-laufend.gif", 1, 4)):
+            build(name, list(frames(exe, fall, seed, FPS * SECONDS)))
 
 
 if __name__ == "__main__":

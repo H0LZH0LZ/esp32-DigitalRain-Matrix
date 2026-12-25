@@ -6,13 +6,13 @@ The Matrix effect for the **LILYGO T-Display-S3** (ESP32-S3): instead of Japanes
 124 electrical engineering formulas run down the screen in green and white, from Ohm's law to
 Maxwell. A dim circuit trace with component symbols connects them.
 
-![Two displays: formulas stay in place on the left and run down on the right](docs/img/formelregen.gif)
-
-*Left: the formulas stay in place, only the light runs down. Right: the formulas run down.*
+| Formulas stay in place | Formulas run down |
+|:---:|:---:|
+| <img src="docs/img/formelregen-stehend.gif" width="270" alt="Formulas stay in place"> | <img src="docs/img/formelregen-laufend.gif" width="270" alt="Formulas run down"> |
+| Only the light runs down | Formula and tail move together |
 
 **Project page** with a live display and browser installation:
 <https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/?lang=en>
-(enable once: *Settings → Pages → Deploy from a branch → `main`, folder `/docs`*)
 
 ## Operation
 
@@ -48,7 +48,7 @@ to `web/erklaerungen.txt`. After changes:
 ```bash
 python3 tools/make_font.py    # only for new special characters (pip install pillow fonttools)
 bash tests/run.sh             # checks length, characters and animation
-python3 tools/make_gif.py     # regenerates this GIF (pip install pillow)
+python3 tools/make_gif.py     # regenerates both GIFs (pip install pillow)
 bash tools/build_web.sh       # rebuilds firmware and page (pip install platformio ziglang)
 ```
 
