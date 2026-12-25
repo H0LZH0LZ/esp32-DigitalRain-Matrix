@@ -197,6 +197,23 @@ int main() {
     rain.set(P_SWAP, 20);
   }
 
+  // Tempo-Unterschiede zwischen den Spalten
+  for (int fall = 0; fall <= 1; fall++) {
+    rain.set(P_FALL, fall);
+    rain.resize(320, 170);
+    double ratio[2];
+    for (int k = 0; k < 2; k++) {
+      rain.set(P_VARY, k * 100);
+      uint32_t lo = 1u << 30, hi = 0;
+      for (int c = 0; c < rain.cols(); c++) { const uint32_t s = rain.stepMs(c); lo = s < lo ? s : lo; hi = s > hi ? s : hi; }
+      ratio[k] = double(hi) / lo;
+    }
+    printf("Tempo schnellste zu langsamste Spalte, %s: aus %.2f, voll %.2f\n", fall ? "laufend" : "stehend", ratio[0], ratio[1]);
+    CHECK(ratio[0] == 1, "Tempo trotz 0 %% verschieden");
+    CHECK(ratio[1] > 3 && ratio[1] <= 9.2, "Tempo-Unterschiede");
+    rain.set(P_VARY, 50);
+  }
+
   // Eine oder mehrere Formeln je Spalte, stehend und laufend
   for (int fall = 0; fall <= 1; fall++)
   for (int multi = 0; multi <= 1; multi++) {

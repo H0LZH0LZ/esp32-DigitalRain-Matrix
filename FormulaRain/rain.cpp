@@ -1,4 +1,5 @@
 #include "rain.h"
+#include <math.h>
 #include "config.h"
 #include "font.h"
 #include "formulas.h"
@@ -75,6 +76,12 @@ void FormulaRain::begin(int width, int height, uint32_t seed, bool swapBytes) {
   resize(width, height);
 }
 
+void FormulaRain::setStep(Column& c) const {
+  const uint32_t before = c.stepMs;
+  c.stepMs = uint32_t((falling() ? FALL_MS : STEP_MS) * powf(3, c.luck * set_[P_VARY] / 10000.0f));
+  if (falling()) c.due = c.due * c.stepMs / before;   // Lage zwischen zwei Feldern beibehalten
+}
+
 // So lange steht ein Tropfen, bevor der nächste kommt. Nach 2/3 der Zeit ist er fast verblasst.
 uint32_t FormulaRain::dropMs() const {
   return uint32_t(set_[P_HOLD]) * 100 + uint32_t(set_[P_FADE] + (set_[P_MULTI] ? 0 : set_[P_LINGER])) * 200 / 3;
@@ -89,13 +96,14 @@ void FormulaRain::resize(int width, int height) {
     Column& col = columns_[c];
     col = Column();
     if (falling()) {                          // Bild gleich füllen, jede Spalte an anderer Stelle
-      col.stepMs = FALL_MIN_MS + random(FALL_MAX_MS - FALL_MIN_MS + 1);
+      col.luck = int(random(201)) - 100;
+      setStep(col);
       for (int i = 3 * MAX_ROWS + int(random(2 * MAX_ROWS)); i > 0; i--) feed(c);
     } else {
       fill(col);
       // Starts gleichmäßig über einen Durchgang verteilt, in gemischter Reihenfolge: sonst
       // wären alle Spalten gleichzeitig hell und gleichzeitig dunkel
-      const uint32_t slot = (uint32_t(rows_) * (STEP_MIN_MS + STEP_MAX_MS) / 2 + dropMs()) / uint32_t(cols_);
+      const uint32_t slot = (uint32_t(rows_) * STEP_MS + dropMs()) / uint32_t(cols_);
       col.due = time_ + slot * (uint32_t(c) * 7 % uint32_t(cols_)) + random(slot);
     }
   }
@@ -115,6 +123,10 @@ void FormulaRain::feed(int c) {
     if (i >= 0) {
       col.left = parse(FORMULAS[i].text, col.next, MAX_ROWS);
       cell.tip = true;
+    }
+    if (!set_[P_MULTI]) {                       // die vorige Formel ist schon aus dem Bild
+      col.luck = int(random(201)) - 100;
+      setStep(col);
     }
     // Eine Formel je Spalte: Abstand größer als das Bild. Mehrere: je nach Dichte
     col.gap  = set_[P_MULTI] ? 2 + int(random(uint32_t(1 + rows_ * (100 - set_[P_DENSITY]) / 100))) : rows_ + 2;
@@ -174,7 +186,8 @@ void FormulaRain::fill(Column& c) {
     if (c.next[r].blank()) rollWire(c.next[r]);
   }
   c.head   = 0;
-  c.stepMs = STEP_MIN_MS + random(STEP_MAX_MS - STEP_MIN_MS + 1);
+  c.luck   = int(random(201)) - 100;            // jeder Durchgang mit eigenem Tempo
+  setStep(c);
 }
 
 // Leitung oder Schaltzeichen, je nach eingestellter Häufigkeit
@@ -191,6 +204,7 @@ void FormulaRain::set(int param, long value) {
   const int before = set_[param];
   set_.set(param, value);
   if (param == P_FALL && set_[param] != before) resize(w_, h_);
+  if (param == P_VARY) for (int c = 0; c < cols_; c++) setStep(columns_[c]);
   if (param != P_SYMBOLS || set_[param] == before) return;
   for (int c = 0; c < cols_; c++)               // gleich sichtbar, nicht erst im nächsten Durchgang
     for (int r = 0; r < usedRows(); r++) {

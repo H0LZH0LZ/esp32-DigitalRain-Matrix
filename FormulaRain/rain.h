@@ -31,6 +31,7 @@ public:
   int  cols() const { return cols_; }
   int  rows() const { return rows_; }
   int  wireAt(int col, int row) const { return cells_[col][row].token.wire; }   // siehe Token
+  uint32_t stepMs(int col) const { return columns_[col].stepMs; }   // Zeit pro Feld
   int  formulasIn(int col) const;       // Formeln, die gerade in der Spalte stehen
 
   // Zerlegt eine Formel in Felder. Ergebnis: Anzahl, -1 = Zeichen fehlt in der Schrift
@@ -48,6 +49,7 @@ private:
   struct Column {
     Token    next[MAX_ROWS];       // Inhalt des laufenden Durchgangs
     int      head = 0;             // nächste Zeile, die geschrieben wird
+    int      luck = 0;             // ausgewürfeltes Tempo, -100 schnell .. 100 langsam
     uint32_t stepMs = 100, due = 0;
     int      left = 0, gap = 0, dist = 0;   // nur beim Hinunterlaufen: was oben als Nächstes kommt
     uint32_t lastText = 0;         // wann zuletzt ein Formelzeichen geschrieben wurde
@@ -56,6 +58,7 @@ private:
   uint32_t random(uint32_t n);     // 0 .. n-1
   void fill(Column& c);
   uint32_t dropMs() const;
+  void setStep(Column& c) const;
   void rollWire(Token& t);
   int  pick(int maxLen);
   bool falling() const { return set_[P_FALL] != 0; }

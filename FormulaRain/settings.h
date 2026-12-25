@@ -5,7 +5,7 @@
 #include <string.h>
 
 enum Param : uint8_t {
-  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_TAIL, P_BELOW, P_SWAP, P_FALL, P_MULTI, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_HOLD, P_FADE, P_LINGER,
+  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_TAIL, P_BELOW, P_SWAP, P_FALL, P_MULTI, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_VARY, P_HOLD, P_FADE, P_LINGER,
   P_FIELDS, P_ROTATION, P_BACKLIGHT, PARAM_COUNT
 };
 
@@ -24,6 +24,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"light",     20, 100, 100},   // Helligkeit der Formeln, %
   {"glow",       0,  60,  20},   // Nachglimmen verblasster Formeln, %
   {"speed",     25, 300, 100},   // Tempo, %
+  {"vary",       0, 100,  50},   // Tempo-Unterschiede: 0 = alle gleich, 100 = ein Drittel bis dreifach
   {"hold",       5, 100,  26},   // Formel bleibt hell, 0,1 s
   {"fade",       2,  60,  22},   // Formel verblasst, 0,1 s
   {"linger",     0, 100,  30},   // oberer Teil des Tropfens leuchtet so viel länger nach, 0,1 s
