@@ -57,7 +57,7 @@ private:
 
   int      w_ = 0, h_ = 0, cols_ = 0, rows_ = 0;
   bool     swap_ = false, paused_ = false;
-  uint8_t  speed_ = 1;
+  uint8_t  speed_ = 1, lastSymbol_ = 0;
   uint32_t rng_ = 1, lastNow_ = 0, time_ = 0, useCounter_ = 0;
   bool     started_ = false;
   Cell     cells_[MAX_COLS][MAX_ROWS];

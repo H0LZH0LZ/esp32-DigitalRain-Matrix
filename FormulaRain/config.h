@@ -26,4 +26,4 @@ static constexpr uint32_t PAUSE_MAX_MS = 1500;
 // Helligkeit 0..63 (Formeln leuchten mit 63)
 static constexpr int GLOW_LEVEL = 13;            // Nachglimmen verblasster Formeln
 static constexpr int WIRE_LEVEL = 24;            // Leiterbahn zwischen den Formeln
-static constexpr uint32_t SYMBOL_PERCENT = 40;   // so oft ein Schaltzeichen statt Leitung
+static constexpr uint32_t SYMBOL_PERCENT = 85;   // so oft ein Schaltzeichen statt Leitung

@@ -100,7 +100,7 @@ int FormulaRain::pick(int maxLen) {
 }
 
 // Stellt den nächsten Durchgang einer Spalte zusammen: so viele ganze Formeln wie passen,
-// dazwischen Leiterbahn mit einzelnen Schaltzeichen
+// dazwischen Schaltzeichen und kurze Stücke Leiterbahn
 void FormulaRain::fill(Column& c) {
   for (int r = 0; r < MAX_ROWS; r++) c.next[r] = Token();
   int row = 0;
@@ -112,11 +112,12 @@ void FormulaRain::fill(Column& c) {
     parse(FORMULAS[i].text, &c.next[row], MAX_ROWS - row);
     row += len + 1;
   }
-  bool symbol = false;                          // nie zwei Schaltzeichen direkt hintereinander
   for (int r = 0; r < rows_; r++) {
-    if (!c.next[r].blank()) { symbol = false; continue; }
-    symbol = !symbol && random(100) < SYMBOL_PERCENT;
-    c.next[r].wire = symbol ? int8_t(1 + random(SYMBOL_COUNT)) : 0;
+    if (!c.next[r].blank()) continue;
+    if (random(100) >= SYMBOL_PERCENT) { c.next[r].wire = 0; continue; }
+    // Der Reihe nach mit zufälliger Schrittweite: nie zweimal dasselbe hintereinander
+    lastSymbol_ = uint8_t((lastSymbol_ + 1 + random(SYMBOL_COUNT - 1)) % SYMBOL_COUNT);
+    c.next[r].wire = int8_t(1 + lastSymbol_);
   }
   c.head   = 0;
   c.stepMs = STEP_MIN_MS + random(STEP_MAX_MS - STEP_MIN_MS + 1);
