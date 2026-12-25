@@ -41,9 +41,10 @@ EXPORT(frame) const uint32_t* frame_(double ms) {
   return rgba;
 }
 
-// Formelliste für die Tabelle auf der Webseite: what 0 Formel, 1 deutsch, 2 englisch
+// Formelliste für die Tabelle auf der Webseite: what 0 Formel, 1 deutsch, 2 englisch,
+// 3 Formel in englischer Schreibweise
 EXPORT(count) int count_() { return FORMULA_COUNT; }
 EXPORT(field) int field_(int i) { return FORMULAS[i].field; }
 EXPORT(text) const char* text_(int i, int what) {
-  return what == 0 ? FORMULAS[i].text : what == 1 ? FORMULAS[i].de : FORMULAS[i].en;
+  return what == 0 ? FORMULAS[i].text : what == 1 ? FORMULAS[i].de : what == 2 ? FORMULAS[i].en : FORMULAS[i].textFor(true);
 }

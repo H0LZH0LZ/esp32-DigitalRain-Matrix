@@ -26,7 +26,7 @@ dunkle Leiterbahn mit Schaltzeichen die Formeln. Gelesen wird von unten nach obe
 
 Das Board öffnet das WLAN **Formelregen** (ohne Passwort) mit einer Einstellungsseite unter
 `http://192.168.4.1`: fertige Voreinstellungen (die eigenen bleiben gespeichert), Schaltzeichen, Anzahl und Helligkeit der
-Formeln, Fachgebiete, Tempo, Drehung, Formel des Augenblicks, Uhrzeit im Regen und mehr. Trägt man dort das eigene WLAN ein, ist die Seite
+Formeln, Fachgebiete, Tempo, Drehung, Formel des Augenblicks, Uhrzeit im Regen, Displaysprache Deutsch oder Englisch und mehr. Trägt man dort das eigene WLAN ein, ist die Seite
 im Heimnetz unter `http://formelregen.local` erreichbar.
 [Demo ohne Board](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/)
 
@@ -42,7 +42,7 @@ im Heimnetz unter `http://formelregen.local` erreichbar.
 
 ## Eigene Formeln
 
-In `FormulaRain/formulas.h`, eine Zeile pro Formel. Die Schreibweise (`I²`, `R_1`, `P_{ab}`) steht
+In `FormulaRain/formulas.h`, eine Zeile pro Formel, bei Bedarf mit englischer Schreibweise (`V` statt `U`). Die Schreibweise (`I²`, `R_1`, `P_{ab}`) steht
 oben in der Datei. Dazu gehört ein kurzer Satz in `web/erklaerungen.txt`
 für die Projektseite. Nach Änderungen:
 

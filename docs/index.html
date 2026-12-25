@@ -422,8 +422,8 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 <tr><td data-th="Zeichen">k</td><td data-th="Bedeutung">Konstante im Coulombschen Gesetz</td><td data-th="Einheit">N·m²/C²</td></tr>
 </tbody></table></div></details>
    <details class="sym" data-l="en"><summary>Symbols and units</summary><div class="tw"><table><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr></thead><tbody>
-<tr><td data-th="Symbol">U, u, û</td><td data-th="Meaning">Voltage (constant, over time, peak)</td><td data-th="Unit">V</td></tr>
-<tr><td data-th="Symbol">I, i, î</td><td data-th="Meaning">Current (constant, over time, peak)</td><td data-th="Unit">A</td></tr>
+<tr><td data-th="Symbol">V, v, V<sub>p</sub></td><td data-th="Meaning">Voltage (constant, over time, peak)</td><td data-th="Unit">V</td></tr>
+<tr><td data-th="Symbol">I, i, I<sub>p</sub></td><td data-th="Meaning">Current (constant, over time, peak)</td><td data-th="Unit">A</td></tr>
 <tr><td data-th="Symbol">R, X, Z</td><td data-th="Meaning">Resistance, reactance, impedance</td><td data-th="Unit">Ω</td></tr>
 <tr><td data-th="Symbol">G, Y</td><td data-th="Meaning">Conductance, admittance</td><td data-th="Unit">S</td></tr>
 <tr><td data-th="Symbol">P, Q, S</td><td data-th="Meaning">Active, reactive, apparent power</td><td data-th="Unit">W, var, VA</td></tr>
@@ -433,9 +433,9 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 <tr><td data-th="Symbol">L</td><td data-th="Meaning">Inductance</td><td data-th="Unit">H</td></tr>
 <tr><td data-th="Symbol">E, D</td><td data-th="Meaning">Electric field strength, flux density</td><td data-th="Unit">V/m, C/m²</td></tr>
 <tr><td data-th="Symbol">H, B</td><td data-th="Meaning">Magnetic field strength, flux density; in resonant circuits B is the bandwidth</td><td data-th="Unit">A/m, T; Hz</td></tr>
-<tr><td data-th="Symbol">Φ, Ψ, Θ</td><td data-th="Meaning">Flux, flux linkage, magnetomotive force</td><td data-th="Unit">Wb, Wb, A</td></tr>
+<tr><td data-th="Symbol">Φ, Ψ, F<sub>m</sub></td><td data-th="Meaning">Flux, flux linkage, magnetomotive force</td><td data-th="Unit">Wb, Wb, A</td></tr>
 <tr><td data-th="Symbol">ε, μ</td><td data-th="Meaning">Permittivity, permeability</td><td data-th="Unit">F/m, H/m</td></tr>
-<tr><td data-th="Symbol">ρ, κ</td><td data-th="Meaning">Resistivity, conductivity</td><td data-th="Unit">Ω·m, S/m</td></tr>
+<tr><td data-th="Symbol">ρ, σ</td><td data-th="Meaning">Resistivity, conductivity</td><td data-th="Unit">Ω·m, S/m</td></tr>
 <tr><td data-th="Symbol">f, ω, T</td><td data-th="Meaning">Frequency, angular frequency, period</td><td data-th="Unit">Hz, 1/s, s</td></tr>
 <tr><td data-th="Symbol">φ</td><td data-th="Meaning">Phase angle; in fields the potential</td><td data-th="Unit">°; V</td></tr>
 <tr><td data-th="Symbol">τ, t</td><td data-th="Meaning">Time constant, time</td><td data-th="Unit">s</td></tr>
@@ -454,18 +454,18 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
   <h2 id="kap4" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">4</span><span data-l="de">Eigene Formeln</span><span data-l="en">Your own formulas</span></h2>
   <section class="doc">
    <div data-l="de">
-<p>Alle Formeln stehen in <code>FormulaRain/formulas.h</code>, eine pro Zeile: Fachgebiet, Formel, Name auf Deutsch und Englisch.</p><pre><code>{BASICS, "U=R·I",           "Ohmsches Gesetz", "Ohm's law"},
+<p>Alle Formeln stehen in <code>FormulaRain/formulas.h</code>, eine pro Zeile: Fachgebiet, Formel, Name auf Deutsch und Englisch, bei Bedarf die englische Schreibweise.</p><pre><code>{BASICS, "U=R·I",           "Ohmsches Gesetz", "Ohm's law", "V=R·I"},
 {AC,     "X_L=ω·L",         "Induktiver Blindwiderstand", "Inductive reactance"},
-{BASICS, "η=P_{ab}/P_{zu}", "Wirkungsgrad", "Efficiency"},</code></pre><div class="tw"><table><thead><tr><th>Schreibweise</th><th>Ergebnis</th></tr></thead><tbody>
+{BASICS, "η=P_{ab}/P_{zu}", "Wirkungsgrad", "Efficiency", "η=P_{out}/P_{in}"},</code></pre><div class="tw"><table><thead><tr><th>Schreibweise</th><th>Ergebnis</th></tr></thead><tbody>
 <tr><td data-th="Schreibweise"><code>I²</code>, <code>2^N</code></td><td data-th="Ergebnis">ein hochgestelltes Zeichen</td></tr>
 <tr><td data-th="Schreibweise"><code>R_1</code></td><td data-th="Ergebnis">ein tiefgestelltes Zeichen, steht neben dem großen</td></tr>
 <tr><td data-th="Schreibweise"><code>P_{ab}</code></td><td data-th="Ergebnis">zwei oder drei tiefgestellte Zeichen, bekommen ein eigenes Feld darunter</td></tr>
 </tbody></table></div><p>Eine Formel darf höchstens 16 Felder lang sein. Kommt ein neues Sonderzeichen dazu, einmal <code>python3 tools/make_font.py</code> ausführen. Die Erklärung für diese Seite steht in <code>web/erklaerungen.txt</code>. <code>bash tests/run.sh</code> meldet zu lange Formeln und fehlende Zeichen.</p>
    </div>
    <div data-l="en">
-<p>All formulas are in <code>FormulaRain/formulas.h</code>, one per line: subject, formula, name in German and English.</p><pre><code>{BASICS, "U=R·I",           "Ohmsches Gesetz", "Ohm's law"},
+<p>All formulas are in <code>FormulaRain/formulas.h</code>, one per line: subject, formula in German notation, name in German and English, and the English notation where it differs.</p><pre><code>{BASICS, "U=R·I",           "Ohmsches Gesetz", "Ohm's law", "V=R·I"},
 {AC,     "X_L=ω·L",         "Induktiver Blindwiderstand", "Inductive reactance"},
-{BASICS, "η=P_{ab}/P_{zu}", "Wirkungsgrad", "Efficiency"},</code></pre><div class="tw"><table><thead><tr><th>Notation</th><th>Result</th></tr></thead><tbody>
+{BASICS, "η=P_{ab}/P_{zu}", "Wirkungsgrad", "Efficiency", "η=P_{out}/P_{in}"},</code></pre><div class="tw"><table><thead><tr><th>Notation</th><th>Result</th></tr></thead><tbody>
 <tr><td data-th="Notation"><code>I²</code>, <code>2^N</code></td><td data-th="Result">one superscript character</td></tr>
 <tr><td data-th="Notation"><code>R_1</code></td><td data-th="Result">one subscript character, next to the large one</td></tr>
 <tr><td data-th="Notation"><code>P_{ab}</code></td><td data-th="Result">two or three subscript characters, placed in their own cell below</td></tr>
@@ -536,8 +536,8 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 <footer class="copy">© Christian Holz</footer>
 
 <script type="module" src="ewt/install-button.js"></script>
-<script src="erklaerungen.js?v=8db037dd"></script>
-<script src="rain.js?v=6457f46f"></script>
+<script src="erklaerungen.js?v=0af54318"></script>
+<script src="rain.js?v=90c0a16c"></script>
 <script>
 (function () {
 'use strict';
@@ -767,7 +767,7 @@ window.addEventListener('afterprint', function () {
 
 /* ================= Laufende Anzeige (Firmware-Code als WebAssembly, rain.js) ================= */
 (function () {
-  var view = null, ex = null;
+  var view = null, second = null, ex = null;
   var FIELDS = [['Grundlagen', 'Basics'], ['Netzwerke', 'Networks'], ['Elektrische und magnetische Felder', 'Electric and magnetic fields'],
                 ['Wechselstrom', 'Alternating current']];
   var pick = function (p) { return T(p[0], p[1]); };
@@ -779,7 +779,7 @@ window.addEventListener('afterprint', function () {
     FIELDS.forEach(function (f, k) {
       out += '<h3>' + pick(f) + '</h3><div class="tw"><table class="ftab"><tbody>';
       for (var i = 0; i < ex.count(); i++) {
-        if (ex.field(i) === k) { out += '<tr><td>' + html(view.str(ex.text(i, 0))) + '</td><td><b>' + html(view.str(ex.text(i, en ? 2 : 1))) + '</b>' + explain(view.str(ex.text(i, 0)), en) + '</td></tr>'; }
+        if (ex.field(i) === k) { out += '<tr><td>' + html(view.str(ex.text(i, en ? 3 : 0))) + '</td><td><b>' + html(view.str(ex.text(i, en ? 2 : 1))) + '</b>' + explain(view.str(ex.text(i, 0)), en) + '</td></tr>'; }
       }
       out += '</tbody></table></div>';
     });
@@ -788,14 +788,15 @@ window.addEventListener('afterprint', function () {
   onLang.push(function () {
     $('#noRain').textContent = T('Die Anzeige kann in diesem Browser nicht gestartet werden.', 'The display cannot be started in this browser.');
     if (ex) { list(); }
+    [view, second].forEach(function (v) { if (v) { v.set('lang', lang() === 'en' ? 1 : 0); } });   // Anzeigen in derselben Sprache
   });
 
   function fail() { $('#noRain').hidden = false; }
   if (!window.RainView) { fail(); return; }
   view = new RainView($('#cvStay'));
-  view.ready.then(function () { view.set('fall', 0); }).catch(function () {});
-  var second = new RainView($('#cvFall'));
-  second.ready.then(function () { second.set('fall', 1); if (reduced.matches) { second.pause(true); } }).catch(function () {});
+  view.ready.then(function () { view.set('fall', 0); view.set('lang', lang() === 'en' ? 1 : 0); }).catch(function () {});
+  second = new RainView($('#cvFall'));
+  second.ready.then(function () { second.set('fall', 1); second.set('lang', lang() === 'en' ? 1 : 0); if (reduced.matches) { second.pause(true); } }).catch(function () {});
   view.ready.then(function () {
     ex = view.ex;
     if (reduced.matches) { view.pause(true); }   // bei „weniger Bewegung“ mit stehendem Bild beginnen

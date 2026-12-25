@@ -17,6 +17,7 @@ int main() {
     const int n = FormulaRain::parse(f.text, t, FormulaRain::MAX_ROWS);
     CHECK(n > 0, "%s: %s", f.text, n == -2 ? "zu lang (max. 16 Felder)" : "Zeichen fehlt in font.h oder Schreibweise falsch");
     CHECK(f.field < FIELD_COUNT, "%s: Fachgebiet", f.text);
+    CHECK(FormulaRain::parse(f.textFor(true), t, FormulaRain::MAX_ROWS) > 0, "%s: englische Schreibweise %s", f.text, f.textFor(true));
     if (n > 0 && n <= 8) landscape++;
   }
   CHECK(landscape >= 20, "nur %d Formeln passen ins Querformat", landscape);
@@ -420,6 +421,24 @@ int main() {
     for (int k = 0; k < 1000; k++) CHECK(img[k] == 0xDEAD && img[1000 + n + k] == 0xDEAD, "Einschalt-Animation zeichnet außerhalb");
     rain.set(P_BLOOM, PARAMS[P_BLOOM].def);
   }
+
+  // Englisches Display: V statt U, und zwar überall und sofort
+  for (int fall = 0; fall <= 1; fall++)
+  for (int lang = 1; lang >= 0; lang--) {
+    Token u[1], v[1];
+    FormulaRain::parse("U", u, 1); FormulaRain::parse("V", v, 1);
+    static uint32_t t = 0;
+    long us = 0, vs = 0;
+    rain.set(P_FALL, fall);
+    rain.set(P_LANG, lang);
+    for (int i = 0; i < 3000; i++) {
+      rain.update(t += 100);
+      for (int c = 0; c < rain.cols(); c++)
+        for (int r = 0; r < rain.rows(); r++) { us += rain.tokenAt(c, r).base == u[0].base; vs += rain.tokenAt(c, r).base == v[0].base; }
+    }
+    CHECK(lang ? !us && vs > 100 : us > 100 && !vs, "Sprache %d: U %ld, V %ld", lang, us, vs);
+  }
+  rain.set(P_FALL, 0);
 
   // Liste der zuletzt erschienenen Formeln
   for (int fall = 0; fall <= 1; fall++) {

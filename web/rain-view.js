@@ -50,7 +50,7 @@ window.RainView = function (cv) {
     for (var k in idx) { var d = ex.limit(idx[k], 2); o[k] = [d, ex.limit(idx[k], 0), ex.limit(idx[k], 1), d]; }
     return o;
   };
-  self.formula = function (i, what) { return self.str(ex.text(i, what)); };   // what 0 Formel, 1 deutsch, 2 englisch
+  self.formula = function (i, what) { return self.str(ex.text(i, what)); };   // what 0 Formel, 1 deutsch, 2 englisch, 3 Formel englisch
   self.moment = function () { if (ex) { ex.moment(); } };
   self.presets = function () {   // je Voreinstellung {Schlüssel: Wert}, Reihenfolge wie Mode in profiles.h
     var keys = Object.keys(idx), out = [];
@@ -69,7 +69,7 @@ window.RainView = function (cv) {
     if (ex._initialize) { ex._initialize(); }
     for (var i = 0; i < ex.params(); i++) { idx[self.str(ex.key(i))] = i; }
     ex.begin(W, H, (Math.random() * 4294967295) >>> 0);
-    ['fall', 'upward'].forEach(function (k) { fresh[k] = ex.limit(idx[k], 2); });
+    ['fall', 'upward', 'lang'].forEach(function (k) { fresh[k] = ex.limit(idx[k], 2); });
     skip(10000);
     var last = performance.now(), visible = true;
     if (window.IntersectionObserver) {

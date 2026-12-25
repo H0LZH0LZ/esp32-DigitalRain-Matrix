@@ -54,15 +54,20 @@ uint32_t FormulaRain::random(uint32_t n) {
   return rng_ % n;
 }
 
+// Länge jeder Formel in der eingestellten Sprache
+void FormulaRain::measureFormulas() {
+  Token tmp[MAX_ROWS];
+  for (int i = 0; i < FORMULA_COUNT; i++) {
+    const int n = parse(FORMULAS[i].textFor(set_[P_LANG]), tmp, MAX_ROWS);
+    formulaLen[i] = n > 0 ? uint8_t(n) : 0;
+  }
+}
+
 void FormulaRain::begin(int width, int height, uint32_t seed, bool swapBytes) {
   rng_  = seed ? seed : 1;
   swap_ = swapBytes;
-  Token tmp[MAX_ROWS];
-  for (int i = 0; i < FORMULA_COUNT; i++) {
-    const int n = parse(FORMULAS[i].text, tmp, MAX_ROWS);
-    formulaLen[i] = n > 0 ? uint8_t(n) : 0;
-    lastUse[i] = 0;
-  }
+  for (int i = 0; i < FORMULA_COUNT; i++) lastUse[i] = 0;
+  measureFormulas();
   buildPalette();
   resize(width, height);
 }
@@ -169,7 +174,7 @@ void FormulaRain::note(int formula) {
 
 // Felder einer Formel in der Reihenfolge von oben nach unten im Bild
 int FormulaRain::place(int formula, Token* out, int maxTokens) const {
-  const int n = parse(FORMULAS[formula].text, out, maxTokens);
+  const int n = parse(FORMULAS[formula].textFor(set_[P_LANG]), out, maxTokens);
   if (n < 1) return 0;
   if (!set_[P_UPWARD]) {
     out[n - 1].white = falling();               // Kopf des Tropfens
@@ -229,6 +234,7 @@ void FormulaRain::set(int param, long value) {
   set_.set(param, value);
   if (param == P_INTRO && set_[param] > before) playIntro();             // eingeschaltet: gleich zeigen
   if (param == P_CLOCK && set_[param] != before) clockWait_ = 1u << 30;   // gleich zeigen
+  if (param == P_LANG && set_[param] != before) { measureFormulas(); resize(w_, h_); }
   if ((param == P_FALL || param == P_UPWARD) && set_[param] != before) resize(w_, h_);
   if (param == P_VARY) for (int c = 0; c < cols_; c++) setStep(columns_[c]);
   if (param != P_SYMBOLS || set_[param] == before) return;

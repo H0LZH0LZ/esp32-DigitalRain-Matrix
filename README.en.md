@@ -26,7 +26,7 @@ Read them from bottom to top, the white symbol leads the way.
 
 The board opens the Wi-Fi **Formelregen** (no password) with a settings page at
 `http://192.168.4.1`: presets (your own settings stay saved), symbols, number and brightness of the
-formulas, subjects, speed, rotation, formula of the moment, time in the rain and more. Enter your own Wi-Fi there and the page is at
+formulas, subjects, speed, rotation, formula of the moment, time in the rain, display language German or English and more. Enter your own Wi-Fi there and the page is at
 `http://formelregen.local` in your home network.
 [Demo without a board](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/)
 
@@ -42,7 +42,7 @@ formulas, subjects, speed, rotation, formula of the moment, time in the rain and
 
 ## Your own formulas
 
-Edit `FormulaRain/formulas.h`, one line per formula. The notation (`I²`, `R_1`, `P_{ab}`) is
+Edit `FormulaRain/formulas.h`, one line per formula, with an extra English notation where it differs (`V` instead of `U`). The notation (`I²`, `R_1`, `P_{ab}`) is
 explained at the top of the file. Add a short sentence for the project page
 to `web/erklaerungen.txt`. After changes:
 

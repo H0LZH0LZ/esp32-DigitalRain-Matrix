@@ -29,7 +29,7 @@ int tokenWidth(const Token& t) {
 // Bricht Formel und Name passend zur Breite um
 bool FormulaRain::layoutMoment(int formula, Layout& l) const {
   l = Layout();
-  l.n    = parse(FORMULAS[formula].text, l.token, MAX_ROWS);
+  l.n    = parse(FORMULAS[formula].textFor(set_[P_LANG]), l.token, MAX_ROWS);
   l.name = set_[P_LANG] ? FORMULAS[formula].en : FORMULAS[formula].de;
   const int maxW = w_ - 2 * MARGIN;
   if (l.n < 1) return false;

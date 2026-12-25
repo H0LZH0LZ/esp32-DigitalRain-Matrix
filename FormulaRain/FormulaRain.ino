@@ -89,11 +89,13 @@ static void showInfo(uint32_t now) {
 }
 
 static void drawInfo() {
+  const bool en = rain.get(P_LANG);
   String t;
-  if (net::online()) t += "Heimnetz\n>" + WiFi.SSID() + "\n>" + HOSTNAME + ".local\n>" + WiFi.localIP().toString() + "\n";
-  if (net::apOn())   t += String("Setup-WLAN\n>") + AP_NAME + "\n>" + WiFi.softAPIP().toString() + "\n" +
-                          (net::apPass().length() ? "Passwort\n>" + net::apPass() + "\n" : String("ohne Passwort\n"));
-  if (!t.length())   t = "Verbinde ...\n";
+  if (net::online()) t += String(en ? "Home network" : "Heimnetz") + "\n>" + WiFi.SSID() + "\n>" + HOSTNAME + ".local\n>" + WiFi.localIP().toString() + "\n";
+  if (net::apOn())   t += String(en ? "Setup Wi-Fi\n>" : "Setup-WLAN\n>") + AP_NAME + "\n>" + WiFi.softAPIP().toString() + "\n" +
+                          (net::apPass().length() ? String(en ? "Password" : "Passwort") + "\n>" + net::apPass() + "\n"
+                                                  : String(en ? "no password\n" : "ohne Passwort\n"));
+  if (!t.length())   t = en ? "Connecting ...\n" : "Verbinde ...\n";
   if (t == infoText) return;            // nur bei Änderungen neu zeichnen
   infoText = t;
   lcd.fillScreen(TFT_BLACK);
@@ -101,7 +103,7 @@ static void drawInfo() {
   lcd.setFont(&fonts::DejaVu18);
   lcd.setTextColor(TFT_WHITE);
   lcd.setCursor(0, 4);
-  lcd.println("Formelregen");
+  lcd.println(en ? "Formula Rain" : "Formelregen");
   lcd.setFont(&fonts::DejaVu12);
   for (int a = 0, b; (b = t.indexOf('\n', a)) >= 0; a = b + 1) {
     const bool value = t[a] == '>';     // Werte grün, Überschriften weiß

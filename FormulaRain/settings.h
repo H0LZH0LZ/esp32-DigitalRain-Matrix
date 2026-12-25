@@ -41,7 +41,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"clock",      0,   1,   0},   // Uhrzeit als Tropfen an/aus
   {"clkevery",  10, 300,  30},   // ... alle so viele Sekunden
   {"intro",      0,   1,   1},   // Einschalt-Animation
-  {"lang",       0,   1,   0},   // Sprache der Formelnamen: 0 Deutsch, 1 Englisch
+  {"lang",       0,   1,   0},   // Sprache des Displays: 0 Deutsch, 1 Englisch
 };
 
 struct Settings {

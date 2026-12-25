@@ -7,7 +7,7 @@
   function config() { return { p: p, paused: paused, mode: mode, mod: modified() }; }
   function load(m) { mode = m; for (var k in presets[m]) { p[k][0] = presets[m][k]; } }
   // Grenzen und Standardwerte kommen aus derselben Tabelle wie in der Firmware (settings.h)
-  function ready() { return view.ready.then(function () { if (!p) { p = view.params(); presets = view.presets(); } }); }
+  function ready() { return view.ready.then(function () { if (!p) { p = view.params(); presets = view.presets(); p.lang[0] = lang === 'en' ? 1 : 0; } }); }
   function answer(path, d) {
     if (path === '/api/config') {
       for (var k in p) { if (d.has(k)) { p[k][0] = Math.min(p[k][2], Math.max(p[k][1], +d.get(k))); if (mode === 0 && k in presets[0]) { presets[0][k] = p[k][0]; } } }

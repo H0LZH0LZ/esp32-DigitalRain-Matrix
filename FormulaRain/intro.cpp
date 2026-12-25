@@ -37,7 +37,9 @@ void FormulaRain::drawIntro(uint16_t* buf) const {
       for (int x = x0; x < x1; x++) buf[y * w_ + x] = 0;
 
   const bool wide = w_ > h_;                          // quer: eine Zeile, hoch: zwei
-  const char* const lines[2] = {wide ? "FORMELREGEN" : "FORMEL", wide ? "" : "REGEN"};
+  static const char* const TITLE[2][3] = {{"FORMELREGEN", "FORMEL", "REGEN"}, {"FORMULA RAIN", "FORMULA", "RAIN"}};
+  const char* const* title = TITLE[set_[P_LANG]];
+  const char* const lines[2] = {wide ? title[0] : title[1], wide ? "" : title[2]};
   for (int trails = 1; trails >= 0; trails--)          // erst alle Leuchtspuren, dann die Buchstaben
   for (int line = 0, n = 0; line < 2; line++) {
     int len = 0;

@@ -90,6 +90,7 @@ private:
   float spread(int luck) const;
   void rollWire(Token& t);
   int  pick(int maxLen);
+  void measureFormulas();
   bool falling() const { return set_[P_FALL] != 0; }
   int  usedRows() const { return falling() ? rows_ + 2 : rows_; }
   void feed(int c);

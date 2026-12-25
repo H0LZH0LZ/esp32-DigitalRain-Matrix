@@ -180,6 +180,9 @@ h2.coll[aria-expanded=false]+*{display:none}
 <small data-i="h_speed">Links am schnellsten, rechts am langsamsten.</small>
 <label for="backlight" data-i="backlight">Helligkeit des Displays</label>
 <div class="rng"><input type="range" id="backlight" data-p1="backlight"><span class="val" id="v_backlight"></span></div>
+<span class="lbl" data-i="dlang">Sprache des Displays</span>
+<div class="seg" id="lang"><input type="radio" name="lang" id="la0" value="0"><label for="la0">Deutsch</label><input type="radio" name="lang" id="la1" value="1"><label for="la1">English</label></div>
+<small data-i="h_dlang">Gilt für Formeln (englisch V statt U), Namen, WLAN-Info und Einschalt-Animation. Wechselt mit, wenn du im Menü die Sprache dieser Seite umstellst.</small>
 <span class="lbl" data-i="rotation">Drehung</span>
 <div class="seg" id="rotation"><input type="radio" name="rotation" id="r0" value="0"><label for="r0">0°</label><input type="radio" name="rotation" id="r1" value="1"><label for="r1">90°</label><input type="radio" name="rotation" id="r2" value="2"><label for="r2">180°</label><input type="radio" name="rotation" id="r3" value="3"><label for="r3">270°</label></div>
 <small data-i="h_rotation">Am Board: BOOT kurz drücken.</small>
@@ -307,7 +310,7 @@ upward:'Reading direction',up1:'Bottom to top',up0:'Top to bottom',h_upward:'Bot
 multi:'Formulas per column',mu0:'One',mu1:'Several',h_multi:'One: the next formula only appears once the old one has faded or left the screen. Applies from the next pass of each column.',
 density:'How dense',h_density:'Fewer formulas leave more room for symbols.',light:'Brightness of the formulas',glow:'Afterglow',h_glow:'How bright a faded formula stays until the next one arrives.',
 hold:'Stays bright for',fade:'Fades within',linger:'Longer afterglow at the top',h_linger:'Each drop goes out from bottom to top. This is how much longer the tail and the upper part keep glowing.',fields:'Subjects',f0:'Basics',f1:'Networks',f2:'Electric and magnetic fields',f3:'Alternating current',
-speed:'Speed',h_speed:'Fastest on the left, slowest on the right.',vary:'Different speeds of the columns',h_vary:'Applies to the rain and to the changing symbols. Far left: all columns run at the same speed. Far right: some very fast, some very slow.',backlight:'Display brightness',rotation:'Rotation',h_rotation:'On the board: short-press BOOT.',defs:'Reset everything to defaults',
+speed:'Speed',h_speed:'Fastest on the left, slowest on the right.',vary:'Different speeds of the columns',h_vary:'Applies to the rain and to the changing symbols. Far left: all columns run at the same speed. Far right: some very fast, some very slow.',backlight:'Display brightness',rotation:'Rotation',dlang:'Display language',h_dlang:'Applies to formulas (V instead of U in English), names, Wi-Fi info and start-up animation. Also changes when you switch the language of this page in the menu.',h_rotation:'On the board: short-press BOOT.',defs:'Reset everything to defaults',
 h_wifi:'Enter your Wi-Fi here to reach this page in your home network at http://formelregen.local. Without Wi-Fi the display works just the same, it is then set up through the setup Wi-Fi “Formelregen” only.',
 nets:'Saved networks',ssid:'Network name (SSID)',npw:'Password',h_npw:'Leave empty for open networks. Up to 8 networks, the board picks the strongest.',netsave:'Save network and connect',
 appw:'Password of the setup Wi-Fi',save:'Save',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Long-press BOOT, the display shows it.',loading:'Loading …',demo:'<b>Demo:</b> this is the page your board serves. Everything is simulated here, nothing is sent.'};
@@ -373,7 +376,7 @@ function label(k){const t=unit(k,val(k));$('v_'+k).textContent=t;$(k).setAttribu
 function show(c){cfg=c;
  for(const k in c.p){const [v,min,max]=c.p[k];if(view)view.set(k,v);
   if(ranges.includes(k)){const e=$(k);e.min=k==='change'?0:min;e.max=k==='change'?STEPS.length-1:max;if(document.activeElement!==e||!busy)e.value=pos(k,v);label(k)}}
- ['wire','moment','clock','intro'].forEach(k=>$(k).checked=!!c.p[k][0]);$('mombox').hidden=!c.p.moment[0];$('clkbox').hidden=!c.p.clock[0];modes(c);$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
+ ['wire','moment','clock','intro'].forEach(k=>$(k).checked=!!c.p[k][0]);$('mombox').hidden=!c.p.moment[0];$('clkbox').hidden=!c.p.clock[0];modes(c);$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('la'+c.p.lang[0]).checked=true;$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
  if(view)view.pause(c.paused);$('pauseBtn').textContent=c.paused?T('Weiter','Resume'):'Pause'}
 // Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt
 let busy=false,queue=null;
@@ -389,7 +392,7 @@ ranges.forEach(k=>{const e=$(k);
  e.addEventListener('change',()=>send({[k]:val(k)}))});
 ['wire','moment','clock','intro'].forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).checked?1:0})));
 document.querySelectorAll('#rotation input').forEach(r=>r.addEventListener('change',()=>send({rotation:r.value})));
-['multi','fall','upward'].forEach(k=>document.querySelectorAll('#'+k+' input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));
+['multi','fall','upward','lang'].forEach(k=>document.querySelectorAll('#'+k+' input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));
 fields.forEach(f=>f.addEventListener('change',()=>{const m=fields.reduce((a,x,i)=>a|(x.checked?1<<i:0),0);
  if(!m){f.checked=true;note(false,T('Mindestens ein Fachgebiet','At least one subject'));return}send({fields:m})}));
 $('pauseBtn').addEventListener('click',()=>send({paused:cfg&&cfg.paused?0:1},true));
@@ -417,7 +420,7 @@ function recShow(){$('recBtn').textContent=recHold?T('Weiterlaufen lassen','Resu
  const l=$('recList'),old=l.scrollHeight,top=l.scrollTop;
  l.innerHTML=!rec.length||!view?'<li class="empty">'+T('Gleich fällt die erste Formel …','The first formula is about to fall …')+'</li>':rec.map(r=>{
   const f=view.formula(r.i,0),e=(window.ERKLAERUNGEN||{})[f];
-  return '<li><span class="fm">'+formulaHtml(f)+'</span><time>'+r.t+'</time><p><b>'+formulaHtml(view.formula(r.i,lang==='en'?2:1))+'</b>'+(e?e[lang==='en'?1:0]:'')+'</p></li>'}).join('');
+  return '<li><span class="fm">'+formulaHtml(view.formula(r.i,cfg&&cfg.p.lang[0]?3:0))+'</span><time>'+r.t+'</time><p><b>'+formulaHtml(view.formula(r.i,lang==='en'?2:1))+'</b>'+(e?e[lang==='en'?1:0]:'')+'</p></li>'}).join('');
  if(top>0)l.scrollTop=top+l.scrollHeight-old}   // wer weiter unten liest, bleibt an seiner Stelle
 async function recLoad(){
  if(recBusy||recHold||!recSeen||document.hidden||!view||!view.ex)return;recBusy=true;

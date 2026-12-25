@@ -23,7 +23,7 @@ SMALL = dict(size=10, w=6, h=11, base=8)
 XL = dict(size=32, w=20, h=38, base=29)      # Formel des Augenblicks
 TEXT = dict(size=12, w=7, h=16, base=12)     # ... und ihr Name
 CLOCK = "0123456789:"
-TITLE = "FORMELREGEN"                        # Einschalt-Animation (intro.cpp)
+TITLE = "FORMELREGENFORMULARAIN"                      # Einschalt-Animation (intro.cpp)
 HALO_PAD = 5                                 # Leuchtschein: so viele Pixel über das Zeichen hinaus
 
 # "m" ist in 6 px Breite nur ein grauer Fleck, darum von Hand: Zeilen über der Grundlinie
@@ -33,7 +33,9 @@ SMALL_OVERRIDES = {"m": ["####..", "#.#.#.", "#.#.#.", "#.#.#.", "#.#.#."]}
 def used_chars():
     src = (ROOT / "FormulaRain/formulas.h").read_text(encoding="utf-8")
     big, small = set(), set()
-    for text in re.findall(r'^\s*\{\w+,\s*"([^"]+)"', src, re.M):
+    texts = re.findall(r'^\s*\{\w+,\s*"([^"]+)"', src, re.M)
+    texts += re.findall(r'^\s*\{\w+,(?:\s*"[^"]+",){3}\s*"([^"]+)"', src, re.M)      # englische Schreibweise
+    for text in texts:
         for m in re.finditer(r"_\{([^}]*)\}|[_^](.)|([²³])|(.)", text):
             if m[1] or m[2]:
                 small.update(m[1] or m[2])
