@@ -392,6 +392,35 @@ int main() {
     rain.resize(320, 170);
   }
 
+  // Einschalt-Animation und Leuchtschein: nichts außerhalb des Bilds, Anfang schwarz, endet von selbst
+  for (int quer = 0; quer <= 1; quer++)
+  for (int fall = 0; fall <= 1; fall++) {
+    const int w = quer ? 320 : 170, h = quer ? 170 : 320, n = w * h;
+    std::vector<uint16_t> img(n + 2000, 0xDEAD);
+    static uint32_t t = 0;
+    rain.set(P_FALL, fall);
+    rain.set(P_BLOOM, 100);
+    rain.resize(w, h);
+    for (int i = 0; i < 200; i++) rain.update(t += 100);
+    rain.playIntro();
+    rain.render(&img[1000]);
+    long lit = 0;
+    for (int k = 0; k < n; k++) lit += img[1000 + k] != 0;
+    CHECK(!lit, "Einschalt-Animation beginnt nicht schwarz");
+    int frames = 0;
+    for (; rain.introOn() && frames < 1000; frames++) { rain.update(t += 20); rain.render(&img[1000]); }
+    CHECK(frames > 150 && frames < 300, "Einschalt-Animation dauert %d Bilder", frames);
+    long with = 0, without = 0;
+    rain.render(&img[1000]);
+    for (int k = 0; k < n; k++) with += img[1000 + k] != 0;
+    rain.set(P_BLOOM, 0);
+    rain.render(&img[1000]);
+    for (int k = 0; k < n; k++) without += img[1000 + k] != 0;
+    CHECK(with > without, "Leuchtschein ist nicht zu sehen");
+    for (int k = 0; k < 1000; k++) CHECK(img[k] == 0xDEAD && img[1000 + n + k] == 0xDEAD, "Einschalt-Animation zeichnet außerhalb");
+    rain.set(P_BLOOM, PARAMS[P_BLOOM].def);
+  }
+
   // Liste der zuletzt erschienenen Formeln
   for (int fall = 0; fall <= 1; fall++) {
     static uint32_t t = 0;

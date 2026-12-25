@@ -5,9 +5,9 @@
 #include <string.h>
 
 enum Param : uint8_t {
-  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_TAIL, P_BELOW, P_SWAP, P_FALL, P_UPWARD, P_MULTI, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_VARY, P_HOLD, P_FADE, P_LINGER,
+  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_TAIL, P_BELOW, P_SWAP, P_FALL, P_UPWARD, P_MULTI, P_DENSITY, P_LIGHT, P_BLOOM, P_GLOW, P_SPEED, P_VARY, P_HOLD, P_FADE, P_LINGER,
   P_FIELDS, P_ROTATION, P_BACKLIGHT,
-  P_MOMENT, P_MOMENT_EVERY, P_MOMENT_SHOW, P_CLOCK, P_CLOCK_EVERY, P_LANG, PARAM_COUNT
+  P_MOMENT, P_MOMENT_EVERY, P_MOMENT_SHOW, P_CLOCK, P_CLOCK_EVERY, P_INTRO, P_LANG, PARAM_COUNT
 };
 
 struct ParamInfo { const char* key; int16_t min, max, def; };   // key: höchstens 15 Zeichen (NVS)
@@ -25,6 +25,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"multi",      0,   1,   0},   // 0 = höchstens eine Formel je Spalte, 1 = mehrere
   {"density",    0, 100,  70},   // Formeldichte bei mehreren, %: weniger Formeln = mehr Platz für Schaltzeichen
   {"light",     20, 100, 100},   // Helligkeit der Formeln, %
+  {"bloom",      0, 100,  60},   // Leuchtschein um weiße Zeichen, %; 0 = aus
   {"glow",       0,  60,  20},   // Nachglimmen verblasster Formeln, %
   {"speed",     25, 300, 100},   // Tempo, %
   {"vary",       0, 100,  50},   // Tempo-Unterschiede der Spalten (Regen und Zeichenwechsel): 0 = alle gleich, 100 = ein Drittel bis dreifach
@@ -39,6 +40,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"momshow",    3,  30,   8},   // ... so viele Sekunden lang
   {"clock",      0,   1,   0},   // Uhrzeit als Tropfen an/aus
   {"clkevery",  10, 300,  30},   // ... alle so viele Sekunden
+  {"intro",      0,   1,   1},   // Einschalt-Animation
   {"lang",       0,   1,   0},   // Sprache der Formelnamen: 0 Deutsch, 1 Englisch
 };
 

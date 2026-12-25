@@ -14,7 +14,7 @@ bash tests/run.sh
 
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 $ZIG c++ -target wasm32-wasi -O2 -std=c++17 -fno-exceptions -fno-rtti -mexec-model=reactor \
-  -Wall -Wl,--strip-all -o "$tmp/rain.wasm" emu/emu.cpp FormulaRain/rain.cpp FormulaRain/moment.cpp
+  -Wall -Wl,--strip-all -o "$tmp/rain.wasm" emu/emu.cpp FormulaRain/rain.cpp FormulaRain/moment.cpp FormulaRain/intro.cpp
 python3 tools/gen_pages.py "$tmp/rain.wasm"
 
 # Firmware: vier Teile statt eines Gesamtimages, so bleiben gespeicherte Einstellungen erhalten

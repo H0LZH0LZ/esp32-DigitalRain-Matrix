@@ -1,0 +1,39 @@
+# Prüft jede Änderung: Formeln und Animation (tests/run.sh) und ob die Firmware kompiliert.
+# Veröffentlicht nichts, die fertigen Dateien in docs/ baut tools/build_web.sh.
+name: Prüfung
+
+on:
+  push:
+    paths-ignore: ["docs/**", "*.md"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefung-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Formeln und Animation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/run.sh
+
+  firmware:
+    name: Firmware kompilieren
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio
+      - run: pio run

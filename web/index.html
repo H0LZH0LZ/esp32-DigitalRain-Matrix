@@ -67,6 +67,7 @@ small,.hint{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:va
 .list li button{width:auto;margin:0;min-height:36px;padding:0 12px;flex:none}.list li.msg{color:var(--mute)}
 .list li.tap{cursor:pointer}.list li.tap:hover,.list li.tap:focus{background:var(--hov);outline:none}
 .list .bars{flex:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.card h3{margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:16px;font-weight:700}
 small.first{margin:0 0 4px}
 /* Zugangsdaten: gespeicherte nie anzeigen, nur den Zustand */
 .key .st{font-weight:600}.key .st.on{color:var(--ok)}
@@ -132,7 +133,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 <label>Sprache / Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select></label>
 <label><span data-i="appear">Darstellung</span><select id="themeSel"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
 <h3 data-i="secs">Abschnitte</h3>
-<a href="#s_pre" data-i="pre">Voreinstellungen</a><a href="#s_sym" data-i="sym">Schaltzeichen</a><a href="#s_form" data-i="form">Formeln</a><a href="#s_disp" data-i="disp">Bewegung und Display</a><a href="#s_extra" data-i="extra">Extras</a><a href="#s_recent" data-i="recent">Zuletzt gefallen</a><a href="#s_wifi" data-i="wifi">WLAN</a><a href="#s_status">Status</a>
+<a href="#s_pre" data-i="pre">Voreinstellungen</a><a href="#s_form" data-i="form">Formeln</a><a href="#s_disp" data-i="disp">Tempo und Display</a><a href="#s_extra" data-i="extra">Extras</a><a href="#s_recent" data-i="recent">Zuletzt gefallen</a><a href="#s_adv" data-i="adv">Erweitert</a><a href="#s_wifi" data-i="wifi">WLAN</a><a href="#s_status">Status</a>
 <h3 data-i="help">Hilfe</h3>
 <a id="proj" href="https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/" target="_blank" rel="noopener" data-i="proj">Projektseite ↗</a>
 </nav>
@@ -152,25 +153,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 </div>
 <small id="modeInfo" aria-live="polite"></small>
 <button type="button" id="mineBtn" data-i="mine" hidden>Als meine Einstellungen speichern</button>
-</section>
-
-<h2 id="s_sym" data-i="sym">Schaltzeichen</h2>
-<section class="card">
-<label for="symbols" data-i="symbols">Häufigkeit</label>
-<div class="rng"><input type="range" id="symbols" data-p1="symbols"><span class="val" id="v_symbols"></span></div>
-<small data-i="h_symbols">Wie viele Lücken zwischen den Formeln ein Schaltzeichen bekommen, der Rest ist Leitung.</small>
-<label for="symlight" data-i="symlight">Helligkeit des Schweifs</label>
-<div class="rng"><input type="range" id="symlight" data-p1="symlight"><span class="val" id="v_symlight"></span></div>
-<small data-i="h_symlight">Schaltzeichen direkt über einer Formel. Nach oben wird der Schweif dunkler.</small>
-<label for="tail" data-i="tail">Länge des Schweifs</label>
-<div class="rng"><input type="range" id="tail" data-p1="tail"><span class="val" id="v_tail"></span></div>
-<label for="below" data-i="below">Helligkeit unter der Formel</label>
-<div class="rng"><input type="range" id="below" data-p1="below"><span class="val" id="v_below"></span></div>
-<small data-i="h_below">So hell bleiben Schaltzeichen, die zu keinem Schweif gehören, höchstens so hell wie der Schweif selbst.</small>
-<label for="change" data-i="change">Schaltzeichen wechseln</label>
-<div class="rng"><input type="range" id="change" data-p1="change"><span class="val" id="v_change"></span></div>
-<small data-i="h_change">Wie oft sich ein Schaltzeichen im Schnitt in ein anderes verwandelt. Links am schnellsten, ganz rechts nie; im Film etwa alle 0,5 s. Jede Spalte wechselt etwas anders schnell. Formeln ändern sich nicht.</small>
-<div class="chk"><input type="checkbox" id="wire"><label for="wire" data-i="wire">Leitungen zwischen den Schaltzeichen zeichnen</label></div>
+<button type="button" class="sec" id="defBtn" data-i="defs">Alles auf Standard zurücksetzen</button>
 </section>
 
 <h2 id="s_form" data-i="form">Formeln</h2>
@@ -178,31 +161,9 @@ h2.coll[aria-expanded=false]+*{display:none}
 <span class="lbl" data-i="fall">Bewegung der Formeln</span>
 <div class="seg" id="fall"><input type="radio" name="fall" id="fa0" value="0"><label for="fa0" data-i="fa0">Bleiben stehen</label><input type="radio" name="fall" id="fa1" value="1"><label for="fa1" data-i="fa1">Laufen hinunter</label></div>
 <small data-i="h_fall">Bleiben stehen: wie im Film, nur das Licht läuft hinunter. Laufen hinunter: Formel und Schweif wandern zusammen durchs Bild.</small>
-<span class="lbl" data-i="upward">Leserichtung</span>
-<div class="seg" id="upward"><input type="radio" name="upward" id="up1" value="1"><label for="up1" data-i="up1">Von unten nach oben</label><input type="radio" name="upward" id="up0" value="0"><label for="up0" data-i="up0">Von oben nach unten</label></div>
-<small data-i="h_upward">Von unten nach oben: Das Formelzeichen läuft weiß voraus, der Rest der Formel folgt darüber.</small>
 <span class="lbl" data-i="multi">Formeln pro Spalte</span>
 <div class="seg" id="multi"><input type="radio" name="multi" id="mu0" value="0"><label for="mu0" data-i="mu0">Eine</label><input type="radio" name="multi" id="mu1" value="1"><label for="mu1" data-i="mu1">Mehrere</label></div>
 <small data-i="h_multi">Eine: Die nächste Formel kommt erst, wenn die alte verblasst oder unten hinausgelaufen ist. Wirkt ab dem nächsten Durchgang jeder Spalte.</small>
-<div id="densbox">
-<label for="density" data-i="density">Wie dicht</label>
-<div class="rng"><input type="range" id="density" data-p1="density"><span class="val" id="v_density"></span></div>
-<small data-i="h_density">Weniger Formeln lassen mehr Platz für Schaltzeichen.</small>
-</div>
-<label for="light" data-i="light">Helligkeit der Formeln</label>
-<div class="rng"><input type="range" id="light" data-p1="light"><span class="val" id="v_light"></span></div>
-<div id="fadebox">
-<label for="glow" data-i="glow">Nachglimmen</label>
-<div class="rng"><input type="range" id="glow" data-p1="glow"><span class="val" id="v_glow"></span></div>
-<small data-i="h_glow">So hell bleibt eine verblasste Formel stehen, bis die nächste kommt.</small>
-<label for="hold" data-i="hold">Bleibt hell für</label>
-<div class="rng"><input type="range" id="hold" data-p1="hold"><span class="val" id="v_hold"></span></div>
-<label for="fade" data-i="fade">Verblasst innerhalb von</label>
-<div class="rng"><input type="range" id="fade" data-p1="fade"><span class="val" id="v_fade"></span></div>
-<label for="linger" data-i="linger">Oben länger nachleuchten</label>
-<div class="rng"><input type="range" id="linger" data-p1="linger"><span class="val" id="v_linger"></span></div>
-<small data-i="h_linger">Jeder Tropfen erlischt von unten nach oben. Um so viel länger leuchten Schweif und oberer Teil nach.</small>
-</div>
 <span class="lbl" data-i="fields">Fachgebiete</span>
 <div class="fields" id="fields">
 <div class="chk"><input type="checkbox" id="f0"><label for="f0" data-i="f0">Grundlagen</label></div>
@@ -212,20 +173,16 @@ h2.coll[aria-expanded=false]+*{display:none}
 </div>
 </section>
 
-<h2 id="s_disp" data-i="disp">Bewegung und Display</h2>
+<h2 id="s_disp" data-i="disp">Tempo und Display</h2>
 <section class="card">
 <label for="speed" data-i="speed">Tempo</label>
 <div class="rng"><input type="range" id="speed" data-p1="speed"><span class="val" id="v_speed"></span></div>
 <small data-i="h_speed">Links am schnellsten, rechts am langsamsten.</small>
-<label for="vary" data-i="vary">Unterschiedliches Tempo der Spalten</label>
-<div class="rng"><input type="range" id="vary" data-p1="vary"><span class="val" id="v_vary"></span></div>
-<small data-i="h_vary">Gilt für den Regen und für den Wechsel der Schaltzeichen. Ganz links sind alle Spalten gleich schnell, ganz rechts manche sehr schnell und manche sehr langsam.</small>
 <label for="backlight" data-i="backlight">Helligkeit des Displays</label>
 <div class="rng"><input type="range" id="backlight" data-p1="backlight"><span class="val" id="v_backlight"></span></div>
 <span class="lbl" data-i="rotation">Drehung</span>
 <div class="seg" id="rotation"><input type="radio" name="rotation" id="r0" value="0"><label for="r0">0°</label><input type="radio" name="rotation" id="r1" value="1"><label for="r1">90°</label><input type="radio" name="rotation" id="r2" value="2"><label for="r2">180°</label><input type="radio" name="rotation" id="r3" value="3"><label for="r3">270°</label></div>
 <small data-i="h_rotation">Am Board: BOOT kurz drücken.</small>
-<button type="button" class="sec" id="defBtn" data-i="defs">Alles auf Standard zurücksetzen</button>
 </section>
 
 <h2 id="s_extra" data-i="extra">Extras</h2>
@@ -245,6 +202,8 @@ h2.coll[aria-expanded=false]+*{display:none}
 <label for="clkevery" data-i="clkevery">Abstand</label>
 <div class="rng"><input type="range" id="clkevery" data-p1="clkevery"><span class="val" id="v_clkevery"></span></div>
 </div>
+<div class="chk"><input type="checkbox" id="intro"><label for="intro" data-i="intro">Einschalt-Animation</label></div>
+<small data-i="h_intro">Beim Einschalten fällt der Schriftzug Buchstabe für Buchstabe herunter und löst sich in Regen auf.</small>
 </section>
 
 <h2 id="s_recent" data-i="recent">Zuletzt gefallen</h2>
@@ -252,6 +211,57 @@ h2.coll[aria-expanded=false]+*{display:none}
 <small data-i="h_recent">Die letzten Formeln auf dem Display, die neueste oben. Zum Nachlesen anhalten, der Regen läuft dabei weiter.</small>
 <ol class="rec" id="recList" tabindex="0"></ol>
 <button type="button" class="sec" id="recBtn"></button>
+</section>
+
+<h2 id="s_adv" data-i="adv">Erweitert</h2>
+<section class="card">
+<small data-i="h_adv">Alle Feinheiten. Wer nur das Aussehen wechseln will, nimmt oben eine Voreinstellung.</small>
+<h3 data-i="g_tail">Schweif und Leuchten</h3>
+<label for="symlight" data-i="symlight">Helligkeit des Schweifs</label>
+<div class="rng"><input type="range" id="symlight" data-p1="symlight"><span class="val" id="v_symlight"></span></div>
+<small data-i="h_symlight">Schaltzeichen direkt über einer Formel. Nach oben wird der Schweif dunkler.</small>
+<label for="tail" data-i="tail">Länge des Schweifs</label>
+<div class="rng"><input type="range" id="tail" data-p1="tail"><span class="val" id="v_tail"></span></div>
+<label for="below" data-i="below">Helligkeit unter der Formel</label>
+<div class="rng"><input type="range" id="below" data-p1="below"><span class="val" id="v_below"></span></div>
+<small data-i="h_below">So hell bleiben Schaltzeichen, die zu keinem Schweif gehören, höchstens so hell wie der Schweif selbst.</small>
+<label for="bloom" data-i="bloom">Leuchtschein</label>
+<div class="rng"><input type="range" id="bloom" data-p1="bloom"><span class="val" id="v_bloom"></span></div>
+<small data-i="h_bloom">Weicher Schein um die weißen Zeichen.</small>
+<label for="light" data-i="light">Helligkeit der Formeln</label>
+<div class="rng"><input type="range" id="light" data-p1="light"><span class="val" id="v_light"></span></div>
+<div id="fadebox">
+<label for="glow" data-i="glow">Nachglimmen</label>
+<div class="rng"><input type="range" id="glow" data-p1="glow"><span class="val" id="v_glow"></span></div>
+<small data-i="h_glow">So hell bleibt eine verblasste Formel stehen, bis die nächste kommt.</small>
+<label for="hold" data-i="hold">Bleibt hell für</label>
+<div class="rng"><input type="range" id="hold" data-p1="hold"><span class="val" id="v_hold"></span></div>
+<label for="fade" data-i="fade">Verblasst innerhalb von</label>
+<div class="rng"><input type="range" id="fade" data-p1="fade"><span class="val" id="v_fade"></span></div>
+<label for="linger" data-i="linger">Oben länger nachleuchten</label>
+<div class="rng"><input type="range" id="linger" data-p1="linger"><span class="val" id="v_linger"></span></div>
+<small data-i="h_linger">Jeder Tropfen erlischt von unten nach oben. Um so viel länger leuchten Schweif und oberer Teil nach.</small>
+</div>
+<h3 data-i="g_sym">Schaltzeichen</h3>
+<label for="symbols" data-i="symbols">Häufigkeit</label>
+<div class="rng"><input type="range" id="symbols" data-p1="symbols"><span class="val" id="v_symbols"></span></div>
+<small data-i="h_symbols">Wie viele Lücken zwischen den Formeln ein Schaltzeichen bekommen, der Rest ist Leitung.</small>
+<label for="change" data-i="change">Schaltzeichen wechseln</label>
+<div class="rng"><input type="range" id="change" data-p1="change"><span class="val" id="v_change"></span></div>
+<small data-i="h_change">Wie oft sich ein Schaltzeichen im Schnitt in ein anderes verwandelt. Links am schnellsten, ganz rechts nie; im Film etwa alle 0,5 s. Jede Spalte wechselt etwas anders schnell. Formeln ändern sich nicht.</small>
+<div class="chk"><input type="checkbox" id="wire"><label for="wire" data-i="wire">Leitungen zwischen den Schaltzeichen zeichnen</label></div>
+<h3 data-i="g_col">Spalten und Leserichtung</h3>
+<label for="vary" data-i="vary">Unterschiedliches Tempo der Spalten</label>
+<div class="rng"><input type="range" id="vary" data-p1="vary"><span class="val" id="v_vary"></span></div>
+<small data-i="h_vary">Gilt für den Regen und für den Wechsel der Schaltzeichen. Ganz links sind alle Spalten gleich schnell, ganz rechts manche sehr schnell und manche sehr langsam.</small>
+<span class="lbl" data-i="upward">Leserichtung</span>
+<div class="seg" id="upward"><input type="radio" name="upward" id="up1" value="1"><label for="up1" data-i="up1">Von unten nach oben</label><input type="radio" name="upward" id="up0" value="0"><label for="up0" data-i="up0">Von oben nach unten</label></div>
+<small data-i="h_upward">Von unten nach oben: Das Formelzeichen läuft weiß voraus, der Rest der Formel folgt darüber.</small>
+<div id="densbox">
+<label for="density" data-i="density">Wie dicht</label>
+<div class="rng"><input type="range" id="density" data-p1="density"><span class="val" id="v_density"></span></div>
+<small data-i="h_density">Weniger Formeln lassen mehr Platz für Schaltzeichen.</small>
+</div>
 </section>
 
 <h2 id="s_wifi" data-i="wifi">WLAN</h2>
@@ -290,7 +300,7 @@ const EN={pre:'Presets',m0:'My settings',m1:'Standard',m2:'Film',m3:'Calm, for r
 recent:'Recently fallen',h_recent:'The latest formulas on the display, newest first. Hold the list to read, the rain keeps running.',
 extra:'Extras',moment:'Formula of the moment',h_moment:'Every now and then the rain goes dark and one formula appears large with its name. On the board: hold KEY for 2 seconds to show it at once.',momevery:'Interval',momshow:'Stays for',momnow:'Show one now',
 clock:'Time in the rain',h_clock:'The current time falls as a white drop every now and then, read from top to bottom. It comes from the internet over your Wi-Fi, without Wi-Fi from the browser showing this page.',clkevery:'Interval',
-title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',sym:'Component symbols',form:'Formulas',disp:'Motion and display',wifi:'Wi-Fi',
+title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',adv:'Advanced',h_adv:'All the details. To simply change the look, pick a preset at the top.',g_tail:'Tail and glow',g_sym:'Component symbols',g_col:'Columns and reading direction',bloom:'Glow',h_bloom:'Soft glow around the white characters.',intro:'Start-up animation',h_intro:'When switched on, the name falls into place letter by letter and dissolves into rain.',form:'Formulas',disp:'Speed and display',wifi:'Wi-Fi',
 cap:'Preview with your settings',symbols:'Frequency',h_symbols:'How many gaps between the formulas get a symbol, the rest is plain wire.',symlight:'Brightness of the tail',h_symlight:'Symbols right above a formula. The tail gets darker towards the top.',tail:'Length of the tail',below:'Brightness below the formula',h_below:'How bright symbols stay that belong to no tail, never brighter than the tail itself.',change:'Change symbols',h_change:'How often a symbol turns into another one on average. Fastest on the left, never on the far right; about every 0.5 s in the film. Each column changes at a slightly different rate. Formulas do not change.',wire:'Draw wires between the symbols',
 fall:'Motion of the formulas',fa0:'Stay in place',fa1:'Run down',h_fall:'Stay in place: as in the film, only the light runs down. Run down: formula and tail travel across the screen together.',
 upward:'Reading direction',up1:'Bottom to top',up0:'Top to bottom',h_upward:'Bottom to top: the quantity being calculated leads in white, the rest of the formula follows above it.',
@@ -316,9 +326,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&doc.classList.contains('navo
 wide.addEventListener('change',()=>{doc.classList.remove('navopen');navState()});
 // ---- Abschnitte auf-/zuklappen ----
 const hs=[...document.querySelectorAll('main h2')];
-function tog(h,o){h.setAttribute('aria-expanded',o===undefined?h.getAttribute('aria-expanded')!=='true':o);}
+function tog(h,o){h.setAttribute('aria-expanded',o===undefined?h.getAttribute('aria-expanded')!=='true':o);
+ if(h.id==='s_adv')try{localStorage.setItem('formelregen.adv',h.getAttribute('aria-expanded'))}catch(e){}}
+let advOpen=false;try{advOpen=localStorage.getItem('formelregen.adv')==='true'}catch(e){}   // „Erweitert“ ist zunächst zu
 hs.forEach(h=>{if(h.dataset.i){const t=document.createElement('span');t.dataset.i=h.dataset.i;t.innerHTML=h.innerHTML;h.textContent='';h.appendChild(t);h.removeAttribute('data-i')}
- h.classList.add('coll');h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded','true');
+ h.classList.add('coll');h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',h.id!=='s_adv'||advOpen);
  h.addEventListener('click',()=>tog(h));h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(h)}})});
 let hold=null;
 nav.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const t=$(a.getAttribute('href').slice(1));
@@ -361,7 +373,7 @@ function label(k){const t=unit(k,val(k));$('v_'+k).textContent=t;$(k).setAttribu
 function show(c){cfg=c;
  for(const k in c.p){const [v,min,max]=c.p[k];if(view)view.set(k,v);
   if(ranges.includes(k)){const e=$(k);e.min=k==='change'?0:min;e.max=k==='change'?STEPS.length-1:max;if(document.activeElement!==e||!busy)e.value=pos(k,v);label(k)}}
- ['wire','moment','clock'].forEach(k=>$(k).checked=!!c.p[k][0]);$('mombox').hidden=!c.p.moment[0];$('clkbox').hidden=!c.p.clock[0];modes(c);$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
+ ['wire','moment','clock','intro'].forEach(k=>$(k).checked=!!c.p[k][0]);$('mombox').hidden=!c.p.moment[0];$('clkbox').hidden=!c.p.clock[0];modes(c);$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
  if(view)view.pause(c.paused);$('pauseBtn').textContent=c.paused?T('Weiter','Resume'):'Pause'}
 // Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt
 let busy=false,queue=null;
@@ -375,7 +387,7 @@ async function send(d,quiet){
 ranges.forEach(k=>{const e=$(k);
  e.addEventListener('input',()=>{label(k);if(view)view.set(k,val(k));send({[k]:val(k)},true)});
  e.addEventListener('change',()=>send({[k]:val(k)}))});
-['wire','moment','clock'].forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).checked?1:0})));
+['wire','moment','clock','intro'].forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).checked?1:0})));
 document.querySelectorAll('#rotation input').forEach(r=>r.addEventListener('change',()=>send({rotation:r.value})));
 ['multi','fall','upward'].forEach(k=>document.querySelectorAll('#'+k+' input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));
 fields.forEach(f=>f.addEventListener('change',()=>{const m=fields.reduce((a,x,i)=>a|(x.checked?1<<i:0),0);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt FormulaRain/font.h und font_large.h: genau die Zeichen, die in formulas.h vorkommen.
+"""Erzeugt FormulaRain/font.h, font_large.h und font_halo.h: genau die Zeichen, die in formulas.h vorkommen.
 
     pip install pillow fonttools
     python3 tools/make_font.py [JetBrainsMono-Bold.ttf]
@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 URL = "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/master/fonts/ttf/JetBrainsMono-Bold.ttf"
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,6 +23,8 @@ SMALL = dict(size=10, w=6, h=11, base=8)
 XL = dict(size=32, w=20, h=38, base=29)      # Formel des Augenblicks
 TEXT = dict(size=12, w=7, h=16, base=12)     # ... und ihr Name
 CLOCK = "0123456789:"
+TITLE = "FORMELREGEN"                        # Einschalt-Animation (intro.cpp)
+HALO_PAD = 5                                 # Leuchtschein: so viele Pixel über das Zeichen hinaus
 
 # "m" ist in 6 px Breite nur ein grauer Fleck, darum von Hand: Zeilen über der Grundlinie
 SMALL_OVERRIDES = {"m": ["####..", "#.#.#.", "#.#.#.", "#.#.#.", "#.#.#."]}
@@ -41,7 +43,7 @@ def used_chars():
                 big.add(m[4])
     names = set("".join(a + b for a, b in re.findall(r'^\s*\{\w+,\s*"[^"]+",\s*"([^"]+)",\s*"([^"]+)"', src, re.M)))
     # Die große Schrift setzt Hoch- und Tiefstellungen aus BIG, darum stehen die kleinen Zeichen auch dort
-    return sorted(big | small | set(CLOCK)), sorted(small), sorted(big), sorted(names - {" "})
+    return sorted(big | small | set(CLOCK)), sorted(small), sorted(big | set(TITLE)), sorted(names - {" "})
 
 
 def render(ttf, spec, ch):
@@ -56,6 +58,20 @@ def render(ttf, spec, ch):
         px = [0] * len(px)
         for r, row in enumerate(rows):
             px[(top + r) * spec["w"]:(top + r + 1) * spec["w"]] = [15 if c == "#" else 0 for c in row]
+    if len(px) & 1:
+        px.append(0)
+    return [px[i] << 4 | px[i + 1] for i in range(0, len(px), 2)]
+
+
+def halo(ttf, ch):
+    """Weichgezeichnetes Zeichen aus BIG, 4 Bit je Pixel"""
+    img = Image.new("L", (BIG["w"] + 2 * HALO_PAD, BIG["h"] + 2 * HALO_PAD))
+    font = ImageFont.truetype(io.BytesIO(ttf), BIG["size"])
+    x = (BIG["w"] - font.getlength(ch)) / 2 + HALO_PAD
+    ImageDraw.Draw(img).text((x, BIG["base"] + HALO_PAD), ch, font=font, fill=255, anchor="ls")
+    img = img.filter(ImageFilter.GaussianBlur(2.6))
+    top = max(img.tobytes()) or 1
+    px = [round(15 * v / top) for v in img.tobytes()]
     if len(px) & 1:
         px.append(0)
     return [px[i] << 4 | px[i + 1] for i in range(0, len(px), 2)]
@@ -83,6 +99,16 @@ def main():
             out += ["};", ""]
             print(f"{name}: {len(chars)} Zeichen, {len(chars) * size} Bytes")
         (ROOT / "FormulaRain" / file).write_text("\n".join(out), encoding="utf-8")
+
+    w, h = BIG["w"] + 2 * HALO_PAD, BIG["h"] + 2 * HALO_PAD
+    out = ["// ERZEUGT von tools/make_font.py – nicht von Hand ändern. Leuchtschein zu den Zeichen in FONT_BIG,",
+           "// gleiche Reihenfolge. JetBrains Mono, SIL Open Font License 1.1 (LICENSE.JetBrainsMono).",
+           "#pragma once", "#include <stdint.h>", "",
+           f"static constexpr int HALO_PAD = {HALO_PAD}, HALO_W = {w}, HALO_H = {h};",
+           f"static const uint8_t HALO[][{(w * h + 1) // 2}] = {{"]
+    out += [f"  /* {c} */ {{" + ",".join(map(str, halo(ttf, c))) + "}," for c in big] + ["};", ""]
+    (ROOT / "FormulaRain/font_halo.h").write_text("\n".join(out), encoding="utf-8")
+    print(f"HALO: {len(big)} Zeichen, {len(big) * ((w * h + 1) // 2)} Bytes")
 
 
 if __name__ == "__main__":

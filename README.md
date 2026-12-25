@@ -57,7 +57,7 @@ bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install pla
 
 | Pfad | Inhalt |
 |---|---|
-| `FormulaRain/` | Firmware: `formulas.h` Formeln, `symbols.h` Schaltzeichen, `rain.cpp` Animation, `moment.cpp` große Formel und Uhrzeit, `profiles.h` Voreinstellungen, `settings.h` Einstellungen, `net.cpp` WLAN, `web.cpp` Schnittstelle, `board.h` Pins |
+| `FormulaRain/` | Firmware: `formulas.h` Formeln, `symbols.h` Schaltzeichen, `rain.cpp` Animation, `moment.cpp` große Formel und Uhrzeit, `intro.cpp` Einschalt-Animation, `profiles.h` Voreinstellungen, `settings.h` Einstellungen, `net.cpp` WLAN, `web.cpp` Schnittstelle, `board.h` Pins |
 | `web/` | Einstellungsseite des Boards, `tools/gen_pages.py` baut daraus Firmware-Daten und Demo |
 | `docs/` | Projektseite mit Web-Flasher und Demo |
 | `emu/` | bindet `rain.cpp` als WebAssembly an die Projektseite an |

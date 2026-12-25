@@ -5,6 +5,7 @@
 //   symbols.h      die Schaltzeichen      web.cpp     Einstellungsseite
 //   rain.h/.cpp    Animation, Zeichnen    net.cpp     WLAN
 //   moment.cpp     große Formel, Uhrzeit   profiles.h  Voreinstellungen
+//   intro.cpp      Einschalt-Animation
 //
 // BOOT kurz: drehen       · lang: WLAN-Info anzeigen, Setup-WLAN öffnen
 // KEY  kurz: Pause/weiter · lang: Tempo · 2 s halten: Formel des Augenblicks
@@ -150,13 +151,13 @@ void setup() {
   frame = static_cast<uint16_t*>(heap_caps_malloc(size_t(lcd.width()) * lcd.height() * 2, MALLOC_CAP_DMA));
   if (!frame) Serial.println("FEHLER: kein Speicher fuer das Bild");
   rain.begin(lcd.width(), lcd.height(), esp_random(), true);
+  if (rain.get(P_INTRO)) rain.playIntro();
 
   bootButton.begin();
   keyButton.begin();
   net::begin();
   configTzTime(TIMEZONE, "pool.ntp.org", "time.google.com");
   web::begin(rain, profiles, onSettingChanged);
-  if (!net::count()) showInfo(millis());   // neu eingerichtet: zeigen, wie man das Board erreicht
   Serial.println("Formelregen " FIRMWARE_VERSION);
 }
 
@@ -172,6 +173,11 @@ void loop() {
   if (!frame || now - lastFrame < FRAME_MS) { delay(1); return; }
   lastFrame = now;
   rain.update(now);
+  static bool greeted = false;
+  if (!greeted && !rain.introOn()) {     // neu eingerichtet: zeigen, wie man das Board erreicht
+    greeted = true;
+    if (!net::count()) showInfo(now);
+  }
   if (infoOn && now - infoSince > INFO_MS) infoOn = false;
   if (infoOn) {
     drawInfo();

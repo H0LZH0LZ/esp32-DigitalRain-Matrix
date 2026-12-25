@@ -31,6 +31,8 @@ public:
   bool paused() const { return paused_; }
   void showMoment();                    // Formel des Augenblicks sofort zeigen (auch wenn abgeschaltet)
   bool momentOn() const { return momentOn_; }
+  void playIntro();                     // Einschalt-Animation von vorn
+  bool introOn() const { return introOn_; }
   void setTime(int hour, int minute);   // Uhrzeit für den Tropfen, hour -1 = unbekannt
 
   // Zuletzt erschienene Formeln, k = 0 ist die neueste
@@ -93,19 +95,24 @@ private:
   void feed(int c);
   int  place(int formula, Token* out, int maxTokens) const;
   void updateFall(uint32_t dt);
-  void drawCell(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level, int white) const;
+  void drawCell(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level, int white, bool halo) const;
   void buildPalette();
   void updateMoment(uint32_t dt);
+  void updateIntro(uint32_t dt);
+  int  introReveal(int c) const;
+  void drawIntro(uint16_t* buf) const;
+  void drawHalo(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level) const;
   int  momentLevel() const;
   void drawMoment(uint16_t* buf, int m) const;
   int  placeClock(Token* out, int maxTokens);
   int  dropLevel(int c, int r, int bright, int glow, int peak, int dark) const;
   void drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const uint16_t* pal, int level) const;
   static void drawGlyph(uint16_t* buf, int stride, int height, const uint8_t* bits, int gw, int gh,
-                        int x, int y, int level, const uint16_t* pal);
+                        int x, int y, int level, const uint16_t* pal, int least = 0);
 
   int      w_ = 0, h_ = 0, cols_ = 0, rows_ = 0;
-  bool     swap_ = false, paused_ = false, prefill_ = false, momentOn_ = false;
+  bool     swap_ = false, paused_ = false, prefill_ = false, momentOn_ = false, introOn_ = false;
+  uint32_t introAge_ = 0;
   int      momentFormula_ = -1;
   uint32_t momentAge_ = 0, momentWait_ = 0, clockWait_ = 0;
   int8_t   hour_ = -1, minute_ = 0;

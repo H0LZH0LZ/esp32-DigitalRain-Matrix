@@ -1,6 +1,6 @@
 {
   "name": "Formelregen",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "new_install_prompt_erase": true,
   "builds": [
     {

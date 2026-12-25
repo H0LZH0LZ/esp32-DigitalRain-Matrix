@@ -2,6 +2,7 @@
 #include <math.h>
 #include "config.h"
 #include "font.h"
+#include "font_halo.h"
 #include "formulas.h"
 #include "symbols.h"
 #include "utf8.h"
@@ -226,6 +227,7 @@ void FormulaRain::set(int param, long value) {
   if (param < 0 || param >= PARAM_COUNT) return;
   const int before = set_[param];
   set_.set(param, value);
+  if (param == P_INTRO && set_[param] > before) playIntro();             // eingeschaltet: gleich zeigen
   if (param == P_CLOCK && set_[param] != before) clockWait_ = 1u << 30;   // gleich zeigen
   if ((param == P_FALL || param == P_UPWARD) && set_[param] != before) resize(w_, h_);
   if (param == P_VARY) for (int c = 0; c < cols_; c++) setStep(columns_[c]);
@@ -243,7 +245,8 @@ void FormulaRain::update(uint32_t now) {
   lastNow_ = now;
   if (dt > 200) dt = 200;                       // z. B. Browser-Tab war im Hintergrund
   real_ += dt;
-  updateMoment(dt);
+  updateIntro(dt);
+  updateMoment(introOn_ ? 0 : dt);
   if (paused_) return;
   clockWait_ += dt;
   const uint32_t scaled = dt * uint32_t(set_[P_SPEED]) / 100;
@@ -311,16 +314,19 @@ void FormulaRain::buildPalette() {
     }
 }
 
-// Zeichen mit 4 Bit Deckkraft je Pixel, level 0..63
+// Zeichen mit 4 Bit Deckkraft je Pixel, level 0..63. least: Mindesthelligkeit der weichen Kanten,
+// damit im Leuchtschein kein dunkler Rand entsteht
 void FormulaRain::drawGlyph(uint16_t* buf, int stride, int height, const uint8_t* bits, int gw, int gh,
-                            int x, int y, int level, const uint16_t* pal) {
+                            int x, int y, int level, const uint16_t* pal, int least) {
   int i = 0;
   for (int yy = 0; yy < gh; yy++) {
     if (y + yy < 0 || y + yy >= height) { i += gw; continue; }   // oben und unten angeschnitten
     uint16_t* row = buf + (y + yy) * stride + x;
     for (int xx = 0; xx < gw; xx++, i++) {
       const int a = (i & 1) ? bits[i >> 1] & 15 : bits[i >> 1] >> 4;
-      if (a) row[xx] = pal[a * level / 15];
+      if (!a) continue;
+      const int l = a * level / 15;
+      row[xx] = pal[l > least ? l : least];
     }
   }
 }
@@ -368,17 +374,42 @@ int FormulaRain::dropLevel(int c, int r, int bright, int glow, int peak, int dar
   return to + (from - to) * rest * rest / (63 * 63);
 }
 
-// Ein Feld, y0 bis vor y1
-void FormulaRain::drawCell(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level, int white) const {
+// Weicher grüner Schein um ein weißes Zeichen. Überlappende Scheine: der hellere gewinnt
+void FormulaRain::drawHalo(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level) const {
+  const bool idx = t.sub >= 0 || t.sup >= 0;
+  const int x = x0 + (idx ? 0 : (CELL_W - FONT_BIG_W) / 2) - HALO_PAD, y = y0 + (y1 - y0 - CELL_H) / 2 - HALO_PAD;
+  const int peak = level * set_[P_BLOOM] / 100;
+  const uint8_t* bits = HALO[t.base];
+  int i = 0;
+  for (int yy = y; yy < y + HALO_H; yy++) {
+    if (yy < 0 || yy >= h_) { i += HALO_W; continue; }
+    uint16_t* row = buf + yy * w_;
+    for (int xx = x; xx < x + HALO_W; xx++, i++) {
+      const int a = (i & 1) ? bits[i >> 1] & 15 : bits[i >> 1] >> 4;
+      if (!a || xx < 0 || xx >= w_) continue;
+      const uint16_t p = palette_[0][a * peak / 15];
+      const auto green = [this](uint16_t v) { return (swap_ ? uint16_t(v << 8 | v >> 8) : v) & 0x07E0; };
+      if (green(p) > green(row[xx])) row[xx] = p;
+    }
+  }
+}
+
+// Ein Feld, y0 bis vor y1. halo: nur den Leuchtschein zeichnen, der liegt unter allen Zeichen
+void FormulaRain::drawCell(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level, int white, bool halo) const {
   const uint16_t* pal = palette_[white];
   level = level * (256 - momentLevel() * 236 / 256) / 256;     // Regen tritt hinter die große Formel zurück
   if (!level) return;
+  if (halo) {
+    if (white > 1 && t.base >= 0) drawHalo(buf, t, x0, y0, y1, level * white / 7);
+    return;
+  }
   if (t.wire >= 0) { drawWire(buf, x0 + (CELL_W - SYMBOL_W) / 2, y0, y1, t.wire, pal, level); return; }
   y0 += (y1 - y0 - CELL_H) / 2;
   if (t.base >= 0) {
     const bool idx = t.sub >= 0 || t.sup >= 0;
     const int  x   = x0 + (idx ? 0 : (CELL_W - FONT_BIG_W) / 2);
-    drawGlyph(buf, w_, h_, FONT_BIG[t.base], FONT_BIG_W, FONT_BIG_H, x, y0, level, pal);
+    drawGlyph(buf, w_, h_, FONT_BIG[t.base], FONT_BIG_W, FONT_BIG_H, x, y0, level, pal,
+              white > 1 ? level * white / 7 * set_[P_BLOOM] / 200 : 0);
     const int xs = x0 + CELL_W - FONT_SMALL_W;
     if (t.sub >= 0) drawGlyph(buf, w_, h_, FONT_SMALL[t.sub], FONT_SMALL_W, FONT_SMALL_H, xs, y0 + CELL_H - FONT_SMALL_H, level, pal);
     if (t.sup >= 0) drawGlyph(buf, w_, h_, FONT_SMALL[t.sup], FONT_SMALL_W, FONT_SMALL_H, xs, y0, level, pal);
@@ -400,7 +431,9 @@ void FormulaRain::render(uint16_t* buf) const {
   const int below = 63 * set_[P_BELOW] / 100, dark = below < wireLevel ? below : wireLevel;
   const int glow = bright * set_[P_GLOW] / 100;
 
+  for (int pass = set_[P_BLOOM] ? 0 : 1; pass < 2; pass++)   // erst alle Leuchtscheine, dann die Zeichen
   for (int c = 0; c < cols_; c++) {
+    if (introOn_ && !introReveal(c)) continue;
     const int x0 = c * w_ / cols_ + (w_ / cols_ - CELL_W) / 2;
     if (falling()) {                            // pixelweise verschoben, Kopf weiß
       const int pitch = h_ / rows_, tail = set_[P_TAIL];
@@ -412,7 +445,7 @@ void FormulaRain::render(uint16_t* buf) const {
           if (!wireLevel || (cell.token.wire == 0 && !set_[P_WIRE])) continue;
           level = cell.dist > tail ? dark : dark + (wireLevel - dark) * (tail + 1 - cell.dist) / tail;
         }
-        if (level) drawCell(buf, cell.token, x0, off + r * pitch, off + (r + 1) * pitch, level, cell.token.white ? 7 : 0);
+        if (level) drawCell(buf, cell.token, x0, off + r * pitch, off + (r + 1) * pitch, level, cell.token.white ? 7 : 0, !pass);
       }
       continue;
     }
@@ -435,9 +468,10 @@ void FormulaRain::render(uint16_t* buf) const {
       } else if (cell.token.white) {
         white = 7;
       }
-      drawCell(buf, cell.token, x0, r * h_ / rows_, (r + 1) * h_ / rows_, level, white);
+      drawCell(buf, cell.token, x0, r * h_ / rows_, (r + 1) * h_ / rows_, level, white, !pass);
     }
   }
 
+  if (introOn_) drawIntro(buf);
   if (const int m = momentLevel()) drawMoment(buf, m);
 }

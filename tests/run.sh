@@ -4,5 +4,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
 "${CXX:-g++}" -std=c++11 -O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover \
-  -o "$out/test" tests/test_rain.cpp FormulaRain/rain.cpp FormulaRain/moment.cpp
+  -o "$out/test" tests/test_rain.cpp FormulaRain/rain.cpp FormulaRain/moment.cpp FormulaRain/intro.cpp
 "$out/test"
