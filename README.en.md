@@ -40,7 +40,8 @@ formulas, subjects, speed, rotation and more. Enter your own Wi-Fi there and the
 ## Your own formulas
 
 Edit `FormulaRain/formulas.h`, one line per formula. The notation (`I²`, `R_1`, `P_{ab}`) is
-explained at the top of the file. After changes:
+explained at the top of the file. Add a short sentence for the project page
+to `web/erklaerungen.txt`. After changes:
 
 ```bash
 python3 tools/make_font.py    # only for new special characters (pip install pillow fonttools)

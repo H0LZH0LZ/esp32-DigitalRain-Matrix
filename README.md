@@ -41,7 +41,8 @@ im Heimnetz unter `http://formelregen.local` erreichbar.
 ## Eigene Formeln
 
 In `FormulaRain/formulas.h`, eine Zeile pro Formel. Die Schreibweise (`I²`, `R_1`, `P_{ab}`) steht
-oben in der Datei. Nach Änderungen:
+oben in der Datei. Dazu gehört ein kurzer Satz in `web/erklaerungen.txt`
+für die Projektseite. Nach Änderungen:
 
 ```bash
 python3 tools/make_font.py    # nur bei neuen Sonderzeichen (pip install pillow fonttools)

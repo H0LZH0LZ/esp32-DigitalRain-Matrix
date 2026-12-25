@@ -144,7 +144,11 @@ h2.coll::after{content:"";margin-left:auto;margin-right:12px;width:8px;height:8p
 @media (max-width:640px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center;padding:20px 16px}.hero>div:last-child{width:100%}.dev canvas{width:221px}}
 
 /* Formeltabelle */
-.ftab td:first-child{font:600 15px var(--mono);white-space:nowrap;width:44%}
+.ftab td:first-child{font:600 15px/1.4 var(--mono);white-space:nowrap;width:210px}
+.ftab b{display:block}
+.sym{margin:14px 0;border:1px solid var(--line);border-radius:var(--rad);padding:0 12px}
+.sym summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--acc);cursor:pointer}
+.sym summary::before{content:"+";width:12px}.sym[open] summary::before{content:"−"}
 .ftab sub,.ftab sup{font-size:.72em;line-height:0}
 
 /* Kacheln „Links & Dokumente“ */
@@ -385,6 +389,56 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
    <div data-l="en">
 <p>Read every column from top to bottom. Formulas always appear whole, none is cut off at the edge. In landscape only 8 characters fit below each other, so the shorter ones are shown.</p><p>Between the formulas sit dimmer component symbols on a circuit trace, 22 different ones: for example resistor, capacitor, inductor, diode, transistor, motor, battery and switch.</p>
    </div>
+   <details class="sym" data-l="de"><summary>Formelzeichen und Einheiten</summary><div class="tw"><table><thead><tr><th>Zeichen</th><th>Bedeutung</th><th>Einheit</th></tr></thead><tbody>
+<tr><td data-th="Zeichen">U, u, û</td><td data-th="Bedeutung">Spannung (fest, zeitlich, Scheitelwert)</td><td data-th="Einheit">V</td></tr>
+<tr><td data-th="Zeichen">I, i, î</td><td data-th="Bedeutung">Strom (fest, zeitlich, Scheitelwert)</td><td data-th="Einheit">A</td></tr>
+<tr><td data-th="Zeichen">R, X, Z</td><td data-th="Bedeutung">Wirk-, Blind-, Scheinwiderstand</td><td data-th="Einheit">Ω</td></tr>
+<tr><td data-th="Zeichen">G, Y</td><td data-th="Bedeutung">Leitwert, Scheinleitwert</td><td data-th="Einheit">S</td></tr>
+<tr><td data-th="Zeichen">P, Q, S</td><td data-th="Bedeutung">Wirk-, Blind-, Scheinleistung</td><td data-th="Einheit">W, var, VA</td></tr>
+<tr><td data-th="Zeichen">W, w</td><td data-th="Bedeutung">Energie, Energiedichte</td><td data-th="Einheit">J, J/m³</td></tr>
+<tr><td data-th="Zeichen">Q</td><td data-th="Bedeutung">Ladung; beim Schwingkreis die Güte</td><td data-th="Einheit">C; keine</td></tr>
+<tr><td data-th="Zeichen">C</td><td data-th="Bedeutung">Kapazität</td><td data-th="Einheit">F</td></tr>
+<tr><td data-th="Zeichen">L</td><td data-th="Bedeutung">Induktivität</td><td data-th="Einheit">H</td></tr>
+<tr><td data-th="Zeichen">E, D</td><td data-th="Bedeutung">Elektrische Feldstärke, Flussdichte</td><td data-th="Einheit">V/m, C/m²</td></tr>
+<tr><td data-th="Zeichen">H, B</td><td data-th="Bedeutung">Magnetische Feldstärke, Flussdichte; beim Schwingkreis ist B die Bandbreite</td><td data-th="Einheit">A/m, T; Hz</td></tr>
+<tr><td data-th="Zeichen">Φ, Ψ, Θ</td><td data-th="Bedeutung">Fluss, verketteter Fluss, Durchflutung</td><td data-th="Einheit">Wb, Wb, A</td></tr>
+<tr><td data-th="Zeichen">ε, μ</td><td data-th="Bedeutung">Permittivität, Permeabilität</td><td data-th="Einheit">F/m, H/m</td></tr>
+<tr><td data-th="Zeichen">ρ, κ</td><td data-th="Bedeutung">Spezifischer Widerstand, Leitfähigkeit</td><td data-th="Einheit">Ω·m, S/m</td></tr>
+<tr><td data-th="Zeichen">f, ω, T</td><td data-th="Bedeutung">Frequenz, Kreisfrequenz, Periodendauer</td><td data-th="Einheit">Hz, 1/s, s</td></tr>
+<tr><td data-th="Zeichen">φ</td><td data-th="Bedeutung">Phasenwinkel; im Feld das Potential</td><td data-th="Einheit">°; V</td></tr>
+<tr><td data-th="Zeichen">τ, t</td><td data-th="Bedeutung">Zeitkonstante, Zeit</td><td data-th="Einheit">s</td></tr>
+<tr><td data-th="Zeichen">N, n</td><td data-th="Bedeutung">Windungszahl, Anzahl</td><td data-th="Einheit">keine</td></tr>
+<tr><td data-th="Zeichen">l, d, r, A</td><td data-th="Bedeutung">Länge, Abstand, Radius, Fläche</td><td data-th="Einheit">m, m, m, m²</td></tr>
+<tr><td data-th="Zeichen">α, ΔT</td><td data-th="Bedeutung">Temperaturbeiwert, Temperaturänderung</td><td data-th="Einheit">1/K, K</td></tr>
+<tr><td data-th="Zeichen">λ, c</td><td data-th="Bedeutung">Wellenlänge, Lichtgeschwindigkeit</td><td data-th="Einheit">m, m/s</td></tr>
+<tr><td data-th="Zeichen">η, cosφ</td><td data-th="Bedeutung">Wirkungsgrad, Leistungsfaktor</td><td data-th="Einheit">keine</td></tr>
+<tr><td data-th="Zeichen">k</td><td data-th="Bedeutung">Konstante im Coulombschen Gesetz</td><td data-th="Einheit">N·m²/C²</td></tr>
+</tbody></table></div></details>
+   <details class="sym" data-l="en"><summary>Symbols and units</summary><div class="tw"><table><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr></thead><tbody>
+<tr><td data-th="Symbol">U, u, û</td><td data-th="Meaning">Voltage (constant, over time, peak)</td><td data-th="Unit">V</td></tr>
+<tr><td data-th="Symbol">I, i, î</td><td data-th="Meaning">Current (constant, over time, peak)</td><td data-th="Unit">A</td></tr>
+<tr><td data-th="Symbol">R, X, Z</td><td data-th="Meaning">Resistance, reactance, impedance</td><td data-th="Unit">Ω</td></tr>
+<tr><td data-th="Symbol">G, Y</td><td data-th="Meaning">Conductance, admittance</td><td data-th="Unit">S</td></tr>
+<tr><td data-th="Symbol">P, Q, S</td><td data-th="Meaning">Active, reactive, apparent power</td><td data-th="Unit">W, var, VA</td></tr>
+<tr><td data-th="Symbol">W, w</td><td data-th="Meaning">Energy, energy density</td><td data-th="Unit">J, J/m³</td></tr>
+<tr><td data-th="Symbol">Q</td><td data-th="Meaning">Charge; quality factor of a resonant circuit</td><td data-th="Unit">C; none</td></tr>
+<tr><td data-th="Symbol">C</td><td data-th="Meaning">Capacitance</td><td data-th="Unit">F</td></tr>
+<tr><td data-th="Symbol">L</td><td data-th="Meaning">Inductance</td><td data-th="Unit">H</td></tr>
+<tr><td data-th="Symbol">E, D</td><td data-th="Meaning">Electric field strength, flux density</td><td data-th="Unit">V/m, C/m²</td></tr>
+<tr><td data-th="Symbol">H, B</td><td data-th="Meaning">Magnetic field strength, flux density; in resonant circuits B is the bandwidth</td><td data-th="Unit">A/m, T; Hz</td></tr>
+<tr><td data-th="Symbol">Φ, Ψ, Θ</td><td data-th="Meaning">Flux, flux linkage, magnetomotive force</td><td data-th="Unit">Wb, Wb, A</td></tr>
+<tr><td data-th="Symbol">ε, μ</td><td data-th="Meaning">Permittivity, permeability</td><td data-th="Unit">F/m, H/m</td></tr>
+<tr><td data-th="Symbol">ρ, κ</td><td data-th="Meaning">Resistivity, conductivity</td><td data-th="Unit">Ω·m, S/m</td></tr>
+<tr><td data-th="Symbol">f, ω, T</td><td data-th="Meaning">Frequency, angular frequency, period</td><td data-th="Unit">Hz, 1/s, s</td></tr>
+<tr><td data-th="Symbol">φ</td><td data-th="Meaning">Phase angle; in fields the potential</td><td data-th="Unit">°; V</td></tr>
+<tr><td data-th="Symbol">τ, t</td><td data-th="Meaning">Time constant, time</td><td data-th="Unit">s</td></tr>
+<tr><td data-th="Symbol">N, n</td><td data-th="Meaning">Number of turns, quantity</td><td data-th="Unit">none</td></tr>
+<tr><td data-th="Symbol">l, d, r, A</td><td data-th="Meaning">Length, distance, radius, area</td><td data-th="Unit">m, m, m, m²</td></tr>
+<tr><td data-th="Symbol">α, ΔT</td><td data-th="Meaning">Temperature coefficient, temperature change</td><td data-th="Unit">1/K, K</td></tr>
+<tr><td data-th="Symbol">λ, c</td><td data-th="Meaning">Wavelength, speed of light</td><td data-th="Unit">m, m/s</td></tr>
+<tr><td data-th="Symbol">η, cosφ</td><td data-th="Meaning">Efficiency, power factor</td><td data-th="Unit">none</td></tr>
+<tr><td data-th="Symbol">k</td><td data-th="Meaning">Constant in Coulomb's law</td><td data-th="Unit">N·m²/C²</td></tr>
+</tbody></table></div></details>
    <div id="flist"></div>
   </section>
  </div>
@@ -399,7 +453,7 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 <tr><td data-th="Schreibweise"><code>I²</code>, <code>2^N</code></td><td data-th="Ergebnis">ein hochgestelltes Zeichen</td></tr>
 <tr><td data-th="Schreibweise"><code>R_1</code></td><td data-th="Ergebnis">ein tiefgestelltes Zeichen, steht neben dem großen</td></tr>
 <tr><td data-th="Schreibweise"><code>P_{ab}</code></td><td data-th="Ergebnis">zwei oder drei tiefgestellte Zeichen, bekommen ein eigenes Feld darunter</td></tr>
-</tbody></table></div><p>Eine Formel darf höchstens 16 Felder lang sein. Kommt ein neues Sonderzeichen dazu, einmal <code>python3 tools/make_font.py</code> ausführen. <code>bash tests/run.sh</code> meldet zu lange Formeln und fehlende Zeichen.</p>
+</tbody></table></div><p>Eine Formel darf höchstens 16 Felder lang sein. Kommt ein neues Sonderzeichen dazu, einmal <code>python3 tools/make_font.py</code> ausführen. Die Erklärung für diese Seite steht in <code>web/erklaerungen.txt</code>. <code>bash tests/run.sh</code> meldet zu lange Formeln und fehlende Zeichen.</p>
    </div>
    <div data-l="en">
 <p>All formulas are in <code>FormulaRain/formulas.h</code>, one per line: subject, formula, name in German and English.</p><pre><code>{BASICS, "U=R·I",           "Ohmsches Gesetz", "Ohm's law"},
@@ -408,7 +462,7 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 <tr><td data-th="Notation"><code>I²</code>, <code>2^N</code></td><td data-th="Result">one superscript character</td></tr>
 <tr><td data-th="Notation"><code>R_1</code></td><td data-th="Result">one subscript character, next to the large one</td></tr>
 <tr><td data-th="Notation"><code>P_{ab}</code></td><td data-th="Result">two or three subscript characters, placed in their own cell below</td></tr>
-</tbody></table></div><p>A formula can be up to 16 cells long. If you add a new special character, run <code>python3 tools/make_font.py</code> once. <code>bash tests/run.sh</code> reports formulas that are too long and missing characters.</p>
+</tbody></table></div><p>A formula can be up to 16 cells long. If you add a new special character, run <code>python3 tools/make_font.py</code> once. The explanation for this page goes into <code>web/erklaerungen.txt</code>. <code>bash tests/run.sh</code> reports formulas that are too long and missing characters.</p>
    </div>
   </section>
  </div>
@@ -475,6 +529,7 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 <footer class="copy">© Christian Holz</footer>
 
 <script type="module" src="ewt/install-button.js"></script>
+<script src="erklaerungen.js?v=8db037dd"></script>
 <script src="rain.js?v=036edf85"></script>
 <script>
 (function () {
@@ -714,12 +769,13 @@ window.addEventListener('afterprint', function () {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/_(.)/g, '<sub>$1</sub>').replace(/\^(.)/g, '<sup>$1</sup>');
   }
+  function explain(f, en) { var e = (window.ERKLAERUNGEN || {})[f]; return e ? e[en ? 1 : 0] : ''; }
   function list() {
-    var out = '';
+    var out = '', en = lang() === 'en';
     FIELDS.forEach(function (f, k) {
       out += '<h3>' + pick(f) + '</h3><div class="tw"><table class="ftab"><tbody>';
       for (var i = 0; i < ex.count(); i++) {
-        if (ex.field(i) === k) { out += '<tr><td>' + html(view.str(ex.text(i, 0))) + '</td><td>' + html(view.str(ex.text(i, lang() === 'en' ? 2 : 1))) + '</td></tr>'; }
+        if (ex.field(i) === k) { out += '<tr><td>' + html(view.str(ex.text(i, 0))) + '</td><td><b>' + html(view.str(ex.text(i, en ? 2 : 1))) + '</b>' + explain(view.str(ex.text(i, 0)), en) + '</td></tr>'; }
       }
       out += '</tbody></table></div>';
     });

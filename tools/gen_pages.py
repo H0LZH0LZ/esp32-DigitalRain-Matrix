@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Baut aus web/ alles, was der Browser bekommt:
 
+  docs/erklaerungen.js    kurze Erklärung je Formel (web/erklaerungen.txt)
   docs/rain.js            Animation als WebAssembly + web/rain-view.js (Projektseite)
   FormulaRain/webpage.h   Einstellungsseite des Geräts (gzip) und Schrift
   docs/demo/              dieselbe Einstellungsseite mit simuliertem Gerät
@@ -10,6 +11,7 @@ Aufruf:  python3 tools/gen_pages.py rain.wasm    (macht tools/build_web.sh)
 import base64
 import gzip
 import hashlib
+import json
 import re
 import shutil
 import sys
@@ -33,14 +35,32 @@ def c_array(name, data):
     return f"static const uint8_t {name}[] PROGMEM = {{\n" + ",\n".join(rows) + f"\n}};\nstatic const size_t {name}_LEN = {len(data)};\n"
 
 
+def explanations():
+    """Zu jeder Formel genau eine Erklärung, sonst Abbruch"""
+    out = {}
+    for line in read("web/erklaerungen.txt").splitlines():
+        if line and not line.startswith("#"):
+            formula, de, en = line.split("|")
+            out[formula] = [de, en]
+    formulas = set(re.findall(r'^  \{\w+, *"([^"]+)"', read("FormulaRain/formulas.h"), re.M))
+    if formulas != set(out):
+        sys.exit(f"web/erklaerungen.txt: fehlt {sorted(formulas - set(out))}, überzählig {sorted(set(out) - formulas)}")
+    return out
+
+
 def main():
     wasm = base64.b64encode(Path(sys.argv[1]).read_bytes()).decode()
     rain = f"window.RAIN_WASM='{wasm}';\n" + read("web/rain-view.js")
     write("docs/rain.js", f"/* {NOTE} */\n{rain}")
 
     # Versionskennung, damit Browser nach einer Änderung nicht die alte Datei benutzen
-    tag = hashlib.sha256(rain.encode()).hexdigest()[:8]
-    write("docs/index.html", re.sub(r"rain\.js\?v=\w+", f"rain.js?v={tag}", read("docs/index.html")))
+    explain = "window.ERKLAERUNGEN=" + json.dumps(explanations(), ensure_ascii=False, separators=(",", ":")) + ";\n"
+    write("docs/erklaerungen.js", f"/* {NOTE} */\n{explain}")
+    html = read("docs/index.html")
+    for name, text in (("rain", rain), ("erklaerungen", explain)):
+        tag = hashlib.sha256(text.encode()).hexdigest()[:8]
+        html = re.sub(name + r"\.js\?v=\w+", f"{name}.js?v={tag}", html)
+    write("docs/index.html", html)
 
     page = read("web/index.html").replace("/*RAIN*/", rain)
     device = re.sub(r"<!--.*?-->\n?", "", page.replace("<script>/*MOCK*/</script>\n", ""), flags=re.S)
