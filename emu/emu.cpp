@@ -1,0 +1,33 @@
+// Browser-Emulation: bindet den unveränderten Firmware-Code (rain.cpp, formulas.h) an
+// JavaScript an. Gebaut von tools/build_web.sh, benutzt in docs/index.html.
+#include "../FormulaRain/rain.h"
+#include "../FormulaRain/formulas.h"
+
+#define EXPORT(name) extern "C" __attribute__((export_name(#name)))
+
+static FormulaRain rain;
+static uint16_t    frame[320 * 170];
+static uint32_t    rgba[320 * 170];
+static int         pixels;
+
+EXPORT(begin) void begin_(int w, int h, uint32_t seed) { pixels = w * h; rain.begin(w, h, seed, false); }
+EXPORT(resize) void resize_(int w, int h) { pixels = w * h; rain.resize(w, h); }
+EXPORT(speed) void speed_(int s) { rain.setSpeed(s); }
+EXPORT(pause) void pause_(int p) { rain.setPaused(p != 0); }
+
+EXPORT(frame) const uint32_t* frame_(double ms) {
+  rain.update(uint32_t(ms));
+  rain.render(frame);
+  for (int i = 0; i < pixels; i++) {
+    const uint32_t r = frame[i] >> 11, g = (frame[i] >> 5) & 63, b = frame[i] & 31;
+    rgba[i] = 0xFF000000u | (((b << 3) | (b >> 2)) << 16) | (((g << 2) | (g >> 4)) << 8) | ((r << 3) | (r >> 2));
+  }
+  return rgba;
+}
+
+// Formelliste für die Tabelle auf der Webseite: what 0 Formel, 1 deutsch, 2 englisch
+EXPORT(count) int count_() { return FORMULA_COUNT; }
+EXPORT(field) int field_(int i) { return FORMULAS[i].field; }
+EXPORT(text) const char* text_(int i, int what) {
+  return what == 0 ? FORMULAS[i].text : what == 1 ? FORMULAS[i].de : FORMULAS[i].en;
+}

@@ -1,0 +1,205 @@
+#include "rain.h"
+#include "config.h"
+#include "font.h"
+#include "formulas.h"
+
+static uint32_t lastUse[FORMULA_COUNT];
+static uint8_t  formulaLen[FORMULA_COUNT];   // 0 = nicht darstellbar
+
+// ---- Formeln lesen ----------------------------------------------------------
+static uint32_t nextCodepoint(const char*& p) {
+  const uint8_t c = uint8_t(*p);
+  if (!c) return 0;
+  p++;
+  if (c < 0x80) return c;
+  int extra = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : 1;
+  uint32_t cp = c & (0x3F >> extra);
+  while (extra-- && *p) cp = (cp << 6) | (uint8_t(*p++) & 0x3F);
+  return cp;
+}
+
+static int8_t find(const uint16_t* table, int n, uint32_t cp) {
+  for (int i = 0; i < n; i++) if (table[i] == cp) return int8_t(i);
+  return -1;
+}
+static int8_t bigGlyph(uint32_t cp)   { return find(FONT_BIG_CP, FONT_BIG_N, cp); }
+static int8_t smallGlyph(uint32_t cp) { return find(FONT_SMALL_CP, FONT_SMALL_N, cp); }
+
+int FormulaRain::parse(const char* p, Token* out, int maxTokens) {
+  int n = 0;
+  while (uint32_t cp = nextCodepoint(p)) {
+    if (cp == '_' && *p == '{') {               // zwei bis drei kleine Zeichen, eigenes Feld
+      p++;
+      Token t;
+      int k = 0;
+      while ((cp = nextCodepoint(p)) != '}') {
+        if (!cp || k == 3 || (t.small[k] = smallGlyph(cp)) < 0) return -1;
+        k++;
+      }
+      if (!k) return -1;
+      if (n == maxTokens) return -2;
+      out[n++] = t;
+    } else if (cp == '_' || cp == '^' || cp == 0xB2 || cp == 0xB3) {
+      const bool sub = cp == '_';
+      cp = cp == 0xB2 ? '2' : cp == 0xB3 ? '3' : nextCodepoint(p);
+      const int8_t g = smallGlyph(cp);
+      if (!n || g < 0 || out[n - 1].base < 0) return -1;
+      (sub ? out[n - 1].sub : out[n - 1].sup) = g;
+    } else {
+      Token t;
+      if ((t.base = bigGlyph(cp)) < 0) return -1;
+      if (n == maxTokens) return -2;
+      out[n++] = t;
+    }
+  }
+  return n;
+}
+
+// ---- Ablauf -----------------------------------------------------------------
+uint32_t FormulaRain::random(uint32_t n) {
+  rng_ ^= rng_ << 13; rng_ ^= rng_ >> 17; rng_ ^= rng_ << 5;
+  return rng_ % n;
+}
+
+void FormulaRain::begin(int width, int height, uint32_t seed, bool swapBytes) {
+  rng_  = seed ? seed : 1;
+  swap_ = swapBytes;
+  Token tmp[MAX_ROWS];
+  for (int i = 0; i < FORMULA_COUNT; i++) {
+    const int n = parse(FORMULAS[i].text, tmp, MAX_ROWS);
+    formulaLen[i] = n > 0 ? uint8_t(n) : 0;
+    lastUse[i] = 0;
+  }
+  buildPalette();
+  resize(width, height);
+}
+
+void FormulaRain::resize(int width, int height) {
+  w_ = width; h_ = height;
+  cols_ = w_ / CELL_W; if (cols_ > MAX_COLS) cols_ = MAX_COLS;
+  rows_ = h_ / CELL_H; if (rows_ > MAX_ROWS) rows_ = MAX_ROWS;
+  for (auto& col : cells_) for (auto& cell : col) cell = Cell();
+  for (int c = 0; c < cols_; c++) {
+    fill(columns_[c]);
+    columns_[c].due = time_ + random(2500);   // Spalten starten versetzt
+  }
+}
+
+// Wählt aus ein paar Zufallstreffern die Formel, die am längsten nicht zu sehen war
+int FormulaRain::pick(int maxLen) {
+  int best = -1;
+  for (int tries = 0, hits = 0; tries < 60 && hits < 8; tries++) {
+    const int i = int(random(FORMULA_COUNT));
+    if (!formulaLen[i] || formulaLen[i] > maxLen) continue;
+    hits++;
+    if (best < 0 || lastUse[i] < lastUse[best]) best = i;
+  }
+  if (best >= 0) lastUse[best] = ++useCounter_;
+  return best;
+}
+
+// Stellt den nächsten Durchgang einer Spalte zusammen: so viele ganze Formeln wie passen
+void FormulaRain::fill(Column& c) {
+  for (int r = 0; r < MAX_ROWS; r++) c.next[r] = Token();
+  int row = 0;
+  while (row < rows_) {
+    const int i = pick(rows_ - row);
+    if (i < 0) break;
+    const int len = formulaLen[i], spare = rows_ - row - len;
+    row += int(random(uint32_t(spare < 3 ? spare : 3) + 1));
+    parse(FORMULAS[i].text, &c.next[row], MAX_ROWS - row);
+    row += len + 1;
+  }
+  c.head   = 0;
+  c.stepMs = STEP_MIN_MS + random(STEP_MAX_MS - STEP_MIN_MS + 1);
+}
+
+void FormulaRain::update(uint32_t now) {
+  static const uint8_t SPEED_PCT[SPEEDS] = {55, 100, 180};
+  if (!started_) { started_ = true; lastNow_ = now; }
+  uint32_t dt = now - lastNow_;
+  lastNow_ = now;
+  if (paused_) return;
+  if (dt > 200) dt = 200;                       // z. B. Browser-Tab war im Hintergrund
+  time_ += dt * SPEED_PCT[speed_] / 100;
+
+  for (int c = 0; c < cols_; c++) {
+    Column& col = columns_[c];
+    while (int32_t(time_ - col.due) >= 0) {
+      if (col.head >= rows_) fill(col);         // neuer Durchgang überschreibt den alten
+      Cell& cell = cells_[c][col.head];
+      cell.token = col.next[col.head];
+      cell.lit   = !cell.token.blank();
+      cell.since = col.due;
+      col.head++;
+      col.due += col.head >= rows_ ? PAUSE_MIN_MS + HOLD_MS / 2 + random(PAUSE_MAX_MS) : col.stepMs;
+    }
+  }
+}
+
+// ---- Zeichnen ---------------------------------------------------------------
+void FormulaRain::buildPalette() {
+  static const uint8_t GREEN[3] = {0, 255, 80};
+  for (int white = 0; white < 8; white++)
+    for (int l = 0; l < 64; l++) {
+      int v[3];
+      for (int k = 0; k < 3; k++) v[k] = (GREEN[k] + (255 - GREEN[k]) * white / 7) * l / 63;
+      const uint16_t p = uint16_t(((v[0] >> 3) << 11) | ((v[1] >> 2) << 5) | (v[2] >> 3));
+      palette_[white][l] = swap_ ? uint16_t((p << 8) | (p >> 8)) : p;
+    }
+}
+
+// Zeichen mit 4 Bit Deckkraft je Pixel, level 0..63
+void FormulaRain::drawGlyph(uint16_t* buf, int stride, const uint8_t* bits, int gw, int gh,
+                            int x, int y, int level, const uint16_t* pal) {
+  int i = 0;
+  for (int yy = 0; yy < gh; yy++) {
+    uint16_t* row = buf + (y + yy) * stride + x;
+    for (int xx = 0; xx < gw; xx++, i++) {
+      const int a = (i & 1) ? bits[i >> 1] & 15 : bits[i >> 1] >> 4;
+      if (a) row[xx] = pal[a * level / 15];
+    }
+  }
+}
+
+void FormulaRain::render(uint16_t* buf) const {
+  for (int i = 0, n = w_ * h_; i < n; i++) buf[i] = 0;
+
+  for (int c = 0; c < cols_; c++) {
+    const int x0 = c * w_ / cols_ + (w_ / cols_ - CELL_W) / 2;
+    for (int r = 0; r < rows_; r++) {
+      const Cell& cell = cells_[c][r];
+      if (!cell.lit) continue;
+      const uint32_t age = time_ - cell.since;
+      if (age >= HOLD_MS + FADE_MS) continue;
+
+      // Helligkeit: frisch geschrieben voll, dann gehalten, dann quadratisch ausgeblendet
+      int level = 63;
+      if (age > HOLD_MS) {
+        const int rest = int((HOLD_MS + FADE_MS - age) * 63 / FADE_MS);
+        level = rest * rest / 63;
+      }
+      const int white = age < 420 ? 7 - int(age / 60) : 0;   // Kopf leuchtet weiß
+      const uint16_t* pal = palette_[white];
+
+      const int y0 = r * h_ / rows_ + (h_ / rows_ - CELL_H) / 2;
+      const Token& t = cell.token;
+      if (t.base >= 0) {
+        const bool idx = t.sub >= 0 || t.sup >= 0;
+        const int  x   = x0 + (idx ? 0 : (CELL_W - FONT_BIG_W) / 2);
+        drawGlyph(buf, w_, FONT_BIG[t.base], FONT_BIG_W, FONT_BIG_H, x, y0, level, pal);
+        const int xs = x0 + CELL_W - FONT_SMALL_W;
+        if (t.sub >= 0) drawGlyph(buf, w_, FONT_SMALL[t.sub], FONT_SMALL_W, FONT_SMALL_H, xs, y0 + CELL_H - FONT_SMALL_H, level, pal);
+        if (t.sup >= 0) drawGlyph(buf, w_, FONT_SMALL[t.sup], FONT_SMALL_W, FONT_SMALL_H, xs, y0, level, pal);
+      } else {
+        int n = 0;
+        while (n < 3 && t.small[n] >= 0) n++;
+        const int width = n * FONT_SMALL_W - (n == 3);       // drei Zeichen: 17 px
+        for (int k = 0; k < n; k++) {
+          const int x = x0 + (CELL_W - width) / 2 + k * FONT_SMALL_W - (n == 3 && k == 2);
+          drawGlyph(buf, w_, FONT_SMALL[t.small[k]], FONT_SMALL_W, FONT_SMALL_H, x, y0 + 2, level, pal);
+        }
+      }
+    }
+  }
+}

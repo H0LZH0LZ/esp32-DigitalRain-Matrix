@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Formelregen</title>
+<meta name="description" content="Formelregen: der Matrix-Effekt mit 74 Formeln der Elektrotechnik für das LILYGO T-Display-S3 (ESP32-S3) – live im Browser ausprobieren und direkt installieren.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6'/%3E%3Cpath d='M7 25h5v-3a8 8 0 1 1 8 0v3h5' fill='none' stroke='%2300ff50' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+/* Kopf-Skript: Darstellung, Sprache und Menüzustand vor dem ersten Zeichnen setzen.
+   Alle Seiten auf h0lzh0lz.github.io teilen sich einen localStorage → Präfix KEY. */
+var KEY = 'formelregen.';
+(function () {
+  var d = document.documentElement;
+  try {
+    var t = localStorage.getItem(KEY + 'theme');
+    if (t === 'light' || t === 'dark') { d.setAttribute('data-theme', t); d.style.colorScheme = t; }
+  } catch (e) {}
+  try {
+    var m = /[?&]lang=(de|en)(&|$)/.exec(location.search), l = m ? m[1] : null;
+    if (!l) { l = localStorage.getItem(KEY + 'lang'); }
+    if (l !== 'de' && l !== 'en') { l = /^de/i.test(navigator.language || '') ? 'de' : 'en'; }
+    d.lang = l;
+  } catch (e) { d.lang = 'de'; }
+  try { if (localStorage.getItem(KEY + 'navoff') === '1') { d.classList.add('navoff'); } } catch (e) {}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- Farben (ausschließlich über Variablen) ---------- */
+:root{
+ --rad:4px;
+ --bg:#f2f2f5;--card:#fff;--card2:#f2f2f5;--fg:#000;--mute:#38383d;--line:#e3e3e8;--hov:#e9e9ee;
+ --acc:#0a7a33;--accfg:#fff;
+ --ok:#1e7e34;--okbg:#e5f2e8;--warn:#c2410c;--warnbg:#fbece4;--err:#c62828;--errbg:#fbe9e9;
+ --sans:'Raleway',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+ --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --hh:64px;--nw:280px;
+ --sat:env(safe-area-inset-top,0px);--sal:env(safe-area-inset-left,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#000;--card:#1c1c1e;--card2:#000;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--hov:#2c2c2e;
+ --acc:#2fe070;--accfg:#000;
+ --ok:#30d158;--okbg:rgba(48,209,88,.14);--warn:#ff9f0a;--warnbg:rgba(255,159,10,.14);--err:#ff6b6b;--errbg:rgba(255,107,107,.14)}}
+:root[data-theme="dark"]{
+ --bg:#000;--card:#1c1c1e;--card2:#000;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--hov:#2c2c2e;
+ --acc:#2fe070;--accfg:#000;
+ --ok:#30d158;--okbg:rgba(48,209,88,.14);--warn:#ff9f0a;--warnbg:rgba(255,159,10,.14);--err:#ff6b6b;--errbg:rgba(255,107,107,.14)}
+
+/* ---------- Grundlagen ---------- */
+*{box-sizing:border-box}
+html{background:var(--card)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);
+ font:300 16px/1.45 var(--sans);letter-spacing:.01em;font-variant-numeric:lining-nums;
+ -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+b,strong{font-weight:600}
+a{color:var(--acc)}
+html[lang="de"] [data-l="en"],html[lang="en"] [data-l="de"]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+/* Fokusrahmen nur bei Tastaturbedienung (body.kbd) */
+:focus{outline:none}
+body.kbd :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button,select,input{font:inherit;color:inherit}
+
+/* ---------- Fortschrittsbalken ---------- */
+#prog{position:fixed;top:var(--sat);left:0;right:0;height:3px;background:var(--acc);transform:scaleX(0);
+ transform-origin:0 0;z-index:36;pointer-events:none}
+
+/* ---------- Menüknopf ---------- */
+#menuBtn{position:fixed;top:calc(10px + var(--sat));left:calc(10px + var(--sal));z-index:60;width:44px;height:44px;
+ display:flex;align-items:center;justify-content:center;border:0;border-radius:var(--rad);background:transparent;
+ color:var(--fg);font-size:22px;line-height:1;cursor:pointer}
+#menuBtn:hover{background:var(--hov)}
+
+/* ---------- Menü ---------- */
+#nav{position:fixed;left:0;top:0;bottom:0;z-index:50;width:min(78vw,280px);overflow-y:auto;overscroll-behavior:contain;
+ background:var(--card);border-right:1px solid var(--line);
+ padding:calc(64px + var(--sat)) 12px calc(24px + env(safe-area-inset-bottom)) calc(12px + var(--sal));
+ transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s}
+html.navopen #nav{transform:none;visibility:visible}
+.navopt{margin:0 4px 14px}
+.navopt label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.navopt select{width:100%;min-height:44px;font-size:16px;padding:0 10px;background:var(--card2);color:var(--fg);
+ border:1px solid var(--line);border-radius:var(--rad)}
+#nav h3{margin:18px 4px 6px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;font-weight:600;
+ text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+#nav a{display:flex;align-items:center;min-height:44px;padding:6px 10px;border-radius:var(--rad);color:var(--fg);
+ text-decoration:none;font-weight:400;font-size:15px}
+#nav a:hover{background:var(--hov)}
+#nav .navh{display:flex;align-items:center}
+#nav .navh a{flex:1;min-width:0}
+#nav .subnav a{min-height:34px;padding:4px 10px 4px 28px;font-size:14px;color:var(--mute)}
+#nav a.cur{background:var(--hov);color:var(--acc)}
+/* Unterkapitel falten: nur das Kapitel der Lesestelle offen, Pfeil zum Öffnen von Hand */
+.navc{flex:none;width:44px;height:44px;border:0;border-radius:var(--rad);background:transparent;cursor:pointer;
+ display:flex;align-items:center;justify-content:center;color:var(--acc)}
+.navc:hover{background:var(--hov)}
+.navc::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}
+.navg.open .navc::before{transform:rotate(45deg)}
+.navg:not(.open) .subnav{display:none}
+#shade{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+html.navopen #shade{opacity:1;visibility:visible}
+
+/* ---------- Inhalt ---------- */
+main{max-width:640px;margin:0 auto;padding:80px 16px 24px}
+@media (min-width:1000px){main{max-width:760px}}
+/* Kopfleiste */
+main>h1{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;margin:0;
+ height:calc(var(--hh) + var(--sat));padding:var(--sat) 60px 0 calc(68px + var(--sal));
+ background:var(--card);border-bottom:1px solid var(--line);font-weight:600;font-size:clamp(13px,4.4vw,17px);letter-spacing:.01em}
+main>h1::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(var(--sat) + 50vh);background:var(--card)}
+main>h1 .ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Gruppen */
+.grp>h2{display:flex;align-items:center;gap:10px;min-height:52px;margin:0;padding:0 2px;font-size:18px;font-weight:700;
+ scroll-margin-top:calc(var(--hh) + var(--sat))}
+.grp>h2 .num{color:var(--mute);font-weight:600;min-width:18px}
+.grp>section{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);margin:0 0 20px;padding:6px 16px}
+h2.coll{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:var(--rad)}
+h2.coll:hover{background:var(--hov)}
+h2.coll::after{content:"";margin-left:auto;margin-right:12px;width:8px;height:8px;border:solid var(--acc);border-width:0 2px 2px 0;
+ transform:rotate(-135deg) translate(-2px,-2px);transition:transform .2s}
+.grp.closed>h2.coll::after{transform:rotate(45deg)}
+.grp.closed>section{display:none}
+#allBtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border:1px solid var(--line);
+ border-radius:var(--rad);background:var(--card);color:var(--acc);font:600 13px var(--sans);cursor:pointer;white-space:nowrap}
+#allBtn:hover{background:var(--hov)}
+#allBtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:360px){#allBtn{width:44px;justify-content:center;padding:0}#allBtn .tx{display:none}}
+
+.sbtn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg);
+ font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.sbtn:hover:not(:disabled){background:var(--hov)}
+.sbtn:disabled{opacity:.5;cursor:default}
+/* Projektkasten: laufende Anzeige neben dem Text */
+.intro{padding:0!important}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 32px;align-items:center;padding:24px;border-top:4px solid var(--acc)}
+.dev{background:#0c0c0e;border-radius:12px;padding:10px;box-shadow:inset 0 0 0 1px #2a2a2e}
+.dev canvas{display:block;width:255px;height:auto;image-rendering:pixelated;background:#000}
+.hero.quer{grid-template-columns:minmax(0,1fr)}
+.hero.quer .dev canvas{width:100%}
+.ht{font-size:26px;font-weight:700;margin:0 0 10px;line-height:1.2;text-wrap:balance}
+.hero p{margin:0 0 10px}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px;max-width:420px}
+.ctl .sbtn{justify-content:space-between}
+.ctl .sbtn small{white-space:nowrap}
+.dev:fullscreen{display:flex;align-items:center;justify-content:center;background:#000;padding:0;border-radius:0;box-shadow:none}
+.dev:fullscreen canvas{width:100%;height:100%;object-fit:contain}
+@media (max-width:640px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center;padding:20px 16px}.hero>div:last-child,.hero.quer .dev{width:100%}.dev canvas{width:221px}}
+
+/* Formeltabelle */
+.ftab td:first-child{font:600 15px var(--mono);white-space:nowrap;width:44%}
+.ftab sub,.ftab sup{font-size:.72em;line-height:0}
+
+/* Kacheln „Links & Dokumente“ */
+section.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;background:none!important;border:0!important;padding:0!important}
+a.row{display:flex;align-items:center;gap:10px;min-height:76px;padding:10px 14px;background:var(--card);border:1px solid var(--line);
+ border-left:4px solid var(--acc);border-radius:var(--rad);color:var(--fg);text-decoration:none}
+a.row:hover{background:var(--hov)}
+a.row .t{display:block;font-weight:700;font-size:15px;line-height:1.25}
+a.row small.note{display:block;font-size:12.5px;color:var(--mute);font-weight:400;margin-top:3px;line-height:1.35}
+a.row::after{content:"›";margin-left:auto;color:var(--acc);font-size:22px;font-weight:400;line-height:1}
+
+/* Fließtext */
+.doc{font-size:15px;line-height:1.5}
+.doc p,.doc ul,.doc ol{margin:10px 0}
+.doc ul,.doc ol{padding-left:22px}
+.doc li{margin:4px 0}
+.doc h3{font-size:16px;font-weight:700;margin:34px 0 10px;padding-left:10px;border-left:3px solid var(--acc);line-height:1.3;
+ scroll-margin-top:calc(120px + var(--sat))}
+.doc>:first-child,.doc>div>h3:first-child{margin-top:16px}
+.doc h4{font-size:15px;font-weight:600;margin:22px 0 6px}
+.doc h3 .num{color:var(--mute);margin-right:6px;font-weight:600}
+.doc p,.doc li,.doc td{overflow-wrap:break-word}
+.tw{overflow-x:auto;margin:12px 0;-webkit-overflow-scrolling:touch}
+.doc table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4}
+.doc th{background:var(--card2);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.doc td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.doc code{font:13px var(--mono);background:var(--card2);padding:1px 5px;border-radius:var(--rad);overflow-wrap:anywhere}
+.doc pre{font:13px/1.45 var(--mono);background:var(--card2);padding:12px;border-radius:var(--rad);overflow-x:auto;margin:12px 0}
+.doc pre code{padding:0;background:none}
+.doc .note,.doc .warn{background:var(--card2);border-left:3px solid var(--acc);border-radius:var(--rad);padding:10px 12px;margin:12px 0;font-size:14px}
+.doc .warn{border-left-color:var(--warn)}
+.doc .warn>b:first-child{color:var(--warn)}
+.step{display:flex;gap:10px;margin:12px 0;align-items:flex-start}
+.step b.n{flex:none;width:24px;height:24px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);display:flex;
+ align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:1px}
+.step>div{flex:1;min-width:0}
+.step~:is(figure,.note,.warn,.tw,pre,.flash):has(~.step){margin-left:34px}
+.doc figure{margin:16px 0}
+.doc figure img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:var(--rad)}
+.doc figure img[src$=".svg"]{background:#fff}
+.doc figcaption{font-size:12.5px;color:var(--mute);text-align:center;margin-top:6px}
+kbd{font:12.5px var(--mono);background:var(--card2);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--rad);padding:1px 6px;white-space:nowrap}
+.mono{font-family:var(--mono);font-size:.9em}
+.hl{background:var(--hov)!important;transition:background .3s}
+@media (max-width:600px){
+ .tw{overflow:visible}
+ .doc table,.doc tbody,.doc tr,.doc td{display:block;width:auto}
+ .doc thead{display:none}
+ .doc tr{border-bottom:1px solid var(--line);padding:8px 0}
+ .doc td{border:0;padding:2px 0}
+ .doc td:first-child{font-weight:600}
+ .doc td:not(:first-child)::before{content:attr(data-th);display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-top:4px}
+ .doc pre{white-space:pre-wrap;word-break:break-word}
+ .step~:is(figure,.note,.warn,.tw,pre,.flash):has(~.step){margin-left:0}
+}
+
+/* Browser-Installation */
+.flash{margin:12px 0}
+esp-web-install-button{display:block}
+.flashbtn{min-height:44px;padding:0 20px;border:0;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-weight:700;font-size:15px;cursor:pointer}
+.flashbtn:hover{filter:brightness(1.1)}
+.msg{display:block;padding:10px 12px;border-radius:var(--rad);border-left:3px solid var(--acc);background:var(--card2);font-size:14px}
+.msg.warn{border-left-color:var(--warn);background:var(--warnbg)}
+/* Fußzeile */
+footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px 28px}
+
+/* ---------- Ab 1100 px: Menü fest links ---------- */
+@media (min-width:1100px){
+ #nav{top:calc(var(--hh) + var(--sat));width:var(--nw);z-index:25;padding:16px 12px 24px calc(12px + var(--sal));transform:none;visibility:visible}
+ html.navoff #nav{transform:translateX(-105%);visibility:hidden}
+ #shade{display:none}
+ main{max-width:none;margin:0 0 0 var(--nw);padding:80px 40px 40px;transition:margin-left .25s}
+ main>:not(h1){max-width:900px;margin-left:auto;margin-right:auto}
+ footer.copy{margin-left:var(--nw);transition:margin-left .25s}
+ html.navoff main,html.navoff footer.copy{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
+}
+
+/* ---------- Druckansicht ---------- */
+@media print{
+ :root,:root[data-theme]{--bg:#fff;--card:#fff;--card2:#f2f2f5;--fg:#000;--mute:#38383d;--line:#d0d0d6;--hov:#e9e9ee;--acc:#5f6368;--accfg:#fff;--warn:#c2410c;--warnbg:#fbece4}
+ html,body{background:#fff}
+ body{padding:0}
+ #prog,#menuBtn,#nav,#shade,#allBtn,.flash,.ctl,.navc{display:none!important}
+ main,html.navoff main{margin:0!important;padding:0!important;max-width:none}
+ main>h1{position:static;height:auto;padding:0 0 12px;border:0;font-size:22px}
+ main>h1::before{display:none}
+ .grp>section{display:block!important;break-inside:auto}
+ .grp>h2{break-after:avoid}
+ h2.coll::after{display:none}
+ .doc h3{break-after:avoid}
+ figure,.note,.warn,tr{break-inside:avoid}
+ a.row{min-height:0}
+ footer.copy{margin:0}
+}
+</style>
+</head>
+<body>
+<div id="prog" aria-hidden="true"></div>
+<button id="menuBtn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menü / Menu">☰</button>
+
+<nav id="nav" aria-hidden="true" aria-label="Menü / Menu">
+ <div class="navopt">
+  <label for="sLang">Sprache / Language</label>
+  <select id="sLang"><option value="de">Deutsch</option><option value="en">English</option></select>
+ </div>
+ <div class="navopt">
+  <label for="sTheme">Darstellung / Appearance</label>
+  <select id="sTheme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select>
+ </div>
+ <h3><span data-l="de">Abschnitte</span><span data-l="en">Sections</span></h3>
+ <a href="#projekt"><span data-l="de">Projekt</span><span data-l="en">Project</span></a>
+ <a href="#links"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></a>
+ <a href="#kap1"><span data-l="de">Bedienung</span><span data-l="en">Operation</span></a>
+ <a href="#kap2"><span data-l="de">Installation</span><span data-l="en">Installation</span></a>
+ <a href="#kap3"><span data-l="de">Die Formeln</span><span data-l="en">The formulas</span></a>
+ <a href="#kap4"><span data-l="de">Eigene Formeln</span><span data-l="en">Your own formulas</span></a>
+ <a href="#kap5"><span data-l="de">Hardware</span><span data-l="en">Hardware</span></a>
+ <a href="#kap6"><span data-l="de">Fehlersuche</span><span data-l="en">Troubleshooting</span></a>
+ <a href="#herkunft"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licenses</span></a>
+</nav>
+
+<main>
+ <h1><span class="ttl"><span data-l="de">Formelregen</span><span data-l="en">Formula Rain</span></span></h1>
+
+ <div class="grp" id="g-projekt">
+  <h2 id="projekt"><span data-l="de">Projekt</span><span data-l="en">Project</span>
+   <button id="allBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="allIc" d="M4 3l4 4 4-4M4 9l4 4 4-4"/></svg><span class="tx"></span></button>
+  </h2>
+  <section class="intro">
+   <div class="hero" id="hero">
+    <div class="dev" id="dev"><canvas id="cv" width="170" height="320" role="img" aria-label="Formelregen / Formula rain"></canvas></div>
+    <div>
+     <p class="ht"><span data-l="de">Matrix-Regen aus Formeln der Elektrotechnik</span><span data-l="en">Matrix rain made of electrical engineering formulas</span></p>
+     <p data-l="de">Auf dem LILYGO T-Display-S3 fallen statt japanischer Schriftzeichen echte Formeln: vom Ohmschen Gesetz über Wechselstrom und Maxwell bis zu De Morgan.</p>
+     <p data-l="en">On the LILYGO T-Display-S3, real formulas fall instead of Japanese characters: from Ohm's law through AC circuits and Maxwell to De Morgan.</p>
+     <p data-l="de">Die Anzeige hier läuft mit demselben Animationscode wie das Board.</p>
+     <p data-l="en">The display on this page runs the same animation code as the board.</p>
+     <div class="ctl">
+      <button type="button" class="sbtn" id="bRot"></button>
+      <button type="button" class="sbtn" id="bSpeed"></button>
+      <button type="button" class="sbtn" id="bPause"></button>
+      <button type="button" class="sbtn" id="bFull"></button>
+     </div>
+     <p class="msg warn" id="noRain" hidden></p>
+    </div>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="links" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
+  <section class="tiles">
+   <a class="row" href="https://github.com/H0LZH0LZ/esp32-DigitalRain-Matrix" target="_blank" rel="noopener"><span><span class="t">GitHub</span><small class="note" data-l="de">Quellcode und Anleitung</small><small class="note" data-l="en">Source code and guide</small></span></a>
+   <a class="row" href="#kap2" ><span><span class="t"><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span></span><small class="note" data-l="de">Direkt aus dem Browser auf das Board</small><small class="note" data-l="en">Straight from the browser to the board</small></span></a>
+   <a class="row" href="https://github.com/0015/TP_Arduino_DigitalRain_Anim" target="_blank" rel="noopener"><span><span class="t">Digital Rain Animation</span><small class="note" data-l="de">Vorbild: Arduino-Bibliothek von Eric Nam</small><small class="note" data-l="en">Original: Arduino library by Eric Nam</small></span></a>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="kap1" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">1</span><span data-l="de">Bedienung</span><span data-l="en">Operation</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<div class="tw"><table><thead><tr><th>Taste</th><th>Kurz drücken</th><th>Lang drücken (0,7 s)</th></tr></thead><tbody>
+<tr><td data-th="Taste"><kbd>BOOT</kbd></td><td data-th="Kurz drücken">Anzeige um 90° drehen</td><td data-th="Lang drücken (0,7 s)">ebenso</td></tr>
+<tr><td data-th="Taste"><kbd>KEY</kbd></td><td data-th="Kurz drücken">Pause und weiter, z. B. um eine Formel in Ruhe zu lesen</td><td data-th="Lang drücken (0,7 s)">Tempo: langsam, normal, schnell</td></tr>
+</tbody></table></div><p>Drehung und Tempo merkt sich das Board.</p>
+   </div>
+   <div data-l="en">
+<div class="tw"><table><thead><tr><th>Button</th><th>Short press</th><th>Long press (0.7 s)</th></tr></thead><tbody>
+<tr><td data-th="Button"><kbd>BOOT</kbd></td><td data-th="Short press">rotate the picture by 90°</td><td data-th="Long press (0.7 s)">same</td></tr>
+<tr><td data-th="Button"><kbd>KEY</kbd></td><td data-th="Short press">pause and resume, for example to read a formula</td><td data-th="Long press (0.7 s)">speed: slow, normal, fast</td></tr>
+</tbody></table></div><p>The board remembers rotation and speed.</p>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="kap2" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">2</span><span data-l="de">Installation</span><span data-l="en">Installation</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<h3>Im Browser</h3><div class="step"><b class="n">1</b><div>Diese Seite in <b>Chrome oder Edge am Computer</b> öffnen.</div></div>
+<div class="step"><b class="n">2</b><div>Das T-Display-S3 mit einem USB-C-<b>Datenkabel</b> anschließen.</div></div>
+<div class="step"><b class="n">3</b><div>Auf <b>Firmware installieren</b> klicken und den Port wählen (meist „USB JTAG/serial debug unit“).</div></div>
+<div class="flash"><esp-web-install-button manifest="firmware/manifest.json">
+ <button slot="activate" type="button" class="flashbtn">Firmware installieren</button>
+ <span slot="unsupported" class="msg warn">Dieser Browser unterstützt kein Web Serial. Bitte Chrome oder Edge am Computer verwenden.</span>
+ <span slot="not-allowed" class="msg warn">Die Installation geht nur über HTTPS oder localhost.</span>
+</esp-web-install-button></div>
+<div class="step"><b class="n">4</b><div>Bei der ersten Installation <b>Erase device</b> bestätigen. Damit wird die bisherige Firmware samt Einstellungen gelöscht.</div></div>
+<div class="step"><b class="n">5</b><div>Zum Schluss <kbd>RST</kbd> drücken.</div></div>
+<h3>Mit PlatformIO</h3><p>Für eigene Änderungen. Bibliotheken und Compiler lädt PlatformIO beim ersten Bauen selbst.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-DigitalRain-Matrix
+cd esp32-DigitalRain-Matrix
+pio run -t upload</code></pre><h3>Mit der Arduino IDE</h3><p>Die Bibliothek <b>LovyanGFX</b> installieren, <code>FormulaRain/FormulaRain.ino</code> öffnen, als Board <b>LilyGo T-Display-S3</b> wählen und hochladen.</p>
+   </div>
+   <div data-l="en">
+<h3>In the browser</h3><div class="step"><b class="n">1</b><div>Open this page in <b>Chrome or Edge on a computer</b>.</div></div>
+<div class="step"><b class="n">2</b><div>Connect the T-Display-S3 with a USB-C <b>data cable</b>.</div></div>
+<div class="step"><b class="n">3</b><div>Click <b>Install firmware</b> and choose the port (usually “USB JTAG/serial debug unit”).</div></div>
+<div class="flash"><esp-web-install-button manifest="firmware/manifest.json">
+ <button slot="activate" type="button" class="flashbtn">Install firmware</button>
+ <span slot="unsupported" class="msg warn">This browser does not support Web Serial. Please use Chrome or Edge on a computer.</span>
+ <span slot="not-allowed" class="msg warn">Installing only works over HTTPS or on localhost.</span>
+</esp-web-install-button></div>
+<div class="step"><b class="n">4</b><div>On the first install, confirm <b>Erase device</b>. This deletes the previous firmware and its settings.</div></div>
+<div class="step"><b class="n">5</b><div>Finally press <kbd>RST</kbd>.</div></div>
+<h3>With PlatformIO</h3><p>For your own changes. PlatformIO fetches libraries and compiler on the first build.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-DigitalRain-Matrix
+cd esp32-DigitalRain-Matrix
+pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>LovyanGFX</b> library, open <code>FormulaRain/FormulaRain.ino</code>, select the board <b>LilyGo T-Display-S3</b> and upload.</p>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="kap3" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">3</span><span data-l="de">Die Formeln</span><span data-l="en">The formulas</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<p>Gelesen wird jede Spalte von oben nach unten. Es laufen immer ganze Formeln, keine wird am Rand abgeschnitten. Im Querformat passen nur 8 Zeichen untereinander, dort erscheinen die kürzeren.</p>
+   </div>
+   <div data-l="en">
+<p>Read every column from top to bottom. Formulas always appear whole, none is cut off at the edge. In landscape only 8 characters fit below each other, so the shorter ones are shown.</p>
+   </div>
+   <div id="flist"></div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="kap4" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">4</span><span data-l="de">Eigene Formeln</span><span data-l="en">Your own formulas</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<p>Alle Formeln stehen in <code>FormulaRain/formulas.h</code>, eine pro Zeile: Fachgebiet, Formel, Name auf Deutsch und Englisch.</p><pre><code>{BASICS, "U=R·I",           "Ohmsches Gesetz", "Ohm's law"},
+{AC,     "X_L=ω·L",         "Induktiver Blindwiderstand", "Inductive reactance"},
+{BASICS, "η=P_{ab}/P_{zu}", "Wirkungsgrad", "Efficiency"},</code></pre><div class="tw"><table><thead><tr><th>Schreibweise</th><th>Ergebnis</th></tr></thead><tbody>
+<tr><td data-th="Schreibweise"><code>I²</code>, <code>2^N</code></td><td data-th="Ergebnis">ein hochgestelltes Zeichen</td></tr>
+<tr><td data-th="Schreibweise"><code>R_1</code></td><td data-th="Ergebnis">ein tiefgestelltes Zeichen, steht neben dem großen</td></tr>
+<tr><td data-th="Schreibweise"><code>P_{ab}</code></td><td data-th="Ergebnis">zwei oder drei tiefgestellte Zeichen, bekommen ein eigenes Feld darunter</td></tr>
+</tbody></table></div><p>Eine Formel darf höchstens 16 Felder lang sein. Kommt ein neues Sonderzeichen dazu, einmal <code>python3 tools/make_font.py</code> ausführen. <code>bash tests/run.sh</code> meldet zu lange Formeln und fehlende Zeichen.</p>
+   </div>
+   <div data-l="en">
+<p>All formulas are in <code>FormulaRain/formulas.h</code>, one per line: subject, formula, name in German and English.</p><pre><code>{BASICS, "U=R·I",           "Ohmsches Gesetz", "Ohm's law"},
+{AC,     "X_L=ω·L",         "Induktiver Blindwiderstand", "Inductive reactance"},
+{BASICS, "η=P_{ab}/P_{zu}", "Wirkungsgrad", "Efficiency"},</code></pre><div class="tw"><table><thead><tr><th>Notation</th><th>Result</th></tr></thead><tbody>
+<tr><td data-th="Notation"><code>I²</code>, <code>2^N</code></td><td data-th="Result">one superscript character</td></tr>
+<tr><td data-th="Notation"><code>R_1</code></td><td data-th="Result">one subscript character, next to the large one</td></tr>
+<tr><td data-th="Notation"><code>P_{ab}</code></td><td data-th="Result">two or three subscript characters, placed in their own cell below</td></tr>
+</tbody></table></div><p>A formula can be up to 16 cells long. If you add a new special character, run <code>python3 tools/make_font.py</code> once. <code>bash tests/run.sh</code> reports formulas that are too long and missing characters.</p>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="kap5" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">5</span><span data-l="de">Hardware</span><span data-l="en">Hardware</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<p>Es wird nur das <a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO T-Display-S3</a> gebraucht: ESP32-S3 mit 1,9″-Display (ST7789, 170 × 320 Pixel) und zwei Tasten. Kein WLAN, keine Verkabelung.</p><div class="tw"><table><thead><tr><th>Funktion</th><th>GPIO</th></tr></thead><tbody>
+<tr><td data-th="Funktion">Display, Daten</td><td data-th="GPIO">D0–D7: 39, 40, 41, 42, 45, 46, 47, 48</td></tr>
+<tr><td data-th="Funktion">Display, Steuerung</td><td data-th="GPIO">WR 8, RD 9, DC 7, CS 6, RST 5</td></tr>
+<tr><td data-th="Funktion">Beleuchtung, Versorgung</td><td data-th="GPIO">BL 38, Power 15</td></tr>
+<tr><td data-th="Funktion">Tasten</td><td data-th="GPIO">BOOT 0, KEY 14</td></tr>
+</tbody></table></div>
+   </div>
+   <div data-l="en">
+<p>All you need is the <a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO T-Display-S3</a>: an ESP32-S3 with a 1.9″ display (ST7789, 170 × 320 pixels) and two buttons. No Wi-Fi, no wiring.</p><div class="tw"><table><thead><tr><th>Function</th><th>GPIO</th></tr></thead><tbody>
+<tr><td data-th="Function">Display, data</td><td data-th="GPIO">D0–D7: 39, 40, 41, 42, 45, 46, 47, 48</td></tr>
+<tr><td data-th="Function">Display, control</td><td data-th="GPIO">WR 8, RD 9, DC 7, CS 6, RST 5</td></tr>
+<tr><td data-th="Function">Backlight, power</td><td data-th="GPIO">BL 38, Power 15</td></tr>
+<tr><td data-th="Function">Buttons</td><td data-th="GPIO">BOOT 0, KEY 14</td></tr>
+</tbody></table></div>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="kap6" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">6</span><span data-l="de">Fehlersuche</span><span data-l="en">Troubleshooting</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<div class="tw"><table><thead><tr><th>Problem</th><th>Abhilfe</th></tr></thead><tbody>
+<tr><td data-th="Problem">Kein Port zur Auswahl</td><td data-th="Abhilfe"><kbd>BOOT</kbd> halten, <kbd>RST</kbd> antippen, <kbd>BOOT</kbd> loslassen und erneut versuchen. Sonst ein anderes USB-Kabel nehmen, manche laden nur.</td></tr>
+<tr><td data-th="Problem">Display bleibt nach der Installation dunkel</td><td data-th="Abhilfe"><kbd>RST</kbd> drücken oder das Board kurz abstecken.</td></tr>
+<tr><td data-th="Problem">Bildstörungen</td><td data-th="Abhilfe">In <code>FormulaRain/board.h</code> <code>LCD_FREQ</code> auf 16000000 senken.</td></tr>
+<tr><td data-th="Problem">Bild steht</td><td data-th="Abhilfe">Vermutlich Pause: <kbd>KEY</kbd> kurz drücken.</td></tr>
+</tbody></table></div><div class="note"><b>Stand:</b> Die Firmware ist fertig gebaut, die Animation am PC geprüft. Auf einem echten T-Display-S3 wurde sie noch nicht getestet.</div>
+   </div>
+   <div data-l="en">
+<div class="tw"><table><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody>
+<tr><td data-th="Problem">No port to choose</td><td data-th="Fix">Hold <kbd>BOOT</kbd>, tap <kbd>RST</kbd>, release <kbd>BOOT</kbd> and try again. Otherwise try another USB cable, some only charge.</td></tr>
+<tr><td data-th="Problem">Display stays dark after installing</td><td data-th="Fix">Press <kbd>RST</kbd> or unplug the board briefly.</td></tr>
+<tr><td data-th="Problem">Picture glitches</td><td data-th="Fix">Lower <code>LCD_FREQ</code> in <code>FormulaRain/board.h</code> to 16000000.</td></tr>
+<tr><td data-th="Problem">Picture is frozen</td><td data-th="Fix">Probably paused: short-press <kbd>KEY</kbd>.</td></tr>
+</tbody></table></div><div class="note"><b>Status:</b> the firmware is built and the animation is checked on a PC. It has not been tested on a real T-Display-S3 yet.</div>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="herkunft" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licenses</span></h2>
+  <section class="doc">
+   <div class="tw"><table><thead><tr><th><span data-l="de">Baustein</span><span data-l="en">Component</span></th><th><span data-l="de">Wofür</span><span data-l="en">Purpose</span></th><th><span data-l="de">Lizenz</span><span data-l="en">License</span></th></tr></thead><tbody>
+<tr><td ><a href="https://github.com/0015/TP_Arduino_DigitalRain_Anim" target="_blank" rel="noopener">Digital Rain Animation</a></td><td ><span data-l="de">Vorbild und Grundlage dieses Repositorys, von Eric Nam</span><span data-l="en">original and basis of this repository, by Eric Nam</span></td><td >MIT</td></tr>
+<tr><td ><a href="https://github.com/lovyan03/LovyanGFX" target="_blank" rel="noopener">LovyanGFX</a></td><td ><span data-l="de">Ansteuerung des Displays</span><span data-l="en">display driver</span></td><td >FreeBSD</td></tr>
+<tr><td ><a href="https://github.com/JetBrains/JetBrainsMono" target="_blank" rel="noopener">JetBrains Mono</a></td><td ><span data-l="de">Schrift der Formeln</span><span data-l="en">font of the formulas</span></td><td >SIL OFL 1.1</td></tr>
+<tr><td ><a href="https://github.com/esphome/esp-web-tools" target="_blank" rel="noopener">ESP Web Tools</a></td><td ><span data-l="de">Installation im Browser</span><span data-l="en">installation in the browser</span></td><td >Apache 2.0</td></tr>
+<tr><td >Raleway</td><td ><span data-l="de">Schrift dieser Seite (Google Fonts)</span><span data-l="en">font of this page (Google Fonts)</span></td><td >SIL OFL 1.1</td></tr>
+</tbody></table></div>
+  </section>
+ </div>
+</main>
+
+<div id="shade" aria-hidden="true"></div>
+<footer class="copy">© Christian Holz</footer>
+
+<script type="module" src="ewt/install-button.js"></script>
+<script src="rain.js"></script>
+<script>
+(function () {
+'use strict';
+var root = document.documentElement;
+var $ = function (s, c) { return (c || document).querySelector(s); };
+var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+var lang = function () { return root.lang === 'en' ? 'en' : 'de'; };
+var T = function (de, en) { return lang() === 'en' ? en : de; };
+var store = function (k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} };
+var reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ================= Menü ================= */
+var menuBtn = $('#menuBtn'), nav = $('#nav'), shade = $('#shade');
+var desk = matchMedia('(min-width:1100px)');
+function navShown() { return desk.matches ? !root.classList.contains('navoff') : root.classList.contains('navopen'); }
+function syncNav() {
+  var open = navShown();
+  menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  nav.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open) { nav.removeAttribute('inert'); } else { nav.setAttribute('inert', ''); }
+  // Auf dem Handy wird ☰ bei offenem Menü zu ✕
+  menuBtn.textContent = (!desk.matches && open) ? '✕' : '☰';
+  menuBtn.setAttribute('aria-label', open ? T('Menü schließen', 'Close menu') : T('Menü', 'Menu'));
+}
+function setNav(open) {
+  if (desk.matches) {
+    root.classList.toggle('navoff', !open);
+    store('navoff', open ? '0' : '1');
+  } else {
+    root.classList.toggle('navopen', open);
+  }
+  syncNav();
+}
+menuBtn.addEventListener('click', function () { setNav(!navShown()); });
+shade.addEventListener('click', function () { setNav(false); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && !desk.matches && root.classList.contains('navopen')) { setNav(false); menuBtn.focus(); }
+});
+desk.addEventListener('change', function () { root.classList.remove('navopen'); syncNav(); spy(); });
+syncNav();
+
+/* ================= Auf-/Zuklappen und Sprünge ================= */
+var groups = $$('.grp').filter(function (g) { return $('h2.coll', g); });
+var allBtn = $('#allBtn');
+function setGroup(g, open) {
+  g.classList.toggle('closed', !open);
+  $('h2.coll', g).setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function updateAllBtn() {
+  var anyClosed = groups.some(function (g) { return g.classList.contains('closed'); });
+  var txt = anyClosed ? T('Alle aufklappen', 'Expand all') : T('Alle einklappen', 'Collapse all');
+  $('.tx', allBtn).textContent = txt;
+  allBtn.title = txt;
+  allBtn.setAttribute('aria-label', txt);
+  // Doppelpfeil nach unten = aufklappen, nach oben = einklappen
+  $('#allIc').setAttribute('d', anyClosed ? 'M4 3l4 4 4-4M4 9l4 4 4-4' : 'M4 7l4-4 4 4M4 13l4-4 4 4');
+}
+groups.forEach(function (g) {
+  var h = $('h2.coll', g);
+  h.addEventListener('click', function () { setGroup(g, g.classList.contains('closed')); updateAllBtn(); spy(); });
+  h.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); }
+  });
+});
+allBtn.addEventListener('click', function () {
+  var anyClosed = groups.some(function (g) { return g.classList.contains('closed'); });
+  groups.forEach(function (g) { setGroup(g, anyClosed); });
+  updateAllBtn(); spy();
+});
+function highlight(el) {
+  el.classList.add('hl');
+  setTimeout(function () { el.classList.remove('hl'); }, 1600);
+}
+/* Ziel sichtbar machen: zugeklappte Gruppe öffnen; true, wenn sie zu war */
+function reveal(id) {
+  var el = id && document.getElementById(id);
+  if (!el) { return null; }
+  var g = el.closest('.grp');
+  var wasClosed = !!(g && g.classList.contains('closed'));
+  if (g && (wasClosed || el.matches('h2.coll'))) { setGroup(g, true); updateAllBtn(); }
+  return { el: el, wasClosed: wasClosed };
+}
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a) { return; }
+  var id = a.getAttribute('href').slice(1);
+  var r = reveal(id);
+  if (!r) { return; }
+  if (nav.contains(a)) { lockLink = a; lockUntil = Date.now() + 800; markCur(a); }
+  if (!desk.matches && nav.contains(a)) { setNav(false); }
+  if (r.wasClosed) {
+    e.preventDefault();
+    history.pushState(null, '', '#' + id);
+    r.el.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' });
+    highlight(r.el);
+  }
+});
+function openHash() {
+  var r = reveal(decodeURIComponent(location.hash.slice(1)));
+  if (r && r.wasClosed) { r.el.scrollIntoView({ block: 'center' }); highlight(r.el); }
+}
+window.addEventListener('hashchange', openHash);
+
+/* ================= Bildlauf: Fortschritt und Menümarkierung ================= */
+var prog = $('#prog'), header = $('main > h1');
+var navLinks = $$('#nav a[href^="#"]');
+var lockLink = null, lockUntil = 0, spyQueued = false, curChapter = null;
+var manualOpen = {};
+function scroller() {
+  var b = document.body, s = getComputedStyle(b).overflowY;
+  return ((s === 'auto' || s === 'scroll') && b.scrollHeight > b.clientHeight) ? b : (document.scrollingElement || root);
+}
+function linkAvailable(a) {   // Sprache passt (Faltung zählt nicht)
+  var l = a.getAttribute('data-l');
+  return !l || l === lang();
+}
+function markCur(a) {
+  navLinks.forEach(function (x) {
+    var on = x === a;
+    x.classList.toggle('cur', on);
+    if (on) { x.setAttribute('aria-current', 'true'); } else { x.removeAttribute('aria-current'); }
+  });
+  var g = a && a.closest('.navg');
+  var ch = g ? g.getAttribute('data-ch') : null;
+  if (ch !== curChapter) { curChapter = ch; manualOpen = {}; }
+  foldNav();
+}
+function spy() {
+  spyQueued = false;
+  var sc = scroller();
+  var max = sc.scrollHeight - sc.clientHeight;
+  var p = max > 0 ? Math.min(1, sc.scrollTop / max) : 0;
+  prog.style.transform = 'scaleX(' + p + ')';
+
+  var cur = null;
+  if (lockLink && Date.now() < lockUntil) {
+    cur = lockLink;
+  } else {
+    var line = header.getBoundingClientRect().bottom + 100;
+    var last = null;
+    navLinks.forEach(function (a) {
+      if (!linkAvailable(a)) { return; }
+      var t = document.getElementById(a.getAttribute('href').slice(1));
+      if (!t || t.offsetParent === null) { return; }
+      last = a;
+      if (t.getBoundingClientRect().top <= line) { cur = a; }
+    });
+    if (max > 0 && sc.scrollTop >= max - 2 && last) { cur = last; }
+    if (!cur) { cur = navLinks[0]; }
+  }
+  markCur(cur);
+}
+function queueSpy() { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } }
+document.addEventListener('scroll', function (e) {
+  if (e.target && e.target.nodeType === 1 && nav.contains(e.target)) { return; }
+  queueSpy();
+}, { capture: true, passive: true });
+window.addEventListener('resize', queueSpy);
+document.addEventListener('click', function () { setTimeout(spy, 350); });
+
+/* ================= Sprache und Darstellung ================= */
+var sLang = $('#sLang'), sTheme = $('#sTheme');
+var darkMq = matchMedia('(prefers-color-scheme: dark)');
+function themeNow() { var t = root.getAttribute('data-theme'); return t === 'light' || t === 'dark' ? t : 'auto'; }
+var onLang = [], onTheme = [];
+function applyLang() {
+  sLang.value = lang();
+  var o = sTheme.options;
+  o[0].text = T('Automatisch', 'Automatic'); o[1].text = T('Hell', 'Light'); o[2].text = T('Dunkel', 'Dark');
+  $$('.navg').forEach(function (g) {
+    var b = $('.navc', g);
+    if (b) { b.setAttribute('aria-label', T('Unterkapitel ein-/ausblenden', 'Show/hide subsections')); }
+  });
+  syncNav(); updateAllBtn();
+  onLang.forEach(function (f) { f(); });
+  queueSpy();
+}
+sLang.addEventListener('change', function () {
+  root.lang = sLang.value === 'en' ? 'en' : 'de';
+  store('lang', root.lang);
+  applyLang();
+});
+sTheme.value = themeNow();
+sTheme.addEventListener('change', function () {
+  var v = sTheme.value;
+  if (v === 'light' || v === 'dark') { root.setAttribute('data-theme', v); root.style.colorScheme = v; }
+  else { root.removeAttribute('data-theme'); root.style.colorScheme = ''; v = 'auto'; }
+  store('theme', v);
+  onTheme.forEach(function (f) { f(); });
+});
+darkMq.addEventListener('change', function () { onTheme.forEach(function (f) { f(); }); });
+
+/* ================= Sonderfunktionen ================= */
+/* a) Unterkapitel im Menü falten */
+function foldNav() {
+  $$('.navg').forEach(function (g) {
+    var ch = g.getAttribute('data-ch');
+    var open = ch === curChapter || !!manualOpen[ch];
+    g.classList.toggle('open', open);
+    var b = $('.navc', g);
+    if (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  });
+}
+$$('.navc').forEach(function (b) {
+  b.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var ch = b.closest('.navg').getAttribute('data-ch');
+    if (ch === curChapter) { return; }   // Kapitel der Lesestelle bleibt offen
+    manualOpen[ch] = !manualOpen[ch];
+    foldNav();
+  });
+});
+
+/* b) Fokusrahmen nur bei Tastaturbedienung */
+document.addEventListener('keydown', function (e) { if (e.key === 'Tab') { document.body.classList.add('kbd'); } });
+document.addEventListener('pointerdown', function () { document.body.classList.remove('kbd'); });
+
+/* c) Drucken: vorher alles aufklappen, danach Zustand wiederherstellen */
+var printClosed = null;
+window.addEventListener('beforeprint', function () {
+  printClosed = groups.filter(function (g) { return g.classList.contains('closed'); });
+  printClosed.forEach(function (g) { setGroup(g, true); });
+});
+window.addEventListener('afterprint', function () {
+  if (printClosed) { printClosed.forEach(function (g) { setGroup(g, false); }); printClosed = null; updateAllBtn(); }
+});
+
+/* ================= Laufende Anzeige (Firmware-Code als WebAssembly) ================= */
+(function () {
+  var cv = $('#cv'), ctx = cv.getContext('2d'), hero = $('#hero');
+  var ex = null, W = 170, H = 320, speed = 1, quer = false, paused = false;
+  var SPEEDS = [['langsam', 'slow'], ['normal', 'normal'], ['schnell', 'fast']];
+  var FIELDS = [['Grundlagen', 'Basics'], ['Netzwerke', 'Networks'], ['Elektrische und magnetische Felder', 'Electric and magnetic fields'],
+                ['Wechselstrom', 'Alternating current'], ['Elektronik', 'Electronics'], ['Digitaltechnik', 'Digital electronics']];
+  var pick = function (p) { return T(p[0], p[1]); };
+
+  function label(b, name, val) {
+    b.textContent = name;
+    if (val) { var s = document.createElement('small'); s.textContent = val; b.appendChild(s); }
+  }
+  function labels() {
+    label($('#bRot'), T('Drehen', 'Rotate'), quer ? T('quer', 'landscape') : T('hoch', 'portrait'));
+    label($('#bSpeed'), T('Tempo', 'Speed'), pick(SPEEDS[speed]));
+    label($('#bPause'), paused ? T('Weiter', 'Resume') : 'Pause');
+    label($('#bFull'), T('Vollbild', 'Full screen'));
+    $('#noRain').textContent = T('Die Anzeige kann in diesem Browser nicht gestartet werden.', 'The display cannot be started in this browser.');
+  }
+  function draw(ms) {
+    var p = ex.frame(ms);
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(ex.memory.buffer, p, W * H * 4), W, H), 0, 0);
+  }
+  var clock = 0;   // eigene Zeit: vorspulen, damit beim Laden und Drehen schon etwas zu sehen ist
+  function skip(ms) { for (var t = 0; t < ms; t += 100) { clock += 100; ex.frame(clock); } }
+  function still() { ex.pause(0); skip(6000); ex.pause(paused ? 1 : 0); draw(clock); }
+  function str(ptr) {
+    var u = new Uint8Array(ex.memory.buffer), e = ptr;
+    while (u[e]) { e++; }
+    return new TextDecoder().decode(u.slice(ptr, e));
+  }
+  function html(s) {   // Schreibweise aus formulas.h in sub/sup
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/_(.)/g, '<sub>$1</sub>').replace(/\^(.)/g, '<sup>$1</sup>');
+  }
+  function list() {
+    var out = '';
+    FIELDS.forEach(function (f, k) {
+      out += '<h3>' + pick(f) + '</h3><div class="tw"><table class="ftab"><tbody>';
+      for (var i = 0; i < ex.count(); i++) {
+        if (ex.field(i) === k) { out += '<tr><td>' + html(str(ex.text(i, 0))) + '</td><td>' + html(str(ex.text(i, lang() === 'en' ? 2 : 1))) + '</td></tr>'; }
+      }
+      out += '</tbody></table></div>';
+    });
+    $('#flist').innerHTML = out;
+  }
+  onLang.push(function () { labels(); if (ex) { list(); } });
+
+  $('#bSpeed').addEventListener('click', function () { speed = (speed + 1) % 3; ex.speed(speed); labels(); });
+  $('#bPause').addEventListener('click', function () { paused = !paused; ex.pause(paused ? 1 : 0); labels(); });
+  $('#bRot').addEventListener('click', function () {
+    quer = !quer; W = quer ? 320 : 170; H = quer ? 170 : 320;
+    cv.width = W; cv.height = H;
+    hero.classList.toggle('quer', quer);
+    ex.resize(W, H); still(); labels();
+  });
+  var dev = $('#dev');
+  if (dev.requestFullscreen) {
+    $('#bFull').addEventListener('click', function () { dev.requestFullscreen().catch(function () {}); });
+    dev.addEventListener('click', function () { if (document.fullscreenElement) { document.exitFullscreen(); } });
+  } else { $('#bFull').hidden = true; }
+
+  function fail() { $('#noRain').hidden = false; $$('.ctl .sbtn').forEach(function (b) { b.disabled = true; }); }
+  if (!window.WebAssembly || !window.RAIN_WASM) { fail(); return; }
+  var bytes = Uint8Array.from(atob(window.RAIN_WASM), function (c) { return c.charCodeAt(0); });
+  WebAssembly.instantiate(bytes, {}).then(function (r) {
+    ex = r.instance.exports;
+    if (ex._initialize) { ex._initialize(); }
+    ex.begin(W, H, (Math.random() * 4294967295) >>> 0);
+    paused = reduced.matches;   // bei „weniger Bewegung“ mit stehendem Bild beginnen
+    still(); labels(); list(); openHash();
+    var last = performance.now(), visible = true;
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; }).observe(cv);
+    }
+    requestAnimationFrame(function loop(now) {
+      clock += Math.min(100, now - last); last = now;
+      if (visible) { draw(clock); }
+      requestAnimationFrame(loop);
+    });
+  }).catch(fail);
+})();
+
+applyLang();
+openHash();
+})();
+</script>
+</body>
+</html>

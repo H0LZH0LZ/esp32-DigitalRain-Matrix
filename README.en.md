@@ -1,0 +1,51 @@
+# Formula Rain
+
+🇩🇪 [Deutsch](README.md) · 🇬🇧 **English**
+
+The Matrix effect for the **LILYGO T-Display-S3** (ESP32-S3): instead of Japanese characters,
+74 electrical engineering formulas run down the screen in green and white, from Ohm's law to
+Maxwell and De Morgan.
+
+![Formula Rain in portrait](docs/img/formelregen.gif)
+
+**Project page** with a live display and browser installation:
+<https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/?lang=en>
+(enable once: *Settings → Pages → Deploy from a branch → `main`, folder `/docs`*)
+
+## Operation
+
+| Button | Short press | Long press (0.7 s) |
+|---|---|---|
+| BOOT | rotate by 90° | same |
+| KEY | pause / resume | speed: slow, normal, fast |
+
+Rotation and speed are remembered.
+
+## Installation
+
+- **In the browser:** open the project page in Chrome or Edge on a computer, *Install firmware*.
+- **PlatformIO:** `pio run -t upload`
+- **Arduino IDE:** install the *LovyanGFX* library, open `FormulaRain/FormulaRain.ino`, select the
+  board *LilyGo T-Display-S3*, upload.
+
+> **Status:** the firmware is built and the animation is checked on a PC, but it has not been
+> tested on a real T-Display-S3 yet.
+
+## Your own formulas
+
+Edit `FormulaRain/formulas.h`, one line per formula. The notation (`I²`, `R_1`, `P_{ab}`) is
+explained at the top of the file. After changes:
+
+```bash
+python3 tools/make_font.py    # only for new special characters (pip install pillow fonttools)
+bash tests/run.sh             # checks length, characters and animation
+bash tools/build_web.sh       # rebuilds firmware and page (pip install platformio ziglang)
+```
+
+## Origin and licenses
+
+Fork of [Digital Rain Animation](https://github.com/0015/TP_Arduino_DigitalRain_Anim) by Eric Nam
+(MIT, [License.txt](License.txt)); the original library in `src/` and `examples/` is unchanged
+([guide](README.library.md)). Display: [LovyanGFX](https://github.com/lovyan03/LovyanGFX) (FreeBSD).
+Font: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL OFL 1.1). Browser
+installation: [ESP Web Tools](https://github.com/esphome/esp-web-tools) (Apache 2.0).

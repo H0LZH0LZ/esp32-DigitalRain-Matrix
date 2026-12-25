@@ -1,75 +1,59 @@
-#  Digital Rain Animation(A.K.A Matrix Effect) for ESP32 Displays
+# Formelregen
 
-<div align="center">
+🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
 
-[![Matrix Prism](./misc/matrix_prism.gif)](https://youtu.be/49H7vtQmagQ)
-</div>
+Der Matrix-Effekt für das **LILYGO T-Display-S3** (ESP32-S3): Statt japanischer Schriftzeichen
+laufen 74 Formeln der Elektrotechnik in Grün und Weiß den Bildschirm hinunter, vom Ohmschen
+Gesetz bis zu Maxwell und De Morgan.
 
-Bring the iconic Matrix-style digital rain animation to life on your ESP32-powered display!
-This library supports popular graphics drivers like **TFT_eSPI**, **LovyanGFX**, and **Arduino_GFX** (Adafruit GFX), making it easy to integrate with a wide range of displays.
+![Formelregen im Hochformat](docs/img/formelregen.gif)
 
----
+**Projektseite** mit laufender Anzeige und Installation im Browser:
+<https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/>
+(einmalig einschalten: *Settings → Pages → Deploy from a branch → `main`, Ordner `/docs`*)
 
-## Demo Videos
+## Bedienung
 
-Click the thumbnails below to see the animation in action:
+| Taste | Kurz | Lang (0,7 s) |
+|---|---|---|
+| BOOT | um 90° drehen | ebenso |
+| KEY | Pause / weiter | Tempo: langsam, normal, schnell |
 
-[![v2.0 demo](https://github.com/0015/TP_Arduino_DigitalRain_Anim/blob/main/misc/v2.0.jpg)](https://youtu.be/1qTgspF4SPc)
+Drehung und Tempo bleiben gespeichert.
 
-[![video preview](https://github.com/0015/TP_Arduino_DigitalRain_Anim/blob/main/misc/image.jpg)](https://youtu.be/i6gGK4L4Yv8)
+## Installieren
 
-[![TTGO demo](https://github.com/0015/TP_Arduino_DigitalRain_Anim/blob/main/misc/ttgo.jpg)](https://youtu.be/uexWyEWtVzg)
+- **Im Browser:** Projektseite in Chrome oder Edge am Computer öffnen, *Firmware installieren*.
+- **PlatformIO:** `pio run -t upload`
+- **Arduino IDE:** Bibliothek *LovyanGFX* installieren, `FormulaRain/FormulaRain.ino` öffnen,
+  Board *LilyGo T-Display-S3* wählen, hochladen.
 
----
+> **Stand:** Die Firmware ist gebaut und die Animation am PC geprüft, aber noch nicht auf einem
+> echten T-Display-S3 getestet.
 
-## Features
+## Eigene Formeln
 
-- Matrix-style rain effect on various displays
-- Supports:
-  - **TFT_eSPI**
-  - **LovyanGFX**
-  - **Arduino_GFX (Adafruit GFX)**
-- Customizable:
-  - Text and background colors
-  - Character size
-  - Falling speed and effect intensity
-- Random key generation with color-switching animation
-- Minimal resource usage for smooth rendering
+In `FormulaRain/formulas.h`, eine Zeile pro Formel. Die Schreibweise (`I²`, `R_1`, `P_{ab}`) steht
+oben in der Datei. Nach Änderungen:
 
----
-
-## Installation
-
-### From Arduino Library Manager
-1. Open **Arduino IDE**
-2. Go to **Sketch → Include Library → Manage Libraries…**
-3. Search for **Digital Rain Animation**
-4. Click **Install**
-
-### Manual Installation
 ```bash
-git clone https://github.com/0015/TP_Arduino_DigitalRain_Anim.git
+python3 tools/make_font.py    # nur bei neuen Sonderzeichen (pip install pillow fonttools)
+bash tests/run.sh             # prüft Länge, Zeichen und Animation
+bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install platformio ziglang)
 ```
 
-## Update Log
-- v2.0.2
-   * Fixed bug where one more line would be displayed
+## Aufbau
 
-- v2.0.1
-   * Added support for TFT_eSPI, LovyanGFX, Arduino_GFX
-   * Example added for Japanese characters
+| Pfad | Inhalt |
+|---|---|
+| `FormulaRain/` | Firmware: `formulas.h` Formeln, `rain.cpp` Animation, `config.h` Tempo und Helligkeit, `board.h` Pins |
+| `docs/` | Projektseite mit Web-Flasher |
+| `emu/` | bindet `rain.cpp` als WebAssembly an die Projektseite an |
+| `src/`, `examples/` | die ursprüngliche Arduino-Bibliothek, unverändert ([Anleitung](README.library.md)) |
 
-- v1.2.1
-   * Added color customization:
-      * Background
-      * Text
-      * Header character
+## Herkunft und Lizenzen
 
-- v1.1.x
-   * Added random key generator
-   * Red animation mode when key is active
-   * Examples added for key features
-
-
-## License
-This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for more information.
+Fork von [Digital Rain Animation](https://github.com/0015/TP_Arduino_DigitalRain_Anim) von Eric Nam
+(MIT, [License.txt](License.txt)). Display: [LovyanGFX](https://github.com/lovyan03/LovyanGFX)
+(FreeBSD). Schrift: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL OFL 1.1).
+Installation im Browser: [ESP Web Tools](https://github.com/esphome/esp-web-tools) (Apache 2.0).
