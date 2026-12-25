@@ -1,21 +1,27 @@
 /* Demo: beantwortet die Anfragen der Einstellungsseite im Browser (statt FormulaRain/web.cpp) */
 (function () {
-  var real = window.fetch, t0 = Date.now(), nets = ['FRITZ!Box Demo'], appass = 0, paused = 0, p = null, scanAt = 0;
+  var real = window.fetch, t0 = Date.now(), nets = ['FRITZ!Box Demo'], appass = 0, paused = 0, p = null, presets = null, mode = 0, scanAt = 0;
   var found = [['FRITZ!Box Demo', -52, 0], ['Werkstatt', -64, 0], ['Labor E-Technik', -71, 0], ['Gast', -83, 1]];
-  function config() { return { p: p, paused: paused }; }
+  // Voreinstellungen wie FormulaRain/profiles.h; presets[0] sind die eigenen Einstellungen
+  function modified() { for (var k in presets[mode]) { if (p[k][0] !== presets[mode][k]) { return 1; } } return 0; }
+  function config() { return { p: p, paused: paused, mode: mode, mod: modified() }; }
+  function load(m) { mode = m; for (var k in presets[m]) { p[k][0] = presets[m][k]; } }
   // Grenzen und Standardwerte kommen aus derselben Tabelle wie in der Firmware (settings.h)
-  function ready() { return view.ready.then(function () { if (!p) { p = view.params(); } }); }
+  function ready() { return view.ready.then(function () { if (!p) { p = view.params(); presets = view.presets(); } }); }
   function answer(path, d) {
     if (path === '/api/config') {
-      for (var k in p) { if (d.has(k)) { p[k][0] = Math.min(p[k][2], Math.max(p[k][1], +d.get(k))); } }
+      for (var k in p) { if (d.has(k)) { p[k][0] = Math.min(p[k][2], Math.max(p[k][1], +d.get(k))); if (mode === 0 && k in presets[0]) { presets[0][k] = p[k][0]; } } }
       if (d.has('paused')) { paused = +d.get('paused'); }
       return config();
     }
-    if (path === '/api/defaults') { for (var q in p) { p[q][0] = p[q][3]; } return config(); }
+    if (path === '/api/defaults') { mode = 1; for (var q in p) { if (q !== 'lang') { p[q][0] = p[q][3]; } } return config(); }
+    if (path === '/api/preset') { load(+d.get('mode')); return config(); }
+    if (path === '/api/mine') { mode = 0; for (var l in presets[0]) { presets[0][l] = p[l][0]; } return config(); }
+    if (path === '/api/moment' || path === '/api/time') { return { r: 'ok' }; }
     if (path === '/api/status') {
       var on = nets.length > 0;
       return { online: +on, ssid: nets[0] || '', ip: on ? '192.168.178.42' : '', rssi: on ? -52 : 0, ap: +!on, appass: appass,
-               fps: 50, heap: 118, up: Math.round((Date.now() - t0) / 1000) + 5400, v: 'Demo', nets: nets };
+               fps: 50, heap: 118, up: Math.round((Date.now() - t0) / 1000) + 5400, v: 'Demo', time: new Date().toTimeString().slice(0, 5), nets: nets };
     }
     if (path === '/api/scan') { scanAt = Date.now(); return { running: 1 }; }
     if (path === '/api/scan?poll') {

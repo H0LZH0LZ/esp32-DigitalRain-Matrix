@@ -1,5 +1,6 @@
 #include "web.h"
 #include <WebServer.h>
+#include <sys/time.h>
 #include <WiFi.h>
 #include "config.h"
 #include "net.h"
@@ -9,6 +10,7 @@ namespace web {
 namespace {
 WebServer    server(80);
 FormulaRain* rain = nullptr;
+Profiles*    profiles = nullptr;
 void       (*changed)(int) = nullptr;
 float        fps = 0;
 bool         reconnectPending = false;
@@ -38,36 +40,69 @@ void sendConfig() {
     if (i) j += ',';
     j += String('"') + p.key + "\":[" + rain->get(i) + ',' + p.min + ',' + p.max + ',' + p.def + ']';
   }
-  json(j + "},\"paused\":" + (rain->paused() ? 1 : 0) + "}");
+  json(j + "},\"paused\":" + (rain->paused() ? 1 : 0) + ",\"mode\":" + profiles->mode +
+       ",\"mod\":" + (profiles->modified(*rain) ? 1 : 0) + "}");
+}
+
+void apply(int param, int value) {
+  if (rain->get(param) == value) return;
+  rain->set(param, value);
+  changed(param);
+}
+
+void postPreset() {
+  const int m = server.arg("mode").toInt();
+  if (m < 0 || m >= MODE_COUNT) { server.send(400, "text/plain", "mode"); return; }
+  profiles->mode = uint8_t(m);
+  for (int k = 0; k < LOOK_COUNT; k++) apply(LOOK[k], profiles->value(m, k));
+  changed(-1);
+  sendConfig();
+}
+
+void postMine() {
+  profiles->mode = MINE;
+  for (int k = 0; k < LOOK_COUNT; k++) profiles->mine[k] = int16_t(rain->get(LOOK[k]));
+  changed(-1);
+  sendConfig();
+}
+
+void postTime() {
+  const double ms = server.arg("t").toDouble();
+  if (ms > 1.7e12 && time(nullptr) < 1700000000) {   // Zeit aus dem Internet hat Vorrang
+    timeval tv = {time_t(ms / 1000), 0};
+    settimeofday(&tv, nullptr);
+  }
+  result("ok");
 }
 
 void postConfig() {
   for (int i = 0; i < PARAM_COUNT; i++) {
     if (!server.hasArg(PARAMS[i].key)) continue;
-    const int before = rain->get(i);
-    rain->set(i, server.arg(PARAMS[i].key).toInt());
-    if (rain->get(i) != before) changed(i);
+    const long v = server.arg(PARAMS[i].key).toInt();
+    apply(i, int(constrain(v, long(PARAMS[i].min), long(PARAMS[i].max))));
   }
   if (server.hasArg("paused")) rain->setPaused(server.arg("paused") == "1");
   sendConfig();
 }
 
 void postDefaults() {
-  for (int i = 0; i < PARAM_COUNT; i++) {
-    if (rain->get(i) == PARAMS[i].def) continue;
-    rain->set(i, PARAMS[i].def);
-    changed(i);
-  }
+  profiles->mode = STANDARD;             // zuerst, damit die eigenen Einstellungen unberührt bleiben
+  for (int i = 0; i < PARAM_COUNT; i++) if (i != P_LANG) apply(i, PARAMS[i].def);
+  changed(-1);
   sendConfig();
 }
 
 void sendStatus() {
   const bool on = net::online();
+  char clock[6] = "";
+  const time_t t = time(nullptr);
+  tm local;
+  if (t > 1700000000 && localtime_r(&t, &local)) strftime(clock, sizeof(clock), "%H:%M", &local);
   String j = String("{\"online\":") + (on ? 1 : 0) + ",\"ssid\":" + quote(on ? WiFi.SSID() : String()) +
              ",\"ip\":\"" + (on ? WiFi.localIP().toString() : String()) + "\",\"rssi\":" + (on ? WiFi.RSSI() : 0) +
              ",\"ap\":" + (net::apOn() ? 1 : 0) + ",\"appass\":" + (net::apPass().length() ? 1 : 0) +
              ",\"fps\":" + String(fps, 1) + ",\"heap\":" + ESP.getFreeHeap() / 1024 + ",\"up\":" + millis() / 1000 +
-             ",\"v\":\"" FIRMWARE_VERSION "\",\"nets\":[";
+             ",\"v\":\"" FIRMWARE_VERSION "\",\"time\":\"" + clock + "\",\"nets\":[";
   for (int i = 0; i < net::count(); i++) j += (i ? "," : "") + quote(net::ssid(i));
   json(j + "]}");
 }
@@ -104,8 +139,9 @@ void postWifiDelete() {
 }
 }  // namespace
 
-void begin(FormulaRain& r, void (*onChange)(int)) {
-  rain    = &r;
+void begin(FormulaRain& r, Profiles& p, void (*onChange)(int)) {
+  rain     = &r;
+  profiles = &p;
   changed = onChange;
   server.on("/", HTTP_GET, [] {
     server.sendHeader("Content-Encoding", "gzip");
@@ -119,6 +155,10 @@ void begin(FormulaRain& r, void (*onChange)(int)) {
   server.on("/api/config", HTTP_GET, sendConfig);
   server.on("/api/config", HTTP_POST, postConfig);
   server.on("/api/defaults", HTTP_POST, postDefaults);
+  server.on("/api/preset", HTTP_POST, postPreset);
+  server.on("/api/mine", HTTP_POST, postMine);
+  server.on("/api/moment", HTTP_POST, [] { rain->showMoment(); result("ok"); });
+  server.on("/api/time", HTTP_POST, postTime);
   server.on("/api/status", HTTP_GET, sendStatus);
   server.on("/api/scan", HTTP_GET, sendScan);
   server.on("/api/wifi", HTTP_POST, postWifi);

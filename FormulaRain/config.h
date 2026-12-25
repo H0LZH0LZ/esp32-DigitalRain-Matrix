@@ -2,12 +2,15 @@
 #pragma once
 #include <stdint.h>
 
-#define FIRMWARE_VERSION "1.14.0"
+#define FIRMWARE_VERSION "1.15.0"
 
 static constexpr const char* AP_NAME  = "Formelregen";   // Setup-WLAN
 static constexpr const char* HOSTNAME = "formelregen";   // http://formelregen.local
 
 static constexpr uint32_t FRAME_MS = 20;                 // 50 Bilder/s
+static constexpr const char* TIMEZONE = "CET-1CEST,M3.5.0,M10.5.0/3";   // Mitteleuropa mit Sommerzeit
+
+static constexpr uint32_t MOMENT_FADE_MS = 700;          // Ein- und Ausblenden der Formel des Augenblicks
 static constexpr uint32_t INFO_MS  = 30000;              // WLAN-Info auf dem Display
 
 // Tasten, Zeiten in ms

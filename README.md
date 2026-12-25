@@ -20,13 +20,13 @@ dunkle Leiterbahn mit Schaltzeichen die Formeln. Gelesen wird von unten nach obe
 | Taste | Kurz | Lang (0,7 s) |
 |---|---|---|
 | BOOT | um 90° weiterdrehen (alle vier Richtungen) | WLAN-Info, Setup-WLAN öffnen |
-| KEY | Pause / weiter | Tempo: langsam, normal, schnell |
+| KEY | Pause / weiter | Tempo: langsam, normal, schnell; 2 s halten: Formel des Augenblicks |
 
 ### Einstellungen im Browser
 
 Das Board öffnet das WLAN **Formelregen** (ohne Passwort) mit einer Einstellungsseite unter
-`http://192.168.4.1`: Häufigkeit und Helligkeit der Schaltzeichen, Anzahl und Helligkeit der
-Formeln, Fachgebiete, Tempo, Drehung und mehr. Trägt man dort das eigene WLAN ein, ist die Seite
+`http://192.168.4.1`: fertige Voreinstellungen (die eigenen bleiben gespeichert), Schaltzeichen, Anzahl und Helligkeit der
+Formeln, Fachgebiete, Tempo, Drehung, Formel des Augenblicks, Uhrzeit im Regen und mehr. Trägt man dort das eigene WLAN ein, ist die Seite
 im Heimnetz unter `http://formelregen.local` erreichbar.
 [Demo ohne Board](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/)
 
@@ -57,7 +57,7 @@ bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install pla
 
 | Pfad | Inhalt |
 |---|---|
-| `FormulaRain/` | Firmware: `formulas.h` Formeln, `symbols.h` Schaltzeichen, `rain.cpp` Animation, `settings.h` Einstellungen, `net.cpp` WLAN, `web.cpp` Schnittstelle, `board.h` Pins |
+| `FormulaRain/` | Firmware: `formulas.h` Formeln, `symbols.h` Schaltzeichen, `rain.cpp` Animation, `moment.cpp` große Formel und Uhrzeit, `profiles.h` Voreinstellungen, `settings.h` Einstellungen, `net.cpp` WLAN, `web.cpp` Schnittstelle, `board.h` Pins |
 | `web/` | Einstellungsseite des Boards, `tools/gen_pages.py` baut daraus Firmware-Daten und Demo |
 | `docs/` | Projektseite mit Web-Flasher und Demo |
 | `emu/` | bindet `rain.cpp` als WebAssembly an die Projektseite an |

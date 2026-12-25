@@ -29,6 +29,21 @@ public:
   void setPaused(bool p) { paused_ = p; }
   int  get(int param) const { return set_[param]; }
   bool paused() const { return paused_; }
+  void showMoment();                    // Formel des Augenblicks sofort zeigen (auch wenn abgeschaltet)
+  bool momentOn() const { return momentOn_; }
+  void setTime(int hour, int minute);   // Uhrzeit für den Tropfen, hour -1 = unbekannt
+
+  // Formel des Augenblicks, umgebrochen für die aktuelle Bildbreite. false = passt nicht ins Bild
+  struct Layout {
+    static constexpr int MAX_LINES = 5;
+    Token token[MAX_ROWS];
+    int   n = 0, lines = 0, textLines = 0, height = 0;
+    int   lineEnd[MAX_LINES] = {}, lineWidth[MAX_LINES] = {}, textChars[MAX_LINES] = {};
+    const char* name = "";
+    const char* text[MAX_LINES] = {};
+    const char* textEnd[MAX_LINES] = {};
+  };
+  bool layoutMoment(int formula, Layout& l) const;
   int  cols() const { return cols_; }
   int  rows() const { return rows_; }
   const Token& tokenAt(int col, int row) const { return cells_[col][row].token; }
@@ -71,13 +86,20 @@ private:
   void updateFall(uint32_t dt);
   void drawCell(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level, int white) const;
   void buildPalette();
+  void updateMoment(uint32_t dt);
+  int  momentLevel() const;
+  void drawMoment(uint16_t* buf, int m) const;
+  int  placeClock(Token* out, int maxTokens);
   int  dropLevel(int c, int r, int bright, int glow, int peak, int dark) const;
   void drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const uint16_t* pal, int level) const;
   static void drawGlyph(uint16_t* buf, int stride, int height, const uint8_t* bits, int gw, int gh,
                         int x, int y, int level, const uint16_t* pal);
 
   int      w_ = 0, h_ = 0, cols_ = 0, rows_ = 0;
-  bool     swap_ = false, paused_ = false;
+  bool     swap_ = false, paused_ = false, prefill_ = false, momentOn_ = false;
+  int      momentFormula_ = -1;
+  uint32_t momentAge_ = 0, momentWait_ = 0, clockWait_ = 0;
+  int8_t   hour_ = -1, minute_ = 0;
   uint8_t  lastSymbol_ = 0;
   Settings set_;
   uint32_t rng_ = 1, lastNow_ = 0, time_ = 0, useCounter_ = 0;

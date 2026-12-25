@@ -4,9 +4,10 @@
 //   formulas.h     die Formeln            settings.h  Einstellungen (Grenzen, Standardwerte)
 //   symbols.h      die Schaltzeichen      web.cpp     Einstellungsseite
 //   rain.h/.cpp    Animation, Zeichnen    net.cpp     WLAN
+//   moment.cpp     große Formel, Uhrzeit   profiles.h  Voreinstellungen
 //
 // BOOT kurz: drehen       · lang: WLAN-Info anzeigen, Setup-WLAN öffnen
-// KEY  kurz: Pause/weiter · lang: Tempo
+// KEY  kurz: Pause/weiter · lang: Tempo · 2 s halten: Formel des Augenblicks
 #include <Preferences.h>
 #include <WiFi.h>
 #include <esp_random.h>
@@ -14,22 +15,30 @@
 #include "config.h"
 #include "button.h"
 #include "net.h"
+#include "profiles.h"
 #include "rain.h"
 #include "web.h"
 
 static LGFX        lcd;
 static FormulaRain rain;
+static Profiles    profiles;
 static Preferences prefs;
 static Button      bootButton(board::BTN_BOOT);
 static Button      keyButton(board::BTN_KEY);
 static uint16_t*   frame = nullptr;     // ein Bild, RGB565 in der Bytefolge des Displays
 static uint32_t    unsaved = 0;         // geänderte Einstellungen, ein Bit je Param
+static bool        profileUnsaved = false;
 static uint32_t    changedAt = 0;
 static bool        infoOn = false;
 static uint32_t    infoSince = 0;
 static String      infoText;            // was gerade auf dem Display steht
 
+static String mineKey(int k) { return String("m_") + PARAMS[LOOK[k]].key; }
+
 static void onSettingChanged(int param) {
+  changedAt = millis();
+  if (param < 0) { profileUnsaved = true; return; }
+  if (profiles.note(param, rain.get(param))) profileUnsaved = true;
   if (param == P_ROTATION) {
     lcd.setRotation(rain.get(P_ROTATION));
     rain.resize(lcd.width(), lcd.height());
@@ -38,7 +47,6 @@ static void onSettingChanged(int param) {
     lcd.setBrightness(255 * rain.get(P_BACKLIGHT) / 100);
   }
   unsaved |= 1u << param;
-  changedAt = millis();
 }
 
 static void change(int param, int value) {
@@ -48,10 +56,24 @@ static void change(int param, int value) {
 
 // Erst speichern, wenn 1,5 s Ruhe ist: beim Schieben eines Reglers kommen viele Werte
 static void saveSettings(uint32_t now) {
-  if (!unsaved || now - changedAt < 1500) return;
+  if ((!unsaved && !profileUnsaved) || now - changedAt < 1500) return;
   for (int i = 0; i < PARAM_COUNT; i++)
     if (unsaved >> i & 1) prefs.putShort(PARAMS[i].key, rain.get(i));
   unsaved = 0;
+  if (!profileUnsaved) return;
+  profileUnsaved = false;
+  prefs.putUChar("mode", profiles.mode);
+  for (int k = 0; k < LOOK_COUNT; k++) prefs.putShort(mineKey(k).c_str(), profiles.mine[k]);
+}
+
+// Uhrzeit für den Regen, einmal pro Sekunde
+static void updateTime(uint32_t now) {
+  static uint32_t last = 0;
+  if (now - last < 1000) return;
+  last = now;
+  const time_t t = time(nullptr);
+  tm local;
+  if (t > 1700000000 && localtime_r(&t, &local)) rain.setTime(local.tm_hour, local.tm_min);
 }
 
 static void nextSpeed() {
@@ -102,8 +124,8 @@ static void buttons(uint32_t now) {
   }
   switch (keyButton.poll(now)) {
     case ButtonEvent::Short:    rain.setPaused(!rain.paused()); break;
-    case ButtonEvent::Long:
-    case ButtonEvent::VeryLong: nextSpeed(); break;
+    case ButtonEvent::Long:     nextSpeed(); break;
+    case ButtonEvent::VeryLong: rain.showMoment(); break;
     default: break;
   }
 }
@@ -115,6 +137,9 @@ void setup() {
 
   prefs.begin("fr-set");
   for (int i = 0; i < PARAM_COUNT; i++) rain.set(i, prefs.getShort(PARAMS[i].key, PARAMS[i].def));
+  // Nach einem Update von einer älteren Version gilt das bisher Eingestellte als eigene Einstellung
+  profiles.mode = prefs.getUChar("mode", MINE) % MODE_COUNT;
+  for (int k = 0; k < LOOK_COUNT; k++) profiles.mine[k] = prefs.getShort(mineKey(k).c_str(), rain.get(LOOK[k]));
 
   lcd.init();
   lcd.setRotation(rain.get(P_ROTATION));
@@ -129,7 +154,8 @@ void setup() {
   bootButton.begin();
   keyButton.begin();
   net::begin();
-  web::begin(rain, onSettingChanged);
+  configTzTime(TIMEZONE, "pool.ntp.org", "time.google.com");
+  web::begin(rain, profiles, onSettingChanged);
   if (!net::count()) showInfo(millis());   // neu eingerichtet: zeigen, wie man das Board erreicht
   Serial.println("Formelregen " FIRMWARE_VERSION);
 }
@@ -140,6 +166,7 @@ void loop() {
   net::loop(now);
   web::loop();
   saveSettings(now);
+  updateTime(now);
 
   static uint32_t lastFrame = 0;
   if (!frame || now - lastFrame < FRAME_MS) { delay(1); return; }

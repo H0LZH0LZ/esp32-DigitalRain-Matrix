@@ -4,6 +4,7 @@
 #include <vector>
 #include "../FormulaRain/rain.h"
 #include "../FormulaRain/formulas.h"
+#include "../FormulaRain/profiles.h"
 #include "../FormulaRain/symbols.h"
 
 static int failed = 0;
@@ -69,9 +70,13 @@ int main() {
   {
     std::vector<uint16_t> img(320 * 170);
     auto lit = [&] { rain.render(img.data()); long n = 0; for (uint16_t p : img) n += p != 0; return n; };
-    for (int mask = 0; mask < 1 << PARAM_COUNT; mask += 7) {
+    uint32_t mask = 1, now = 0;
+    for (int round = 0; round < 3000; round++) {
+      mask ^= mask << 13; mask ^= mask >> 17; mask ^= mask << 5;      // zufällige Kombination
       for (int p = 0; p < PARAM_COUNT; p++) rain.set(p, mask >> p & 1 ? 9999 : -9999);
-      for (int i = 0; i < 40; i++) rain.update(uint32_t(mask) * 10000 + i * 150);
+      rain.setTime(round % 25 - 1, round % 60);
+      if (round % 5 == 0) rain.showMoment();
+      for (int i = 0; i < 40; i++) rain.update(now += 150);
       rain.render(img.data());
     }
     rain.set(99, 1);
@@ -318,6 +323,91 @@ int main() {
   }
   rain.set(P_FALL, 0);
   rain.resize(320, 170);
+
+  // Formel des Augenblicks: jede Formel passt in beiden Sprachen und Formaten ins Bild
+  for (int quer = 0; quer <= 1; quer++) {
+    rain.resize(quer ? 320 : 170, quer ? 170 : 320);
+    int tallest = 0;
+    for (int lang = 0; lang <= 1; lang++) {
+      rain.set(P_LANG, lang);
+      for (int i = 0; i < FORMULA_COUNT; i++) {
+        FormulaRain::Layout l;
+        CHECK(rain.layoutMoment(i, l), "Augenblick: %s passt nicht (%s)", FORMULAS[i].text, quer ? "quer" : "hoch");
+        for (int k = 0; k < l.lines; k++) CHECK(l.lineWidth[k] <= rain.cols() * 17 + 6, "Augenblick: %s zu breit", FORMULAS[i].text);
+        tallest = l.height > tallest ? l.height : tallest;
+      }
+    }
+    printf("Augenblick %s: höchstens %d Pixel hoch\n", quer ? "quer" : "hoch", tallest);
+  }
+  rain.set(P_LANG, 0);
+  {
+    static uint32_t t = 0;
+    int shown = 0;
+    auto count = [&](int minutes) {
+      int starts = 0; bool was = rain.momentOn();
+      for (int i = 0; i < minutes * 600; i++) { rain.update(t += 100); starts += rain.momentOn() && !was; was = rain.momentOn(); }
+      return starts;
+    };
+    rain.set(P_MOMENT, 0); count(1);
+    CHECK(count(20) == 0, "Augenblick erscheint, obwohl abgeschaltet");
+    rain.showMoment(); CHECK(rain.momentOn(), "Augenblick auf Knopfdruck"); count(1);
+    CHECK(!rain.momentOn(), "Augenblick endet nicht");
+    rain.set(P_MOMENT, 1); rain.set(P_MOMENT_EVERY, 3); shown = count(32);
+    CHECK(shown == 10, "Augenblick: %d statt 10 Mal", shown);
+    rain.set(P_MOMENT, 0);
+
+    // Uhrzeit: nur wenn eingeschaltet und bekannt, immer von oben nach unten lesbar
+    for (int fall = 0; fall <= 1; fall++) {
+      Token want[5];
+      FormulaRain::parse("17:42", want, 5);
+      auto clocks = [&](int minutes) {
+        int n = 0; bool was = false;
+        for (int i = 0; i < minutes * 600; i++) {
+          rain.update(t += 100);
+          bool now = false;
+          for (int c = 0; c < rain.cols(); c++)
+            for (int r = 0; r + 5 <= rain.rows(); r++) {
+              bool hit = true;
+              for (int k = 0; k < 5 && hit; k++) hit = rain.tokenAt(c, r + k).base == want[k].base && rain.tokenAt(c, r + k).white && rain.wireAt(c, r + k) < 0;
+              now |= hit;
+            }
+          n += now && !was; was = now;
+        }
+        return n;
+      };
+      rain.set(P_FALL, fall);
+      rain.resize(170, 320);
+      rain.set(P_CLOCK, 0); rain.setTime(17, 42);
+      CHECK(clocks(3) == 0, "Uhrzeit erscheint, obwohl abgeschaltet");
+      rain.set(P_CLOCK, 1); rain.set(P_CLOCK_EVERY, 60); rain.setTime(-1, 0);
+      CHECK(clocks(3) == 0, "unbekannte Uhrzeit erscheint");
+      rain.setTime(17, 42);
+      const int n = clocks(20);
+      printf("Uhrzeit %s: %d Mal in 20 Minuten bei Abstand 1 Minute\n", fall ? "laufend" : "stehend", n);
+      CHECK(n >= 15 && n <= 21, "Uhrzeit zu oft oder zu selten");
+      rain.set(P_CLOCK, 0);
+    }
+    rain.set(P_FALL, 0);
+    rain.set(P_MOMENT, 1);
+    rain.resize(320, 170);
+  }
+
+  // Profile: Eigene Einstellungen überstehen jeden Wechsel
+  {
+    Profiles p;
+    auto go = [&](int m) { p.mode = uint8_t(m); for (int k = 0; k < LOOK_COUNT; k++) { rain.set(LOOK[k], p.value(m, k)); p.note(LOOK[k], rain.get(LOOK[k])); } };
+    auto user = [&](int param, int v) { rain.set(param, v); return p.note(param, rain.get(param)); };
+    go(MINE);
+    CHECK(user(P_TAIL, 3) && user(P_SPEED, 144), "eigene Änderung wird nicht gemerkt");
+    for (int m = STANDARD; m < MODE_COUNT; m++) {
+      go(m);
+      CHECK(!p.modified(rain), "Voreinstellung %d außerhalb der Grenzen", m);
+      CHECK(!user(P_TAIL, 1) && p.modified(rain), "Änderung an Voreinstellung %d", m);
+      go(MINE);
+      CHECK(rain.get(P_TAIL) == 3 && rain.get(P_SPEED) == 144 && !p.modified(rain), "eigene Einstellungen verloren");
+    }
+    go(STANDARD);
+  }
 
   // Nur Grün und Weiß: der Grünanteil ist überall mindestens so hoch wie Rot und Blau
   {

@@ -115,6 +115,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 #lcd{display:block;width:170px;height:320px;image-rendering:pixelated;background:#000;border-radius:2px}
 .cap{text-align:center}
 .val{min-width:3.6em}#v_change,#v_tail{min-width:5.6em}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.modes button{margin:0}.modes button:first-child{grid-column:1/-1}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));column-gap:12px}
 .demo{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--acc);border-radius:var(--rad);background:var(--card);font-size:14px}
 @media(min-width:760px){main{max-width:820px;display:grid;grid-template-columns:minmax(0,1fr) 210px;column-gap:24px;align-items:start}
@@ -126,7 +127,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 <label>Sprache / Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select></label>
 <label><span data-i="appear">Darstellung</span><select id="themeSel"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
 <h3 data-i="secs">Abschnitte</h3>
-<a href="#s_sym" data-i="sym">Schaltzeichen</a><a href="#s_form" data-i="form">Formeln</a><a href="#s_disp" data-i="disp">Bewegung und Display</a><a href="#s_wifi" data-i="wifi">WLAN</a><a href="#s_status">Status</a>
+<a href="#s_pre" data-i="pre">Voreinstellungen</a><a href="#s_sym" data-i="sym">Schaltzeichen</a><a href="#s_form" data-i="form">Formeln</a><a href="#s_disp" data-i="disp">Bewegung und Display</a><a href="#s_extra" data-i="extra">Extras</a><a href="#s_wifi" data-i="wifi">WLAN</a><a href="#s_status">Status</a>
 <h3 data-i="help">Hilfe</h3>
 <a id="proj" href="https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/" target="_blank" rel="noopener" data-i="proj">Projektseite ↗</a>
 </nav>
@@ -139,6 +140,15 @@ h2.coll[aria-expanded=false]+*{display:none}
 </div>
 <div class="body">
 <!--DEMO-->
+<h2 id="s_pre" data-i="pre">Voreinstellungen</h2>
+<section class="card">
+<div class="modes" id="modes">
+<button type="button" class="sec" data-m="0" data-i="m0">Meine Einstellungen</button><button type="button" class="sec" data-m="1" data-i="m1">Standard</button><button type="button" class="sec" data-m="2" data-i="m2">Film</button><button type="button" class="sec" data-m="3" data-i="m3">Ruhig zum Lesen</button><button type="button" class="sec" data-m="4" data-i="m4">Schnell</button>
+</div>
+<small id="modeInfo" aria-live="polite"></small>
+<button type="button" id="mineBtn" data-i="mine" hidden>Als meine Einstellungen speichern</button>
+</section>
+
 <h2 id="s_sym" data-i="sym">Schaltzeichen</h2>
 <section class="card">
 <label for="symbols" data-i="symbols">Häufigkeit</label>
@@ -213,6 +223,25 @@ h2.coll[aria-expanded=false]+*{display:none}
 <button type="button" class="sec" id="defBtn" data-i="defs">Alles auf Standard zurücksetzen</button>
 </section>
 
+<h2 id="s_extra" data-i="extra">Extras</h2>
+<section class="card">
+<div class="chk"><input type="checkbox" id="moment"><label for="moment" data-i="moment">Formel des Augenblicks</label></div>
+<small data-i="h_moment">Ab und zu wird der Regen dunkel und eine Formel erscheint groß mit ihrem Namen. Am Board: KEY 2 Sekunden halten zeigt sie sofort.</small>
+<div id="mombox">
+<label for="momevery" data-i="momevery">Abstand</label>
+<div class="rng"><input type="range" id="momevery" data-p1="momevery"><span class="val" id="v_momevery"></span></div>
+<label for="momshow" data-i="momshow">Bleibt stehen für</label>
+<div class="rng"><input type="range" id="momshow" data-p1="momshow"><span class="val" id="v_momshow"></span></div>
+</div>
+<button type="button" class="sec" id="momBtn" data-i="momnow">Jetzt eine zeigen</button>
+<div class="chk"><input type="checkbox" id="clock"><label for="clock" data-i="clock">Uhrzeit im Regen</label></div>
+<small data-i="h_clock">Die aktuelle Uhrzeit fällt ab und zu als weißer Tropfen herunter, zu lesen von oben nach unten. Die Zeit kommt über dein WLAN aus dem Internet, ohne WLAN vom Browser dieser Seite.</small>
+<div id="clkbox">
+<label for="clkevery" data-i="clkevery">Abstand</label>
+<div class="rng"><input type="range" id="clkevery" data-p1="clkevery"><span class="val" id="v_clkevery"></span></div>
+</div>
+</section>
+
 <h2 id="s_wifi" data-i="wifi">WLAN</h2>
 <section class="card">
 <small data-i="h_wifi">Trage hier dein WLAN ein, dann erreichst du diese Seite im Heimnetz unter http://formelregen.local. Ohne WLAN läuft die Anzeige genauso, nur über das Setup-WLAN „Formelregen“ einstellbar.</small>
@@ -245,7 +274,10 @@ h2.coll[aria-expanded=false]+*{display:none}
 <script>/*MOCK*/</script>
 <script>
 // Texte: Deutsch steht im HTML, Englisch kommt aus EN (Schlüssel = data-i).
-const EN={title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',sym:'Component symbols',form:'Formulas',disp:'Motion and display',wifi:'Wi-Fi',
+const EN={pre:'Presets',m0:'My settings',m1:'Standard',m2:'Film',m3:'Calm, for reading',m4:'Fast',mine:'Save as my settings',
+extra:'Extras',moment:'Formula of the moment',h_moment:'Every now and then the rain goes dark and one formula appears large with its name. On the board: hold KEY for 2 seconds to show it at once.',momevery:'Interval',momshow:'Stays for',momnow:'Show one now',
+clock:'Time in the rain',h_clock:'The current time falls as a white drop every now and then, read from top to bottom. It comes from the internet over your Wi-Fi, without Wi-Fi from the browser showing this page.',clkevery:'Interval',
+title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',sym:'Component symbols',form:'Formulas',disp:'Motion and display',wifi:'Wi-Fi',
 cap:'Preview with your settings',symbols:'Frequency',h_symbols:'How many gaps between the formulas get a symbol, the rest is plain wire.',symlight:'Brightness of the tail',h_symlight:'Symbols right above a formula. The tail gets darker towards the top.',tail:'Length of the tail',below:'Brightness below the formula',h_below:'How bright symbols stay that belong to no tail, never brighter than the tail itself.',change:'Change symbols',h_change:'How often a symbol turns into another one on average. Fastest on the left, never on the far right; about every 0.5 s in the film. Each column changes at a slightly different rate. Formulas do not change.',wire:'Draw wires between the symbols',
 fall:'Motion of the formulas',fa0:'Stay in place',fa1:'Run down',h_fall:'Stay in place: as in the film, only the light runs down. Run down: formula and tail travel across the screen together.',
 upward:'Reading direction',up1:'Bottom to top',up0:'Top to bottom',h_upward:'Bottom to top: the quantity being calculated leads in white, the rest of the formula follows above it.',
@@ -295,7 +327,7 @@ function setLang(l,keep){lang=l==='en'?'en':'de';doc.lang=lang;if(!keep)try{loca
  $('proj').href='https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/'+(lang==='en'?'?lang=en':'');
  langSel.value=lang;const o=themeSel.options;o[0].text=T('Automatisch','Automatic');o[1].text=T('Hell','Light');o[2].text=T('Dunkel','Dark');
  if(cfg)show(cfg);if(st)status(st);scanText()}
-langSel.addEventListener('change',()=>setLang(langSel.value));
+langSel.addEventListener('change',()=>{setLang(langSel.value);send({lang:lang==='en'?1:0},true)});
 function thmSel(){let t='auto';try{t=localStorage.getItem('formelregen.theme')||'auto'}catch(e){}themeSel.value=t==='light'||t==='dark'?t:'auto'}
 themeSel.addEventListener('change',()=>{thm(themeSel.value);try{localStorage.setItem('formelregen.theme',themeSel.value)}catch(e){}});
 thmSel();
@@ -306,7 +338,7 @@ try{view=new RainView($('lcd'));view.ready.then(()=>{if(cfg)show(cfg)}).catch(()
 function noView(){view=null;document.querySelector('.pcb').hidden=true;document.querySelector('.cap').hidden=true}
 // ---- Einstellungen ----
 const ranges=[...document.querySelectorAll('[data-p1]')].map(e=>e.id),fields=[...document.querySelectorAll('#fields input')];
-const unit=(k,v)=>k==='tail'?(v?v+T(' Zeichen',v>1?' symbols':' symbol'):T('aus','off')):k==='change'?(v>100?T('nie','never'):T('alle ','every ')+(v/10).toFixed(1).replace('.',lang==='de'?',':'.')+' s'):k==='hold'||k==='fade'||k==='linger'?(k==='linger'?'+':'')+(v/10).toFixed(1).replace('.',lang==='de'?',':'.')+' s':v+' %';
+const unit=(k,v)=>k==='momevery'?v+' min':k==='momshow'||k==='clkevery'?v+' s':k==='tail'?(v?v+T(' Zeichen',v>1?' symbols':' symbol'):T('aus','off')):k==='change'?(v>100?T('nie','never'):T('alle ','every ')+(v/10).toFixed(1).replace('.',lang==='de'?',':'.')+' s'):k==='hold'||k==='fade'||k==='linger'?(k==='linger'?'+':'')+(v/10).toFixed(1).replace('.',lang==='de'?',':'.')+' s':v+' %';
 // Tempo läuft umgekehrt: links schnell, rechts langsam
 const flip=(k,v)=>k==='speed'?+$(k).min+ +$(k).max-v:+v;
 // Zeichenwechsel in Stufen: fein im schnellen Bereich, grob im langsamen
@@ -316,7 +348,7 @@ function label(k){const t=unit(k,val(k));$('v_'+k).textContent=t;$(k).setAttribu
 function show(c){cfg=c;
  for(const k in c.p){const [v,min,max]=c.p[k];if(view)view.set(k,v);
   if(ranges.includes(k)){const e=$(k);e.min=k==='change'?0:min;e.max=k==='change'?STEPS.length-1:max;if(document.activeElement!==e||!busy)e.value=pos(k,v);label(k)}}
- $('wire').checked=!!c.p.wire[0];$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
+ ['wire','moment','clock'].forEach(k=>$(k).checked=!!c.p[k][0]);$('mombox').hidden=!c.p.moment[0];$('clkbox').hidden=!c.p.clock[0];modes(c);$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
  if(view)view.pause(c.paused);$('pauseBtn').textContent=c.paused?T('Weiter','Resume'):'Pause'}
 // Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt
 let busy=false,queue=null;
@@ -330,15 +362,29 @@ async function send(d,quiet){
 ranges.forEach(k=>{const e=$(k);
  e.addEventListener('input',()=>{label(k);if(view)view.set(k,val(k));send({[k]:val(k)},true)});
  e.addEventListener('change',()=>send({[k]:val(k)}))});
-$('wire').addEventListener('change',()=>send({wire:$('wire').checked?1:0}));
+['wire','moment','clock'].forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).checked?1:0})));
 document.querySelectorAll('#rotation input').forEach(r=>r.addEventListener('change',()=>send({rotation:r.value})));
 ['multi','fall','upward'].forEach(k=>document.querySelectorAll('#'+k+' input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));
 fields.forEach(f=>f.addEventListener('change',()=>{const m=fields.reduce((a,x,i)=>a|(x.checked?1<<i:0),0);
  if(!m){f.checked=true;note(false,T('Mindestens ein Fachgebiet','At least one subject'));return}send({fields:m})}));
 $('pauseBtn').addEventListener('click',()=>send({paused:cfg&&cfg.paused?0:1},true));
-$('defBtn').addEventListener('click',()=>{if(!confirm(T('Alle Einstellungen auf Standard zurücksetzen? Das WLAN bleibt gespeichert.','Reset all settings to defaults? The Wi-Fi stays saved.')))return;
+$('defBtn').addEventListener('click',()=>{if(!confirm(T('Alles auf Standard zurücksetzen? „Meine Einstellungen“ und das WLAN bleiben gespeichert.','Reset everything to defaults? “My settings” and the Wi-Fi stay saved.')))return;
  fetch('/api/defaults',{method:'POST'}).then(r=>r.json()).then(c=>{show(c);note(true,T('Zurückgesetzt ✓','Reset ✓'))}).catch(()=>note(false,T('Keine Antwort vom Gerät','No answer from the device')))});
 function load(){fetch('/api/config').then(r=>r.json()).then(show).catch(()=>setTimeout(load,3000))}
+// ---- Voreinstellungen ----
+const MODES=()=>[T('Meine Einstellungen','My settings'),'Standard',T('Film','Film'),T('Ruhig zum Lesen','Calm, for reading'),T('Schnell','Fast')];
+function modes(c){document.querySelectorAll('#modes button').forEach(b=>{const on=+b.dataset.m===c.mode;b.classList.toggle('sec',!on);b.setAttribute('aria-pressed',on)});
+ const n=MODES()[c.mode];$('mineBtn').hidden=!c.mode;
+ $('modeInfo').textContent=!c.mode?T('Alles, was du an Schaltzeichen, Formeln und Bewegung verstellst, wird hier gemerkt. Du kannst andere Voreinstellungen ausprobieren und jederzeit hierher zurück.','Whatever you change about symbols, formulas and motion is remembered here. You can try other presets and come back at any time.')
+  :c.mod?T('„'+n+'“ mit deinen Änderungen. Deine gespeicherten Einstellungen sind unverändert.','“'+n+'” with your changes. Your saved settings are untouched.')
+  :T('Deine eigenen Einstellungen bleiben gespeichert. Mit „Meine Einstellungen“ kommst du zurück.','Your own settings stay saved. “My settings” takes you back.')}
+async function call(u,d,ok){try{const r=await fetch(u,{method:'POST',body:new URLSearchParams(d)});if(!r.ok)throw 0;const c=await r.json();if(c.p)show(c);if(ok)note(true,ok)}
+ catch(e){note(false,T('Keine Antwort vom Gerät','No answer from the device'))}}
+document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click',()=>{
+ if(cfg&&cfg.mode&&cfg.mod&&!confirm(T('Deine Änderungen an „'+MODES()[cfg.mode]+'“ sind noch nicht gespeichert und gehen verloren. Trotzdem wechseln?','Your changes to “'+MODES()[cfg.mode]+'” are not saved and will be lost. Switch anyway?')))return;
+ call('/api/preset',{mode:b.dataset.m})}));
+$('mineBtn').addEventListener('click',()=>{if(confirm(T('Das aktuelle Aussehen als „Meine Einstellungen“ speichern? Die bisherigen eigenen Einstellungen werden ersetzt.','Save the current look as “My settings”? Your previous own settings will be replaced.')))call('/api/mine',{},T('Gespeichert ✓','Saved ✓'))});
+$('momBtn').addEventListener('click',()=>{if(view)view.moment();call('/api/moment',{})});
 // ---- WLAN ----
 const MSG={ok:['Gespeichert ✓','Saved ✓'],invalid:['Name 1–32 Zeichen, Passwort leer oder 8–63 Zeichen','Name 1–32 characters, password empty or 8–63 characters'],
  full:['Liste voll (8 Netze), bitte erst eins löschen','List full (8 networks), please delete one first'],notfound:['Nicht gefunden','Not found']};
@@ -371,9 +417,9 @@ function status(s){st=s;nets(s);const R=[],row=(k,v,c)=>R.push('<div class="srow
  row(T('Heimnetz','Home network'),s.online?esc(s.ssid)+' ('+String(s.rssi).replace('-','−')+' dBm, '+bars(s.rssi)+')':T('nicht verbunden','not connected'),s.online?'ok':s.nets.length?'warn':'');
  if(s.online)row(T('Adresse','Address'),'formelregen.local<br>'+esc(s.ip));
  row(T('Setup-WLAN „Formelregen“','Setup Wi-Fi “Formelregen”'),s.ap?T('an','on')+', 192.168.4.1':T('aus','off'));
- row(T('Bildrate','Frame rate'),Math.round(s.fps)+' fps');row(T('Freier Speicher','Free memory'),s.heap+' KB');row(T('Laufzeit','Uptime'),dur(s.up));row('Firmware',esc(s.v));
+ row(T('Bildrate','Frame rate'),Math.round(s.fps)+' fps');row(T('Freier Speicher','Free memory'),s.heap+' KB');row(T('Uhrzeit','Time'),s.time||T('noch unbekannt','not known yet'));row(T('Laufzeit','Uptime'),dur(s.up));row('Firmware',esc(s.v));
  $('status').innerHTML=R.join('');$('apst').textContent=s.appass?T('gesetzt','set'):T('offen','open');$('mode').textContent=s.ap&&!s.online?T('Setup-WLAN','Setup Wi-Fi'):''}
 let stT=null;
 function loadStatus(){clearTimeout(stT);fetch('/api/status').then(r=>r.json()).then(status).catch(()=>{}).finally(()=>{stT=setTimeout(loadStatus,document.hidden?20000:5000)})}
-setLang(lang,true);load();loadStatus();spy();
+call('/api/time',{t:Date.now()});setLang(lang,true);load();loadStatus();spy();
 </script></body></html>

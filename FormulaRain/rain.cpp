@@ -4,22 +4,12 @@
 #include "font.h"
 #include "formulas.h"
 #include "symbols.h"
+#include "utf8.h"
 
 static uint32_t lastUse[FORMULA_COUNT];
 static uint8_t  formulaLen[FORMULA_COUNT];   // 0 = nicht darstellbar
 
 // ---- Formeln lesen ----------------------------------------------------------
-static uint32_t nextCodepoint(const char*& p) {
-  const uint8_t c = uint8_t(*p);
-  if (!c) return 0;
-  p++;
-  if (c < 0x80) return c;
-  int extra = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : 1;
-  uint32_t cp = c & (0x3F >> extra);
-  while (extra-- && *p) cp = (cp << 6) | (uint8_t(*p++) & 0x3F);
-  return cp;
-}
-
 static int8_t find(const uint16_t* table, int n, uint32_t cp) {
   for (int i = 0; i < n; i++) if (table[i] == cp) return int8_t(i);
   return -1;
@@ -102,7 +92,9 @@ void FormulaRain::resize(int width, int height) {
     if (falling()) {                          // Bild gleich füllen, jede Spalte an anderer Stelle
       col.luck = int(random(201)) - 100;
       setStep(col);
+      prefill_ = true;
       for (int i = 3 * MAX_ROWS + int(random(2 * MAX_ROWS)); i > 0; i--) feed(c);
+      prefill_ = false;
     } else {
       fill(col);
       // Starts gleichmäßig über einen Durchgang verteilt, in gemischter Reihenfolge: sonst
@@ -123,7 +115,8 @@ void FormulaRain::feed(int c) {
   cell = Cell();
   cell.lit = true;
   if (!col.left && !col.gap) {
-    const int i = pick(rows_);
+    col.left = placeClock(col.next, MAX_ROWS);
+    const int i = col.left ? -1 : pick(rows_);
     if (i >= 0) col.left = place(i, col.next, MAX_ROWS);
     if (!set_[P_MULTI]) {                       // die vorige Formel ist schon aus dem Bild
       col.luck = int(random(201)) - 100;
@@ -186,6 +179,12 @@ int FormulaRain::place(int formula, Token* out, int maxTokens) const {
 void FormulaRain::fill(Column& c) {
   for (int r = 0; r < MAX_ROWS; r++) c.next[r] = Token();
   int row = 0;
+  Token clock[5];
+  if (const int n = placeClock(clock, 5)) {     // Uhrzeit: hat die Spalte für sich
+    row = int(random(uint32_t(rows_ - n) + 1));
+    for (int i = 0; i < n; i++) c.next[row + i] = clock[i];
+    row = rows_;
+  }
   while (row < rows_) {
     const int i = pick(rows_ - row);
     if (i < 0) break;
@@ -219,6 +218,7 @@ void FormulaRain::set(int param, long value) {
   if (param < 0 || param >= PARAM_COUNT) return;
   const int before = set_[param];
   set_.set(param, value);
+  if (param == P_CLOCK && set_[param] != before) clockWait_ = 1u << 30;   // gleich zeigen
   if ((param == P_FALL || param == P_UPWARD) && set_[param] != before) resize(w_, h_);
   if (param == P_VARY) for (int c = 0; c < cols_; c++) setStep(columns_[c]);
   if (param != P_SYMBOLS || set_[param] == before) return;
@@ -233,8 +233,10 @@ void FormulaRain::update(uint32_t now) {
   if (!started_) { started_ = true; lastNow_ = now; }
   uint32_t dt = now - lastNow_;
   lastNow_ = now;
-  if (paused_) return;
   if (dt > 200) dt = 200;                       // z. B. Browser-Tab war im Hintergrund
+  updateMoment(dt);
+  if (paused_) return;
+  clockWait_ += dt;
   const uint32_t scaled = dt * uint32_t(set_[P_SPEED]) / 100;
   time_ += scaled;
 
@@ -360,6 +362,8 @@ int FormulaRain::dropLevel(int c, int r, int bright, int glow, int peak, int dar
 // Ein Feld, y0 bis vor y1
 void FormulaRain::drawCell(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level, int white) const {
   const uint16_t* pal = palette_[white];
+  level = level * (256 - momentLevel() * 236 / 256) / 256;     // Regen tritt hinter die große Formel zurück
+  if (!level) return;
   if (t.wire >= 0) { drawWire(buf, x0 + (CELL_W - SYMBOL_W) / 2, y0, y1, t.wire, pal, level); return; }
   y0 += (y1 - y0 - CELL_H) / 2;
   if (t.base >= 0) {
@@ -425,4 +429,6 @@ void FormulaRain::render(uint16_t* buf) const {
       drawCell(buf, cell.token, x0, r * h_ / rows_, (r + 1) * h_ / rows_, level, white);
     }
   }
+
+  if (const int m = momentLevel()) drawMoment(buf, m);
 }

@@ -2,6 +2,7 @@
 // JavaScript an. Gebaut von tools/build_web.sh, benutzt in docs/index.html.
 #include "../FormulaRain/rain.h"
 #include "../FormulaRain/formulas.h"
+#include "../FormulaRain/profiles.h"
 
 #define EXPORT(name) extern "C" __attribute__((export_name(#name)))
 
@@ -17,6 +18,12 @@ EXPORT(set) void set_(int param, int value) { rain.set(param, value); }
 EXPORT(params) int params_() { return PARAM_COUNT; }
 EXPORT(key) const char* key_(int i) { return PARAMS[i].key; }
 EXPORT(limit) int limit_(int i, int what) { return what == 0 ? PARAMS[i].min : what == 1 ? PARAMS[i].max : PARAMS[i].def; }
+// Voreinstellungen: Wert des k-ten Aussehen-Parameters in Voreinstellung m
+EXPORT(looks) int looks_() { return LOOK_COUNT; }
+EXPORT(look) int look_(int k) { return LOOK[k]; }
+EXPORT(preset) int preset_(int m, int k) { static const Profiles p; return p.value(m, k); }
+EXPORT(moment) void moment_() { rain.showMoment(); }
+EXPORT(time) void time_(int h, int m) { rain.setTime(h, m); }
 EXPORT(pause) void pause_(int p) { rain.setPaused(p != 0); }
 
 EXPORT(frame) const uint32_t* frame_(double ms) {

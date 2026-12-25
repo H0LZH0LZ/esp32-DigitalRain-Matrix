@@ -5,6 +5,8 @@ window.RainView = function (cv) {
   var self = this, ctx = cv.getContext('2d'), img = document.createElement('canvas'), ictx = img.getContext('2d');
   var ex = null, W = 170, H = 320, rot = 0, fresh = {}, clock = 0, idx = {};   // eigene Uhr, damit man vorspulen kann
   function draw() {
+    var d = new Date();
+    ex.time(d.getHours(), d.getMinutes());
     var p = ex.frame(clock);
     if (img.width !== W || img.height !== H) { img.width = W; img.height = H; }
     ictx.putImageData(new ImageData(new Uint8ClampedArray(ex.memory.buffer, p, W * H * 4), W, H), 0, 0);
@@ -42,6 +44,16 @@ window.RainView = function (cv) {
     var o = {};
     for (var k in idx) { var d = ex.limit(idx[k], 2); o[k] = [d, ex.limit(idx[k], 0), ex.limit(idx[k], 1), d]; }
     return o;
+  };
+  self.moment = function () { if (ex) { ex.moment(); } };
+  self.presets = function () {   // je Voreinstellung {Schlüssel: Wert}, Reihenfolge wie Mode in profiles.h
+    var keys = Object.keys(idx), out = [];
+    for (var m = 0; m < 5; m++) {
+      var o = {};
+      for (var k = 0; k < ex.looks(); k++) { o[keys[ex.look(k)]] = ex.preset(m, k); }
+      out.push(o);
+    }
+    return out;
   };
   self.ready = Promise.resolve().then(function () {
     var bytes = Uint8Array.from(atob(window.RAIN_WASM), function (c) { return c.charCodeAt(0); });

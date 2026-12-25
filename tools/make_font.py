@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt FormulaRain/font.h: genau die Zeichen, die in formulas.h vorkommen.
+"""Erzeugt FormulaRain/font.h und font_large.h: genau die Zeichen, die in formulas.h vorkommen.
 
     pip install pillow fonttools
     python3 tools/make_font.py [JetBrainsMono-Bold.ttf]
@@ -20,6 +20,9 @@ URL = "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/master/fonts/tt
 ROOT = Path(__file__).resolve().parent.parent
 BIG = dict(size=18, w=11, h=20, base=15)     # Kasten und Grundlinie in Pixeln
 SMALL = dict(size=10, w=6, h=11, base=8)
+XL = dict(size=32, w=20, h=38, base=29)      # Formel des Augenblicks
+TEXT = dict(size=12, w=7, h=16, base=12)     # ... und ihr Name
+CLOCK = "0123456789:"
 
 # "m" ist in 6 px Breite nur ein grauer Fleck, darum von Hand: Zeilen über der Grundlinie
 SMALL_OVERRIDES = {"m": ["####..", "#.#.#.", "#.#.#.", "#.#.#.", "#.#.#."]}
@@ -36,7 +39,9 @@ def used_chars():
                 small.add({"²": "2", "³": "3"}[m[3]])
             else:
                 big.add(m[4])
-    return sorted(big), sorted(small)
+    names = set("".join(a + b for a, b in re.findall(r'^\s*\{\w+,\s*"[^"]+",\s*"([^"]+)",\s*"([^"]+)"', src, re.M)))
+    # Die große Schrift setzt Hoch- und Tiefstellungen aus BIG, darum stehen die kleinen Zeichen auch dort
+    return sorted(big | small | set(CLOCK)), sorted(small), sorted(big), sorted(names - {" "})
 
 
 def render(ttf, spec, ch):
@@ -59,22 +64,25 @@ def render(ttf, spec, ch):
 def main():
     ttf = Path(sys.argv[1]).read_bytes() if len(sys.argv) > 1 else urllib.request.urlopen(URL).read()
     cmap = TTFont(io.BytesIO(ttf)).getBestCmap()
-    out = ["// ERZEUGT von tools/make_font.py aus JetBrains Mono Bold – nicht von Hand ändern.",
-           "// Copyright 2020 The JetBrains Mono Project Authors, SIL Open Font License 1.1",
-           "// (LICENSE.JetBrainsMono). 4 Bit Deckkraft je Pixel, zeilenweise, linkes Pixel oben.",
-           "#pragma once", "#include <stdint.h>", ""]
-    for name, spec, chars in zip(("BIG", "SMALL"), (BIG, SMALL), used_chars()):
-        missing = [c for c in chars if ord(c) not in cmap]
-        if missing:
-            sys.exit(f"Nicht in der Schrift: {' '.join(missing)}")
-        size = (spec["w"] * spec["h"] + 1) // 2
-        out += [f"static constexpr int FONT_{name}_W = {spec['w']}, FONT_{name}_H = {spec['h']}, FONT_{name}_N = {len(chars)};",
-                f"static const uint16_t FONT_{name}_CP[] = {{", "  " + ", ".join(f"0x{ord(c):04X}" for c in chars), "};",
-                f"static const uint8_t FONT_{name}[][{size}] = {{"]
-        out += [f"  /* {c} */ {{" + ",".join(map(str, render(ttf, spec, c))) + "}," for c in chars]
-        out += ["};", ""]
-        print(f"{name}: {len(chars)} Zeichen, {len(chars) * size} Bytes")
-    (ROOT / "FormulaRain/font.h").write_text("\n".join(out), encoding="utf-8")
+    big, small, xl, names = used_chars()
+    for file, fonts in (("font.h", (("BIG", BIG, big), ("SMALL", SMALL, small))),
+                        ("font_large.h", (("XL", XL, xl), ("TEXT", TEXT, names)))):
+        out = ["// ERZEUGT von tools/make_font.py aus JetBrains Mono Bold – nicht von Hand ändern.",
+               "// Copyright 2020 The JetBrains Mono Project Authors, SIL Open Font License 1.1",
+               "// (LICENSE.JetBrainsMono). 4 Bit Deckkraft je Pixel, zeilenweise, linkes Pixel oben.",
+               "#pragma once", "#include <stdint.h>", ""]
+        for name, spec, chars in fonts:
+            missing = [c for c in chars if ord(c) not in cmap]
+            if missing:
+                sys.exit(f"Nicht in der Schrift: {' '.join(missing)}")
+            size = (spec["w"] * spec["h"] + 1) // 2
+            out += [f"static constexpr int FONT_{name}_W = {spec['w']}, FONT_{name}_H = {spec['h']}, FONT_{name}_N = {len(chars)};",
+                    f"static const uint16_t FONT_{name}_CP[] = {{", "  " + ", ".join(f"0x{ord(c):04X}" for c in chars), "};",
+                    f"static const uint8_t FONT_{name}[][{size}] = {{"]
+            out += [f"  /* {c} */ {{" + ",".join(map(str, render(ttf, spec, c))) + "}," for c in chars]
+            out += ["};", ""]
+            print(f"{name}: {len(chars)} Zeichen, {len(chars) * size} Bytes")
+        (ROOT / "FormulaRain" / file).write_text("\n".join(out), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -20,13 +20,13 @@ Read them from bottom to top, the white symbol leads the way.
 | Button | Short press | Long press (0.7 s) |
 |---|---|---|
 | BOOT | rotate by another 90° (all four directions) | Wi-Fi info, open the setup Wi-Fi |
-| KEY | pause / resume | speed: slow, normal, fast |
+| KEY | pause / resume | speed: slow, normal, fast; hold 2 s: formula of the moment |
 
 ### Settings in the browser
 
 The board opens the Wi-Fi **Formelregen** (no password) with a settings page at
-`http://192.168.4.1`: frequency and brightness of the symbols, number and brightness of the
-formulas, subjects, speed, rotation and more. Enter your own Wi-Fi there and the page is at
+`http://192.168.4.1`: presets (your own settings stay saved), symbols, number and brightness of the
+formulas, subjects, speed, rotation, formula of the moment, time in the rain and more. Enter your own Wi-Fi there and the page is at
 `http://formelregen.local` in your home network.
 [Demo without a board](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/)
 

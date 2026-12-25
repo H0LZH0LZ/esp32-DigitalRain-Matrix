@@ -85,7 +85,7 @@ def main():
         src, exe = Path(tmp, "main.cpp"), str(Path(tmp, "gif"))
         src.write_text(MAIN)
         subprocess.run([os.environ.get("CXX", "g++"), "-O2", f"-I{ROOT}/FormulaRain", "-o", exe, src,
-                        ROOT / "FormulaRain/rain.cpp"], check=True)
+                        ROOT / "FormulaRain/rain.cpp", ROOT / "FormulaRain/moment.cpp"], check=True)
         for name, fall, seed in (("formelregen-stehend.gif", 0, 11), ("formelregen-laufend.gif", 1, 4)):
             build(name, list(frames(exe, fall, seed, FPS * SECONDS)))
 

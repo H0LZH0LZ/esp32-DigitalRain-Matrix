@@ -6,7 +6,8 @@
 
 enum Param : uint8_t {
   P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_TAIL, P_BELOW, P_SWAP, P_FALL, P_UPWARD, P_MULTI, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_VARY, P_HOLD, P_FADE, P_LINGER,
-  P_FIELDS, P_ROTATION, P_BACKLIGHT, PARAM_COUNT
+  P_FIELDS, P_ROTATION, P_BACKLIGHT,
+  P_MOMENT, P_MOMENT_EVERY, P_MOMENT_SHOW, P_CLOCK, P_CLOCK_EVERY, P_LANG, PARAM_COUNT
 };
 
 struct ParamInfo { const char* key; int16_t min, max, def; };   // key: höchstens 15 Zeichen (NVS)
@@ -15,7 +16,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"symbols",    0, 100,  85},   // % der Lücken mit Schaltzeichen statt reiner Leitung
   {"symlight",   0, 100,  85},   // hellster Punkt des Schweifs, %
   {"wire",       0,   1,   1},   // reine Leitung zeichnen
-  {"tail",       0,  16,   6},   // Schweif über der Formel, Anzahl Felder
+  {"tail",       0,  16,  10},   // Schweif über der Formel, Anzahl Felder
   {"below",      0, 100,  10},   // Helligkeit unter der Formel, % (nie heller als symlight)
   {"change",     1, 101,   5},   // Schaltzeichen wechselt im Schnitt nach so viel 0,1 s; 101 = nie.
                                  // Zum Vergleich: Film etwa 5, ursprüngliche Arduino-Bibliothek 1
@@ -33,6 +34,12 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"fields",     1,  15,  15},   // Fachgebiete, ein Bit je Field (formulas.h)
   {"rotation",   0,   3,   0},   // Drehung in 90°-Schritten
   {"backlight",  5, 100,  78},   // Display-Beleuchtung, %
+  {"moment",     0,   1,   1},   // Formel des Augenblicks an/aus
+  {"momevery",   1,  60,   3},   // ... alle so viele Minuten
+  {"momshow",    3,  30,   8},   // ... so viele Sekunden lang
+  {"clock",      0,   1,   0},   // Uhrzeit als Tropfen an/aus
+  {"clkevery",  10, 300,  30},   // ... alle so viele Sekunden
+  {"lang",       0,   1,   0},   // Sprache der Formelnamen: 0 Deutsch, 1 Englisch
 };
 
 struct Settings {
