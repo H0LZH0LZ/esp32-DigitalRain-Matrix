@@ -2,6 +2,7 @@
 // Derselbe Code läuft auf dem Board und (als WebAssembly) auf der Projektseite.
 #pragma once
 #include <stdint.h>
+#include "settings.h"
 
 // Ein Feld einer Spalte: großes Zeichen mit Tief-/Hochstellung, bis zu drei kleine Zeichen
 // (Indizes in die Schrift, font.h) oder ein Stück Leiterbahn. -1 = nichts.
@@ -16,7 +17,6 @@ class FormulaRain {
 public:
   static constexpr int CELL_W = 17, CELL_H = 20;
   static constexpr int MAX_COLS = 18, MAX_ROWS = 16;
-  static constexpr int SPEEDS = 3;
 
   // swapBytes: Farben mit vertauschten Bytes ablegen (so erwartet sie das Display)
   void begin(int width, int height, uint32_t seed, bool swapBytes);
@@ -24,9 +24,9 @@ public:
   void update(uint32_t nowMs);
   void render(uint16_t* rgb565) const;  // schreibt width * height Pixel
 
-  void setSpeed(int s) { speed_ = uint8_t(s) % SPEEDS; }
+  void set(int param, long value);      // wirkt sofort; Drehung und Beleuchtung macht der Aufrufer
   void setPaused(bool p) { paused_ = p; }
-  int  speed() const { return speed_; }
+  int  get(int param) const { return set_[param]; }
   bool paused() const { return paused_; }
   int  cols() const { return cols_; }
   int  rows() const { return rows_; }
@@ -49,6 +49,7 @@ private:
 
   uint32_t random(uint32_t n);     // 0 .. n-1
   void fill(Column& c);
+  void rollWire(Token& t);
   int  pick(int maxLen);
   void buildPalette();
   void drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const uint16_t* pal, int level) const;
@@ -57,7 +58,8 @@ private:
 
   int      w_ = 0, h_ = 0, cols_ = 0, rows_ = 0;
   bool     swap_ = false, paused_ = false;
-  uint8_t  speed_ = 1, lastSymbol_ = 0;
+  uint8_t  lastSymbol_ = 0;
+  Settings set_;
   uint32_t rng_ = 1, lastNow_ = 0, time_ = 0, useCounter_ = 0;
   bool     started_ = false;
   Cell     cells_[MAX_COLS][MAX_ROWS];

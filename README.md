@@ -17,10 +17,16 @@ dunkle Leiterbahn mit Schaltzeichen die Formeln.
 
 | Taste | Kurz | Lang (0,7 s) |
 |---|---|---|
-| BOOT | um 90° weiterdrehen (alle vier Richtungen) | ebenso |
+| BOOT | um 90° weiterdrehen (alle vier Richtungen) | WLAN-Info, Setup-WLAN öffnen |
 | KEY | Pause / weiter | Tempo: langsam, normal, schnell |
 
-Drehung und Tempo bleiben gespeichert.
+### Einstellungen im Browser
+
+Das Board öffnet das WLAN **Formelregen** (ohne Passwort) mit einer Einstellungsseite unter
+`http://192.168.4.1`: Häufigkeit und Helligkeit der Schaltzeichen, Anzahl und Helligkeit der
+Formeln, Fachgebiete, Tempo, Drehung und mehr. Trägt man dort das eigene WLAN ein, ist die Seite
+im Heimnetz unter `http://formelregen.local` erreichbar.
+[Demo ohne Board](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/)
 
 ## Installieren
 
@@ -47,8 +53,9 @@ bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install pla
 
 | Pfad | Inhalt |
 |---|---|
-| `FormulaRain/` | Firmware: `formulas.h` Formeln, `symbols.h` Schaltzeichen, `rain.cpp` Animation, `config.h` Tempo und Helligkeit, `board.h` Pins |
-| `docs/` | Projektseite mit Web-Flasher |
+| `FormulaRain/` | Firmware: `formulas.h` Formeln, `symbols.h` Schaltzeichen, `rain.cpp` Animation, `settings.h` Einstellungen, `net.cpp` WLAN, `web.cpp` Schnittstelle, `board.h` Pins |
+| `web/` | Einstellungsseite des Boards, `tools/gen_pages.py` baut daraus Firmware-Daten und Demo |
+| `docs/` | Projektseite mit Web-Flasher und Demo |
 | `emu/` | bindet `rain.cpp` als WebAssembly an die Projektseite an |
 | `src/`, `examples/` | die ursprüngliche Arduino-Bibliothek, unverändert ([Anleitung](README.library.md)) |
 
@@ -56,5 +63,5 @@ bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install pla
 
 Fork von [Digital Rain Animation](https://github.com/0015/TP_Arduino_DigitalRain_Anim) von Eric Nam
 (MIT, [License.txt](License.txt)). Display: [LovyanGFX](https://github.com/lovyan03/LovyanGFX)
-(FreeBSD). Schrift: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL OFL 1.1).
+(FreeBSD). Schriften: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) und Raleway (SIL OFL 1.1).
 Installation im Browser: [ESP Web Tools](https://github.com/esphome/esp-web-tools) (Apache 2.0).

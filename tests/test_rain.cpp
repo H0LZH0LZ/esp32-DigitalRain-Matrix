@@ -47,7 +47,7 @@ int main() {
       rain.render(&buf[1000]);
       frames++;
       for (int k = 0; k < n; k++) lit += buf[1000 + k] != 0;
-      if (i % 2500 == 0) rain.setSpeed(i / 2500);
+      if (i % 2500 == 0) rain.set(P_SPEED, 50 + i / 100);
     }
     // Jede Spalte ist von oben bis unten durchgehend gefüllt
     for (int c = 0; c < rain.cols(); c++)
@@ -61,6 +61,36 @@ int main() {
     const double pct = 100.0 * lit / frames / n;
     printf("%dx%d: %d Spalten, %d Zeilen, %.1f %% der Pixel leuchten\n", s[0], s[1], rain.cols(), rain.rows(), pct);
     CHECK(pct > 3 && pct < 40, "Bild zu leer oder zu voll");
+  }
+
+  // Einstellungen: Grenzwerte in allen Kombinationen von klein und groß, ohne Absturz
+  {
+    std::vector<uint16_t> img(320 * 170);
+    auto lit = [&] { rain.render(img.data()); long n = 0; for (uint16_t p : img) n += p != 0; return n; };
+    for (int mask = 0; mask < 1 << PARAM_COUNT; mask += 7) {
+      for (int p = 0; p < PARAM_COUNT; p++) rain.set(p, mask >> p & 1 ? 9999 : -9999);
+      for (int i = 0; i < 40; i++) rain.update(uint32_t(mask) * 10000 + i * 150);
+      rain.render(img.data());
+    }
+    rain.set(99, 1);
+    for (int p = 0; p < PARAM_COUNT; p++) {
+      CHECK(rain.get(p) >= PARAMS[p].min && rain.get(p) <= PARAMS[p].max, "Grenzen von %s", PARAMS[p].key);
+      CHECK(strlen(PARAMS[p].key) <= 15, "%s: Schlüssel zu lang für den Flash-Speicher", PARAMS[p].key);
+      rain.set(p, PARAMS[p].def);
+    }
+    CHECK(PARAMS[P_FIELDS].max == (1 << FIELD_COUNT) - 1, "Fachgebiete in settings.h");
+    rain.resize(170, 320);         // im Querformat passt oft nur eine Formel je Spalte
+    auto run = [&] { static uint32_t t = 0; for (int i = 0; i < 300; i++) rain.update(t += 100); };
+    auto with = [&](int p, int v) { rain.set(p, v); run(); long n = 0; for (int i = 0; i < 20; i++) { run(); n += lit(); } return n; };
+    CHECK(with(P_SYMBOLS, 100) > with(P_SYMBOLS, 0) * 11 / 10, "Häufigkeit der Schaltzeichen wirkt nicht");
+    rain.set(P_SYMBOLS, 85);
+    const long on = with(P_SYMBOL_LIGHT, 38);
+    CHECK(with(P_SYMBOL_LIGHT, 0) < on, "Helligkeit 0 blendet Schaltzeichen nicht aus");
+    rain.set(P_SYMBOL_LIGHT, 0);   // nur noch Formeln zählen
+    CHECK(with(P_DENSITY, 100) > with(P_DENSITY, 0) * 13 / 10, "Formeldichte wirkt nicht");
+    for (int p = 0; p < PARAM_COUNT; p++) rain.set(p, PARAMS[p].def);
+    rain.resize(320, 170);
+    run();
   }
 
   // Nur Grün und Weiß: der Grünanteil ist überall mindestens so hoch wie Rot und Blau

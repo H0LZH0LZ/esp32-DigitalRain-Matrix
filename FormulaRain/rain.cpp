@@ -89,9 +89,9 @@ void FormulaRain::resize(int width, int height) {
 // Wählt aus ein paar Zufallstreffern die Formel, die am längsten nicht zu sehen war
 int FormulaRain::pick(int maxLen) {
   int best = -1;
-  for (int tries = 0, hits = 0; tries < 60 && hits < 8; tries++) {
+  for (int tries = 0, hits = 0; tries < 400 && hits < 8; tries++) {
     const int i = int(random(FORMULA_COUNT));
-    if (!formulaLen[i] || formulaLen[i] > maxLen) continue;
+    if (!formulaLen[i] || formulaLen[i] > maxLen || !(set_[P_FIELDS] >> FORMULAS[i].field & 1)) continue;
     hits++;
     if (best < 0 || lastUse[i] < lastUse[best]) best = i;
   }
@@ -108,29 +108,48 @@ void FormulaRain::fill(Column& c) {
     const int i = pick(rows_ - row);
     if (i < 0) break;
     const int len = formulaLen[i], spare = rows_ - row - len;
-    row += int(random(uint32_t(spare < 3 ? spare : 3) + 1));
+    // Bei geringer Dichte darf der Anfang weiter unten liegen, sonst stünden alle Formeln oben
+    const int shift = spare <= 3 ? spare : 3 + (spare - 3) * (100 - set_[P_DENSITY]) / 100;
+    row += int(random(uint32_t(shift) + 1));
     parse(FORMULAS[i].text, &c.next[row], MAX_ROWS - row);
     row += len + 1;
+    if (random(100) >= uint32_t(set_[P_DENSITY])) break;
   }
   for (int r = 0; r < rows_; r++) {
-    if (!c.next[r].blank()) continue;
-    if (random(100) >= SYMBOL_PERCENT) { c.next[r].wire = 0; continue; }
-    // Der Reihe nach mit zufälliger Schrittweite: nie zweimal dasselbe hintereinander
-    lastSymbol_ = uint8_t((lastSymbol_ + 1 + random(SYMBOL_COUNT - 1)) % SYMBOL_COUNT);
-    c.next[r].wire = int8_t(1 + lastSymbol_);
+    if (c.next[r].blank()) rollWire(c.next[r]);
   }
   c.head   = 0;
   c.stepMs = STEP_MIN_MS + random(STEP_MAX_MS - STEP_MIN_MS + 1);
 }
 
+// Leitung oder Schaltzeichen, je nach eingestellter Häufigkeit
+void FormulaRain::rollWire(Token& t) {
+  t.wire = 0;
+  if (random(100) >= uint32_t(set_[P_SYMBOLS])) return;
+  // Mit zufälliger Schrittweite weiter: nie zweimal dasselbe hintereinander
+  lastSymbol_ = uint8_t((lastSymbol_ + 1 + random(SYMBOL_COUNT - 1)) % SYMBOL_COUNT);
+  t.wire = int8_t(1 + lastSymbol_);
+}
+
+void FormulaRain::set(int param, long value) {
+  if (param < 0 || param >= PARAM_COUNT) return;
+  const int before = set_[param];
+  set_.set(param, value);
+  if (param != P_SYMBOLS || set_[param] == before) return;
+  for (int c = 0; c < cols_; c++)               // gleich sichtbar, nicht erst im nächsten Durchgang
+    for (int r = 0; r < rows_; r++) {
+      if (cells_[c][r].token.wire >= 0) rollWire(cells_[c][r].token);
+      if (columns_[c].next[r].wire >= 0) rollWire(columns_[c].next[r]);
+    }
+}
+
 void FormulaRain::update(uint32_t now) {
-  static const uint8_t SPEED_PCT[SPEEDS] = {55, 100, 180};
   if (!started_) { started_ = true; lastNow_ = now; }
   uint32_t dt = now - lastNow_;
   lastNow_ = now;
   if (paused_) return;
   if (dt > 200) dt = 200;                       // z. B. Browser-Tab war im Hintergrund
-  time_ += dt * SPEED_PCT[speed_] / 100;
+  time_ += dt * uint32_t(set_[P_SPEED]) / 100;
 
   for (int c = 0; c < cols_; c++) {
     Column& col = columns_[c];
@@ -141,7 +160,7 @@ void FormulaRain::update(uint32_t now) {
       cell.lit   = !cell.token.blank();
       cell.since = col.due;
       col.head++;
-      col.due += col.head >= rows_ ? PAUSE_MIN_MS + HOLD_MS / 2 + random(PAUSE_MAX_MS) : col.stepMs;
+      col.due += col.head >= rows_ ? PAUSE_MIN_MS + random(PAUSE_MAX_MS - PAUSE_MIN_MS) : col.stepMs;
     }
   }
 }
@@ -189,6 +208,10 @@ void FormulaRain::drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const
 void FormulaRain::render(uint16_t* buf) const {
   for (int i = 0, n = w_ * h_; i < n; i++) buf[i] = 0;
 
+  const int wireLevel = 63 * set_[P_SYMBOL_LIGHT] / 100, bright = 63 * set_[P_LIGHT] / 100;
+  const int glow = bright * set_[P_GLOW] / 100;
+  const uint32_t holdMs = uint32_t(set_[P_HOLD]) * 100, fadeMs = uint32_t(set_[P_FADE]) * 100;
+
   for (int c = 0; c < cols_; c++) {
     const int x0 = c * w_ / cols_ + (w_ / cols_ - CELL_W) / 2;
     for (int r = 0; r < rows_; r++) {
@@ -199,12 +222,13 @@ void FormulaRain::render(uint16_t* buf) const {
 
       // Formeln: hell, dann gehalten, dann quadratisch bis auf ein Nachglimmen ausgeblendet.
       // Leiterbahn: blitzt im Kopf auf und bleibt danach dunkel stehen.
-      int level = 63;
+      int level = bright;
       if (cell.token.wire >= 0) {
-        level = WIRE_LEVEL + (63 - WIRE_LEVEL) * white / 7;
-      } else if (age > HOLD_MS) {
-        const int rest = age < HOLD_MS + FADE_MS ? int((HOLD_MS + FADE_MS - age) * 63 / FADE_MS) : 0;
-        level = GLOW_LEVEL + (63 - GLOW_LEVEL) * rest * rest / (63 * 63);
+        if (!wireLevel || (cell.token.wire == 0 && !set_[P_WIRE])) continue;
+        level = wireLevel + (63 - wireLevel) * white / 7;
+      } else if (age > holdMs) {
+        const int rest = age < holdMs + fadeMs ? int((holdMs + fadeMs - age) * 63 / fadeMs) : 0;
+        level = glow + (bright - glow) * rest * rest / (63 * 63);
       }
       const uint16_t* pal = palette_[white];
 

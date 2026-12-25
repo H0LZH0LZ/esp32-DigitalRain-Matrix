@@ -12,7 +12,11 @@ static int         pixels;
 
 EXPORT(begin) void begin_(int w, int h, uint32_t seed) { pixels = w * h; rain.begin(w, h, seed, false); }
 EXPORT(resize) void resize_(int w, int h) { pixels = w * h; rain.resize(w, h); }
-EXPORT(speed) void speed_(int s) { rain.setSpeed(s); }
+EXPORT(set) void set_(int param, int value) { rain.set(param, value); }
+// Einstellungen: what 0 kleinster, 1 größter, 2 Standardwert
+EXPORT(params) int params_() { return PARAM_COUNT; }
+EXPORT(key) const char* key_(int i) { return PARAMS[i].key; }
+EXPORT(limit) int limit_(int i, int what) { return what == 0 ? PARAMS[i].min : what == 1 ? PARAMS[i].max : PARAMS[i].def; }
 EXPORT(pause) void pause_(int p) { rain.setPaused(p != 0); }
 
 EXPORT(frame) const uint32_t* frame_(double ms) {

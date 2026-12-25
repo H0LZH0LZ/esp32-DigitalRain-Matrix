@@ -1,0 +1,37 @@
+// Einstellungen, die sich auf der Webseite des Geräts ändern lassen. Diese Tabelle gilt für
+// Firmware, Einstellungsseite, Vorschau und Demo; Grenzen und Standardwerte stehen nur hier.
+#pragma once
+#include <stdint.h>
+#include <string.h>
+
+enum Param : uint8_t {
+  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_HOLD, P_FADE,
+  P_FIELDS, P_ROTATION, P_BACKLIGHT, PARAM_COUNT
+};
+
+struct ParamInfo { const char* key; int16_t min, max, def; };   // key: höchstens 15 Zeichen (NVS)
+
+static const ParamInfo PARAMS[PARAM_COUNT] = {
+  {"symbols",    0, 100,  85},   // % der Lücken mit Schaltzeichen statt reiner Leitung
+  {"symlight",   0, 100,  38},   // Helligkeit von Schaltzeichen und Leitung, %
+  {"wire",       0,   1,   1},   // reine Leitung zeichnen
+  {"density",    0, 100,  70},   // Formeldichte, %: weniger Formeln = mehr Platz für Schaltzeichen
+  {"light",     20, 100, 100},   // Helligkeit der Formeln, %
+  {"glow",       0,  60,  20},   // Nachglimmen verblasster Formeln, %
+  {"speed",     25, 300, 100},   // Tempo, %
+  {"hold",       5, 100,  26},   // Formel bleibt hell, 0,1 s
+  {"fade",       2,  60,  22},   // Formel verblasst, 0,1 s
+  {"fields",     1,  63,  63},   // Fachgebiete, ein Bit je Field (formulas.h)
+  {"rotation",   0,   3,   0},   // Drehung in 90°-Schritten
+  {"backlight",  5, 100,  78},   // Display-Beleuchtung, %
+};
+
+struct Settings {
+  int16_t v[PARAM_COUNT];
+  Settings() { reset(); }
+  void reset() { for (int i = 0; i < PARAM_COUNT; i++) v[i] = PARAMS[i].def; }
+  void set(int i, long x) {
+    v[i] = int16_t(x < PARAMS[i].min ? PARAMS[i].min : x > PARAMS[i].max ? PARAMS[i].max : x);
+  }
+  int operator[](int i) const { return v[i]; }
+};

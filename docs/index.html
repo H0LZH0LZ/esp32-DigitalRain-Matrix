@@ -132,10 +132,6 @@ h2.coll::after{content:"";margin-left:auto;margin-right:12px;width:8px;height:8p
 #allBtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:360px){#allBtn{width:44px;justify-content:center;padding:0}#allBtn .tx{display:none}}
 
-.sbtn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg);
- font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.sbtn:hover:not(:disabled){background:var(--hov)}
-.sbtn:disabled{opacity:.5;cursor:default}
 /* Projektkasten: laufende Anzeige neben dem Text */
 .intro{padding:0!important}
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 32px;align-items:center;padding:24px;border-top:4px solid var(--acc)}
@@ -143,11 +139,8 @@ h2.coll::after{content:"";margin-left:auto;margin-right:12px;width:8px;height:8p
 .dev canvas{display:block;width:255px;height:auto;image-rendering:pixelated;background:#000}
 .ht{font-size:26px;font-weight:700;margin:0 0 10px;line-height:1.2;text-wrap:balance}
 .hero p{margin:0 0 10px}
-.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px;max-width:420px}
-.ctl .sbtn{justify-content:space-between}
-.ctl .sbtn small{white-space:nowrap}
-.dev:fullscreen{display:flex;align-items:center;justify-content:center;background:#000;padding:0;border-radius:0;box-shadow:none}
-.dev:fullscreen canvas{width:100%;height:100%;object-fit:contain}
+.demobtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:8px 18px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-weight:600;text-decoration:none}
+.demobtn:hover{filter:brightness(1.1)}
 @media (max-width:640px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center;padding:20px 16px}.hero>div:last-child{width:100%}.dev canvas{width:221px}}
 
 /* Formeltabelle */
@@ -237,7 +230,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  :root,:root[data-theme]{--bg:#fff;--card:#fff;--card2:#f2f2f5;--fg:#000;--mute:#38383d;--line:#d0d0d6;--hov:#e9e9ee;--acc:#5f6368;--accfg:#fff;--warn:#c2410c;--warnbg:#fbece4}
  html,body{background:#fff}
  body{padding:0}
- #prog,#menuBtn,#nav,#shade,#allBtn,.flash,.ctl,.navc{display:none!important}
+ #prog,#menuBtn,#nav,#shade,#allBtn,.flash,.demobtn,.navc{display:none!important}
  main,html.navoff main{margin:0!important;padding:0!important;max-width:none}
  main>h1{position:static;height:auto;padding:0 0 12px;border:0;font-size:22px}
  main>h1::before{display:none}
@@ -292,12 +285,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
      <p data-l="en">On the LILYGO T-Display-S3, real formulas fall instead of Japanese characters: from Ohm's law through AC circuits and Maxwell to De Morgan. A circuit trace with component symbols connects them.</p>
      <p data-l="de">Die Anzeige hier läuft mit demselben Animationscode wie das Board.</p>
      <p data-l="en">The display on this page runs the same animation code as the board.</p>
-     <div class="ctl">
-      <button type="button" class="sbtn" id="bRot"></button>
-      <button type="button" class="sbtn" id="bSpeed"></button>
-      <button type="button" class="sbtn" id="bPause"></button>
-      <button type="button" class="sbtn" id="bFull"></button>
-     </div>
+     <a class="demobtn" href="demo/" target="_blank" rel="noopener"><span data-l="de">Demo öffnen: alle Einstellungen ausprobieren</span><span data-l="en">Open the demo: try all settings</span> ↗</a>
      <p class="msg warn" id="noRain" hidden></p>
     </div>
    </div>
@@ -308,6 +296,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <h2 id="links" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
   <section class="tiles">
    <a class="row" href="https://github.com/H0LZH0LZ/esp32-DigitalRain-Matrix" target="_blank" rel="noopener"><span><span class="t">GitHub</span><small class="note" data-l="de">Quellcode und Anleitung</small><small class="note" data-l="en">Source code and guide</small></span></a>
+   <a class="row" href="demo/" target="_blank" rel="noopener"><span><span class="t">Demo</span><small class="note" data-l="de">Einstellungsseite des Boards im Browser</small><small class="note" data-l="en">The board's settings page in the browser</small></span></a>
    <a class="row" href="#kap2" ><span><span class="t"><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span></span><small class="note" data-l="de">Direkt aus dem Browser auf das Board</small><small class="note" data-l="en">Straight from the browser to the board</small></span></a>
    <a class="row" href="https://github.com/0015/TP_Arduino_DigitalRain_Anim" target="_blank" rel="noopener"><span><span class="t">Digital Rain Animation</span><small class="note" data-l="de">Vorbild: Arduino-Bibliothek von Eric Nam</small><small class="note" data-l="en">Original: Arduino library by Eric Nam</small></span></a>
   </section>
@@ -318,15 +307,35 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <section class="doc">
    <div data-l="de">
 <div class="tw"><table><thead><tr><th>Taste</th><th>Kurz drücken</th><th>Lang drücken (0,7 s)</th></tr></thead><tbody>
-<tr><td data-th="Taste"><kbd>BOOT</kbd></td><td data-th="Kurz drücken">um 90° weiterdrehen, durch alle vier Richtungen</td><td data-th="Lang drücken (0,7 s)">ebenso</td></tr>
+<tr><td data-th="Taste"><kbd>BOOT</kbd></td><td data-th="Kurz drücken">um 90° weiterdrehen, durch alle vier Richtungen</td><td data-th="Lang drücken (0,7 s)">WLAN-Info anzeigen und Setup-WLAN für 5 Minuten öffnen</td></tr>
 <tr><td data-th="Taste"><kbd>KEY</kbd></td><td data-th="Kurz drücken">Pause und weiter, z. B. um eine Formel in Ruhe zu lesen</td><td data-th="Lang drücken (0,7 s)">Tempo: langsam, normal, schnell</td></tr>
-</tbody></table></div><p>Drehung und Tempo merkt sich das Board.</p>
+</tbody></table></div><h3>Einstellungen im Browser</h3>
+<p>Das Board hat eine eigene Einstellungsseite. In der <a href="demo/" target="_blank" rel="noopener">Demo</a> kannst du sie ohne Board ausprobieren.</p>
+<ul><li><b>Schaltzeichen:</b> Häufigkeit, Helligkeit, Leitungen an oder aus</li><li><b>Formeln:</b> Anzahl, Helligkeit, Nachglimmen, Leuchtdauer und Fachgebiete</li><li><b>Bewegung und Display:</b> Tempo, Displayhelligkeit, Drehung</li></ul>
+<p>Jede Änderung ist gleich auf dem Display zu sehen und bleibt gespeichert.</p>
+<h3>WLAN einrichten</h3>
+<div class="step"><b class="n">1</b><div>Das Handy mit dem WLAN <b>Formelregen</b> verbinden. Ab Werk ist es ohne Passwort.</div></div>
+<div class="step"><b class="n">2</b><div>Die Einstellungsseite öffnet sich meist von selbst, sonst <code>http://192.168.4.1</code> aufrufen.</div></div>
+<div class="step"><b class="n">3</b><div>Unter <b>WLAN</b> das eigene Netz suchen, antippen, Passwort eingeben und speichern.</div></div>
+<div class="step"><b class="n">4</b><div>Danach ist die Seite im Heimnetz unter <code>http://formelregen.local</code> erreichbar. Klappt das nicht, <kbd>BOOT</kbd> lang drücken: Das Display zeigt die IP-Adresse.</div></div>
+<p>Das ist freiwillig, der Formelregen läuft auch ohne WLAN. Das Board merkt sich bis zu 8 Netze und schließt das Setup-WLAN, sobald es im Heimnetz ist.</p>
+<div class="note">Die Einstellungsseite hat kein eigenes Passwort: Wer im selben WLAN ist, kann die Anzeige verstellen. Gespeicherte WLAN-Passwörter zeigt sie nie an. Für das Setup-WLAN kannst du ein Passwort festlegen.</div>
    </div>
    <div data-l="en">
 <div class="tw"><table><thead><tr><th>Button</th><th>Short press</th><th>Long press (0.7 s)</th></tr></thead><tbody>
-<tr><td data-th="Button"><kbd>BOOT</kbd></td><td data-th="Short press">rotate by another 90°, through all four directions</td><td data-th="Long press (0.7 s)">same</td></tr>
+<tr><td data-th="Button"><kbd>BOOT</kbd></td><td data-th="Short press">rotate by another 90°, through all four directions</td><td data-th="Long press (0.7 s)">show Wi-Fi info and open the setup Wi-Fi for 5 minutes</td></tr>
 <tr><td data-th="Button"><kbd>KEY</kbd></td><td data-th="Short press">pause and resume, for example to read a formula</td><td data-th="Long press (0.7 s)">speed: slow, normal, fast</td></tr>
-</tbody></table></div><p>The board remembers rotation and speed.</p>
+</tbody></table></div><h3>Settings in the browser</h3>
+<p>The board has its own settings page. Try it without a board in the <a href="demo/" target="_blank" rel="noopener">demo</a>.</p>
+<ul><li><b>Component symbols:</b> frequency, brightness, wires on or off</li><li><b>Formulas:</b> number, brightness, afterglow, duration and subjects</li><li><b>Motion and display:</b> speed, display brightness, rotation</li></ul>
+<p>Every change shows on the display right away and is saved.</p>
+<h3>Setting up Wi-Fi</h3>
+<div class="step"><b class="n">1</b><div>Connect your phone to the Wi-Fi <b>Formelregen</b>. It has no password by default.</div></div>
+<div class="step"><b class="n">2</b><div>The settings page usually opens by itself, otherwise go to <code>http://192.168.4.1</code>.</div></div>
+<div class="step"><b class="n">3</b><div>Under <b>Wi-Fi</b>, search for your network, tap it, enter the password and save.</div></div>
+<div class="step"><b class="n">4</b><div>The page is then at <code>http://formelregen.local</code> in your home network. If that does not work, long-press <kbd>BOOT</kbd>: the display shows the IP address.</div></div>
+<p>This is optional, Formula Rain also runs without Wi-Fi. The board remembers up to 8 networks and closes the setup Wi-Fi once it is in the home network.</p>
+<div class="note">The settings page has no password of its own: anyone in the same Wi-Fi can change the display. It never shows saved Wi-Fi passwords. You can set a password for the setup Wi-Fi.</div>
    </div>
   </section>
  </div>
@@ -408,7 +417,7 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
   <h2 id="kap5" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">5</span><span data-l="de">Hardware</span><span data-l="en">Hardware</span></h2>
   <section class="doc">
    <div data-l="de">
-<p>Es wird nur das <a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO T-Display-S3</a> gebraucht: ESP32-S3 mit 1,9″-Display (ST7789, 170 × 320 Pixel) und zwei Tasten. Kein WLAN, keine Verkabelung.</p><div class="tw"><table><thead><tr><th>Funktion</th><th>GPIO</th></tr></thead><tbody>
+<p>Es wird nur das <a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO T-Display-S3</a> gebraucht: ESP32-S3 mit 1,9″-Display (ST7789, 170 × 320 Pixel) und zwei Tasten. Keine Verkabelung.</p><div class="tw"><table><thead><tr><th>Funktion</th><th>GPIO</th></tr></thead><tbody>
 <tr><td data-th="Funktion">Display, Daten</td><td data-th="GPIO">D0–D7: 39, 40, 41, 42, 45, 46, 47, 48</td></tr>
 <tr><td data-th="Funktion">Display, Steuerung</td><td data-th="GPIO">WR 8, RD 9, DC 7, CS 6, RST 5</td></tr>
 <tr><td data-th="Funktion">Beleuchtung, Versorgung</td><td data-th="GPIO">BL 38, Power 15</td></tr>
@@ -416,7 +425,7 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 </tbody></table></div>
    </div>
    <div data-l="en">
-<p>All you need is the <a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO T-Display-S3</a>: an ESP32-S3 with a 1.9″ display (ST7789, 170 × 320 pixels) and two buttons. No Wi-Fi, no wiring.</p><div class="tw"><table><thead><tr><th>Function</th><th>GPIO</th></tr></thead><tbody>
+<p>All you need is the <a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO T-Display-S3</a>: an ESP32-S3 with a 1.9″ display (ST7789, 170 × 320 pixels) and two buttons. No wiring.</p><div class="tw"><table><thead><tr><th>Function</th><th>GPIO</th></tr></thead><tbody>
 <tr><td data-th="Function">Display, data</td><td data-th="GPIO">D0–D7: 39, 40, 41, 42, 45, 46, 47, 48</td></tr>
 <tr><td data-th="Function">Display, control</td><td data-th="GPIO">WR 8, RD 9, DC 7, CS 6, RST 5</td></tr>
 <tr><td data-th="Function">Backlight, power</td><td data-th="GPIO">BL 38, Power 15</td></tr>
@@ -466,7 +475,7 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 <footer class="copy">© Christian Holz</footer>
 
 <script type="module" src="ewt/install-button.js"></script>
-<script src="rain.js?v=f1441837"></script>
+<script src="rain.js?v=b2ed4970"></script>
 <script>
 (function () {
 'use strict';
@@ -694,48 +703,13 @@ window.addEventListener('afterprint', function () {
   if (printClosed) { printClosed.forEach(function (g) { setGroup(g, false); }); printClosed = null; updateAllBtn(); }
 });
 
-/* ================= Laufende Anzeige (Firmware-Code als WebAssembly) ================= */
+/* ================= Laufende Anzeige (Firmware-Code als WebAssembly, rain.js) ================= */
 (function () {
-  var cv = $('#cv'), ctx = cv.getContext('2d');
-  var img = document.createElement('canvas'), ictx = img.getContext('2d');   // Bild vor dem Drehen
-  var ex = null, W = 170, H = 320, speed = 1, rot = 0, paused = false;
-  var SPEEDS = [['langsam', 'slow'], ['normal', 'normal'], ['schnell', 'fast']];
+  var view = null, ex = null;
   var FIELDS = [['Grundlagen', 'Basics'], ['Netzwerke', 'Networks'], ['Elektrische und magnetische Felder', 'Electric and magnetic fields'],
                 ['Wechselstrom', 'Alternating current'], ['Elektronik', 'Electronics'], ['Digitaltechnik', 'Digital electronics']];
   var pick = function (p) { return T(p[0], p[1]); };
 
-  function label(b, name, val) {
-    b.textContent = name;
-    if (val) { var s = document.createElement('small'); s.textContent = val; b.appendChild(s); }
-  }
-  function labels() {
-    label($('#bRot'), T('Drehen', 'Rotate'), rot * 90 + '°');
-    label($('#bSpeed'), T('Tempo', 'Speed'), pick(SPEEDS[speed]));
-    label($('#bPause'), paused ? T('Weiter', 'Resume') : 'Pause');
-    label($('#bFull'), T('Vollbild', 'Full screen'));
-    $('#noRain').textContent = T('Die Anzeige kann in diesem Browser nicht gestartet werden.', 'The display cannot be started in this browser.');
-  }
-  function draw(ms) {
-    var p = ex.frame(ms);
-    if (img.width !== W || img.height !== H) { img.width = W; img.height = H; }
-    ictx.putImageData(new ImageData(new Uint8ClampedArray(ex.memory.buffer, p, W * H * 4), W, H), 0, 0);
-    // Wie am Board: Das Gerät bleibt stehen, das Bild dreht sich. Im Vollbild steht es immer aufrecht.
-    var turn = document.fullscreenElement ? 0 : rot, side = turn % 2;
-    var cw = side ? H : W, ch = side ? W : H;
-    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-    ctx.setTransform(1, 0, 0, 1, cw / 2, ch / 2);
-    ctx.rotate(turn * Math.PI / 2);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(img, -W / 2, -H / 2);
-  }
-  var clock = 0;   // eigene Zeit: vorspulen, damit beim Laden und Drehen schon etwas zu sehen ist
-  function skip(ms) { for (var t = 0; t < ms; t += 100) { clock += 100; ex.frame(clock); } }
-  function still() { ex.pause(0); skip(6000); ex.pause(paused ? 1 : 0); draw(clock); }
-  function str(ptr) {
-    var u = new Uint8Array(ex.memory.buffer), e = ptr;
-    while (u[e]) { e++; }
-    return new TextDecoder().decode(u.slice(ptr, e));
-  }
   function html(s) {   // Schreibweise aus formulas.h in sub/sup
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/_(.)/g, '<sub>$1</sub>').replace(/\^(.)/g, '<sup>$1</sup>');
@@ -745,44 +719,24 @@ window.addEventListener('afterprint', function () {
     FIELDS.forEach(function (f, k) {
       out += '<h3>' + pick(f) + '</h3><div class="tw"><table class="ftab"><tbody>';
       for (var i = 0; i < ex.count(); i++) {
-        if (ex.field(i) === k) { out += '<tr><td>' + html(str(ex.text(i, 0))) + '</td><td>' + html(str(ex.text(i, lang() === 'en' ? 2 : 1))) + '</td></tr>'; }
+        if (ex.field(i) === k) { out += '<tr><td>' + html(view.str(ex.text(i, 0))) + '</td><td>' + html(view.str(ex.text(i, lang() === 'en' ? 2 : 1))) + '</td></tr>'; }
       }
       out += '</tbody></table></div>';
     });
     $('#flist').innerHTML = out;
   }
-  onLang.push(function () { labels(); if (ex) { list(); } });
-
-  $('#bSpeed').addEventListener('click', function () { speed = (speed + 1) % 3; ex.speed(speed); labels(); });
-  $('#bPause').addEventListener('click', function () { paused = !paused; ex.pause(paused ? 1 : 0); labels(); });
-  $('#bRot').addEventListener('click', function () {
-    rot = (rot + 1) % 4; W = rot % 2 ? 320 : 170; H = rot % 2 ? 170 : 320;
-    ex.resize(W, H); still(); labels();
+  onLang.push(function () {
+    $('#noRain').textContent = T('Die Anzeige kann in diesem Browser nicht gestartet werden.', 'The display cannot be started in this browser.');
+    if (ex) { list(); }
   });
-  var dev = $('#dev');
-  if (dev.requestFullscreen) {
-    $('#bFull').addEventListener('click', function () { dev.requestFullscreen().catch(function () {}); });
-    dev.addEventListener('click', function () { if (document.fullscreenElement) { document.exitFullscreen(); } });
-  } else { $('#bFull').hidden = true; }
 
-  function fail() { $('#noRain').hidden = false; $$('.ctl .sbtn').forEach(function (b) { b.disabled = true; }); }
-  if (!window.WebAssembly || !window.RAIN_WASM) { fail(); return; }
-  var bytes = Uint8Array.from(atob(window.RAIN_WASM), function (c) { return c.charCodeAt(0); });
-  WebAssembly.instantiate(bytes, {}).then(function (r) {
-    ex = r.instance.exports;
-    if (ex._initialize) { ex._initialize(); }
-    ex.begin(W, H, (Math.random() * 4294967295) >>> 0);
-    paused = reduced.matches;   // bei „weniger Bewegung“ mit stehendem Bild beginnen
-    still(); labels(); list(); openHash();
-    var last = performance.now(), visible = true;
-    if (window.IntersectionObserver) {
-      new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; }).observe(cv);
-    }
-    requestAnimationFrame(function loop(now) {
-      clock += Math.min(100, now - last); last = now;
-      if (visible) { draw(clock); }
-      requestAnimationFrame(loop);
-    });
+  function fail() { $('#noRain').hidden = false; }
+  if (!window.RainView) { fail(); return; }
+  view = new RainView($('#cv'));
+  view.ready.then(function () {
+    ex = view.ex;
+    if (reduced.matches) { view.pause(true); }   // bei „weniger Bewegung“ mit stehendem Bild beginnen
+    list(); openHash();
   }).catch(fail);
 })();
 

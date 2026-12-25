@@ -16,10 +16,16 @@ Maxwell and De Morgan. A dim circuit trace with component symbols connects them.
 
 | Button | Short press | Long press (0.7 s) |
 |---|---|---|
-| BOOT | rotate by another 90° (all four directions) | same |
+| BOOT | rotate by another 90° (all four directions) | Wi-Fi info, open the setup Wi-Fi |
 | KEY | pause / resume | speed: slow, normal, fast |
 
-Rotation and speed are remembered.
+### Settings in the browser
+
+The board opens the Wi-Fi **Formelregen** (no password) with a settings page at
+`http://192.168.4.1`: frequency and brightness of the symbols, number and brightness of the
+formulas, subjects, speed, rotation and more. Enter your own Wi-Fi there and the page is at
+`http://formelregen.local` in your home network.
+[Demo without a board](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/)
 
 ## Installation
 
@@ -47,5 +53,5 @@ bash tools/build_web.sh       # rebuilds firmware and page (pip install platform
 Fork of [Digital Rain Animation](https://github.com/0015/TP_Arduino_DigitalRain_Anim) by Eric Nam
 (MIT, [License.txt](License.txt)); the original library in `src/` and `examples/` is unchanged
 ([guide](README.library.md)). Display: [LovyanGFX](https://github.com/lovyan03/LovyanGFX) (FreeBSD).
-Font: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (SIL OFL 1.1). Browser
+Fonts: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and Raleway (SIL OFL 1.1). Browser
 installation: [ESP Web Tools](https://github.com/esphome/esp-web-tools) (Apache 2.0).

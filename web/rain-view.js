@@ -1,0 +1,65 @@
+/* Laufende Anzeige im Browser: rain.cpp aus der Firmware als WebAssembly (RAIN_WASM).
+   Benutzt von Projektseite, Einstellungsseite des Geräts und Demo.
+     const v = new RainView(canvas); await v.ready; v.set('speed', 50); v.paused = true;   */
+window.RainView = function (cv) {
+  var self = this, ctx = cv.getContext('2d'), img = document.createElement('canvas'), ictx = img.getContext('2d');
+  var ex = null, W = 170, H = 320, rot = 0, clock = 0, idx = {};   // eigene Uhr, damit man vorspulen kann
+  function draw() {
+    var p = ex.frame(clock);
+    if (img.width !== W || img.height !== H) { img.width = W; img.height = H; }
+    ictx.putImageData(new ImageData(new Uint8ClampedArray(ex.memory.buffer, p, W * H * 4), W, H), 0, 0);
+    // Wie am Board: Das Gerät bleibt stehen, das Bild dreht sich
+    var side = rot % 2, cw = side ? H : W, ch = side ? W : H;
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    ctx.setTransform(1, 0, 0, 1, cw / 2, ch / 2);
+    ctx.rotate(rot * Math.PI / 2);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, -W / 2, -H / 2);
+  }
+  function skip(ms) {   // vorspulen, damit nach dem Laden und Drehen schon etwas zu sehen ist
+    ex.pause(0);
+    for (var t = 0; t < ms; t += 100) { clock += 100; ex.frame(clock); }
+    ex.pause(self.paused ? 1 : 0);
+    draw();
+  }
+  self.paused = false;
+  self.pause = function (p) { self.paused = !!p; if (ex) { ex.pause(p ? 1 : 0); } };
+  self.str = function (ptr) {
+    var u = new Uint8Array(ex.memory.buffer), e = ptr;
+    while (u[e]) { e++; }
+    return new TextDecoder().decode(u.slice(ptr, e));
+  };
+  self.set = function (key, value) {
+    if (!ex || !(key in idx)) { return; }
+    ex.set(idx[key], value);
+    if (key === 'rotation' && value !== rot) {
+      rot = value; W = rot % 2 ? 320 : 170; H = rot % 2 ? 170 : 320;
+      ex.resize(W, H); skip(6000);
+    } else { draw(); }
+  };
+  self.params = function () {   // {Schlüssel: [Wert, kleinster, größter, Standard]} wie /api/config
+    var o = {};
+    for (var k in idx) { var d = ex.limit(idx[k], 2); o[k] = [d, ex.limit(idx[k], 0), ex.limit(idx[k], 1), d]; }
+    return o;
+  };
+  self.ready = Promise.resolve().then(function () {
+    var bytes = Uint8Array.from(atob(window.RAIN_WASM), function (c) { return c.charCodeAt(0); });
+    return WebAssembly.instantiate(bytes, {});
+  }).then(function (r) {
+    self.ex = ex = r.instance.exports;
+    if (ex._initialize) { ex._initialize(); }
+    for (var i = 0; i < ex.params(); i++) { idx[self.str(ex.key(i))] = i; }
+    ex.begin(W, H, (Math.random() * 4294967295) >>> 0);
+    skip(6000);
+    var last = performance.now(), visible = true;
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; }).observe(cv);
+    }
+    requestAnimationFrame(function loop(now) {
+      clock += Math.min(100, now - last); last = now;
+      if (visible) { draw(); }
+      requestAnimationFrame(loop);
+    });
+    return self;
+  });
+};
