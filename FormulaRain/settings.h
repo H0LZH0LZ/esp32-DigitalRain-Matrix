@@ -13,7 +13,7 @@ struct ParamInfo { const char* key; int16_t min, max, def; };   // key: höchste
 
 static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"symbols",    0, 100,  85},   // % der Lücken mit Schaltzeichen statt reiner Leitung
-  {"symlight",   0, 100,  38},   // hellster Punkt des Schweifs, %
+  {"symlight",   0, 100,  85},   // hellster Punkt des Schweifs, %
   {"wire",       0,   1,   1},   // reine Leitung zeichnen
   {"tail",       0,  16,   6},   // Schweif über der Formel, Anzahl Felder
   {"below",      0, 100,  10},   // Helligkeit unter der Formel, % (nie heller als symlight)
@@ -21,7 +21,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
                                  // Zum Vergleich: Film etwa 5, ursprüngliche Arduino-Bibliothek 1
   {"fall",       0,   1,   1},   // 0 = Formeln stehen, das Licht läuft hinunter; 1 = Formeln laufen hinunter
   {"upward",     0,   1,   1},   // 1 = Formeln von unten nach oben lesen, das Formelzeichen führt den Tropfen an
-  {"multi",      0,   1,   1},   // 0 = höchstens eine Formel je Spalte, 1 = mehrere
+  {"multi",      0,   1,   0},   // 0 = höchstens eine Formel je Spalte, 1 = mehrere
   {"density",    0, 100,  70},   // Formeldichte bei mehreren, %: weniger Formeln = mehr Platz für Schaltzeichen
   {"light",     20, 100, 100},   // Helligkeit der Formeln, %
   {"glow",       0,  60,  20},   // Nachglimmen verblasster Formeln, %

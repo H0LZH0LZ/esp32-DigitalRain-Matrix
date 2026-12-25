@@ -89,6 +89,7 @@ int main() {
     const long on = with(P_SYMBOL_LIGHT, 38);
     CHECK(with(P_SYMBOL_LIGHT, 0) < on, "Helligkeit 0 blendet Schaltzeichen nicht aus");
     rain.set(P_SYMBOL_LIGHT, 0);   // nur noch Formeln zählen
+    rain.set(P_MULTI, 1);          // die Dichte gilt nur bei mehreren Formeln je Spalte
     CHECK(with(P_DENSITY, 100) > with(P_DENSITY, 0) * 13 / 10, "Formeldichte wirkt nicht");
     for (int p = 0; p < PARAM_COUNT; p++) rain.set(p, PARAMS[p].def);
     rain.resize(320, 170);
