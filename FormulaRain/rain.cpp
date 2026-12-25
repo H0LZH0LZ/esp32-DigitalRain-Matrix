@@ -76,9 +76,12 @@ void FormulaRain::begin(int width, int height, uint32_t seed, bool swapBytes) {
   resize(width, height);
 }
 
+// Faktor 1/3 .. 3 für eine ausgewürfelte Zahl -100 .. 100, je nach eingestelltem Unterschied
+float FormulaRain::spread(int luck) const { return powf(3, luck * set_[P_VARY] / 10000.0f); }
+
 void FormulaRain::setStep(Column& c) const {
   const uint32_t before = c.stepMs;
-  c.stepMs = uint32_t((falling() ? FALL_MS : STEP_MS) * powf(3, c.luck * set_[P_VARY] / 10000.0f));
+  c.stepMs = uint32_t((falling() ? FALL_MS : STEP_MS) * spread(c.luck));
   if (falling()) c.due = c.due * c.stepMs / before;   // Lage zwischen zwei Feldern beibehalten
 }
 
@@ -95,6 +98,7 @@ void FormulaRain::resize(int width, int height) {
   for (int c = 0; c < cols_; c++) {
     Column& col = columns_[c];
     col = Column();
+    col.swapLuck = int(random(201)) - 100;
     if (falling()) {                          // Bild gleich füllen, jede Spalte an anderer Stelle
       col.luck = int(random(201)) - 100;
       setStep(col);
@@ -224,10 +228,11 @@ void FormulaRain::update(uint32_t now) {
 
   // Wie im Film: Schaltzeichen wechseln zufällig, unabhängig vom Tempo. Formeln bleiben stehen.
   if (set_[P_SWAP] < PARAMS[P_SWAP].max)
-    for (int c = 0; c < cols_; c++)
+    for (int c = 0; c < cols_; c++) {
+      const uint32_t every = uint32_t(set_[P_SWAP] * 100 * spread(columns_[c].swapLuck));   // ms, je Spalte anders
       for (int r = 0; r < usedRows(); r++)
-        if (cells_[c][r].lit && cells_[c][r].token.wire >= 0 && random(uint32_t(set_[P_SWAP]) * 100) < dt)
-          rollWire(cells_[c][r].token);
+        if (cells_[c][r].lit && cells_[c][r].token.wire >= 0 && random(every) < dt) rollWire(cells_[c][r].token);
+    }
 
   if (falling()) { updateFall(scaled); return; }
 

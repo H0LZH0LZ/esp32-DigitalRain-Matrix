@@ -49,6 +49,7 @@ private:
   struct Column {
     Token    next[MAX_ROWS];       // Inhalt des laufenden Durchgangs
     int      head = 0;             // nächste Zeile, die geschrieben wird
+    int      swapLuck = 0;         // ebenso für den Wechsel der Schaltzeichen
     int      luck = 0;             // ausgewürfeltes Tempo, -100 schnell .. 100 langsam
     uint32_t stepMs = 100, due = 0;
     int      left = 0, gap = 0, dist = 0;   // nur beim Hinunterlaufen: was oben als Nächstes kommt
@@ -59,6 +60,7 @@ private:
   void fill(Column& c);
   uint32_t dropMs() const;
   void setStep(Column& c) const;
+  float spread(int luck) const;
   void rollWire(Token& t);
   int  pick(int maxLen);
   bool falling() const { return set_[P_FALL] != 0; }

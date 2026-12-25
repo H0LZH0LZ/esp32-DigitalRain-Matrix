@@ -154,7 +154,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 <small data-i="h_below">So hell bleiben Schaltzeichen, die zu keinem Schweif gehören, höchstens so hell wie der Schweif selbst.</small>
 <label for="change" data-i="change">Schaltzeichen wechseln</label>
 <div class="rng"><input type="range" id="change" data-p1="change"><span class="val" id="v_change"></span></div>
-<small data-i="h_change">Wie oft sich ein Schaltzeichen im Schnitt in ein anderes verwandelt. Links am schnellsten, ganz rechts nie. Formeln ändern sich nicht.</small>
+<small data-i="h_change">Wie oft sich ein Schaltzeichen im Schnitt in ein anderes verwandelt. Links am schnellsten, ganz rechts nie. Jede Spalte wechselt etwas anders schnell. Formeln ändern sich nicht.</small>
 <div class="chk"><input type="checkbox" id="wire"><label for="wire" data-i="wire">Leitungen zwischen den Schaltzeichen zeichnen</label></div>
 </section>
 
@@ -199,9 +199,9 @@ h2.coll[aria-expanded=false]+*{display:none}
 <label for="speed" data-i="speed">Tempo</label>
 <div class="rng"><input type="range" id="speed" data-p1="speed"><span class="val" id="v_speed"></span></div>
 <small data-i="h_speed">Links am schnellsten, rechts am langsamsten.</small>
-<label for="vary" data-i="vary">Unterschiedliches Tempo der Formeln</label>
+<label for="vary" data-i="vary">Unterschiedliches Tempo der Spalten</label>
 <div class="rng"><input type="range" id="vary" data-p1="vary"><span class="val" id="v_vary"></span></div>
-<small data-i="h_vary">Ganz links laufen alle Spalten gleich schnell, ganz rechts manche sehr schnell und manche sehr langsam.</small>
+<small data-i="h_vary">Gilt für den Regen und für den Wechsel der Schaltzeichen. Ganz links sind alle Spalten gleich schnell, ganz rechts manche sehr schnell und manche sehr langsam.</small>
 <label for="backlight" data-i="backlight">Helligkeit des Displays</label>
 <div class="rng"><input type="range" id="backlight" data-p1="backlight"><span class="val" id="v_backlight"></span></div>
 <span class="lbl" data-i="rotation">Drehung</span>
@@ -243,12 +243,12 @@ h2.coll[aria-expanded=false]+*{display:none}
 <script>
 // Texte: Deutsch steht im HTML, Englisch kommt aus EN (Schlüssel = data-i).
 const EN={title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',sym:'Component symbols',form:'Formulas',disp:'Motion and display',wifi:'Wi-Fi',
-cap:'Preview with your settings',symbols:'Frequency',h_symbols:'How many gaps between the formulas get a symbol, the rest is plain wire.',symlight:'Brightness of the tail',h_symlight:'Symbols right above a formula. The tail gets darker towards the top.',tail:'Length of the tail',below:'Brightness below the formula',h_below:'How bright symbols stay that belong to no tail, never brighter than the tail itself.',change:'Change symbols',h_change:'How often a symbol turns into another one on average. Fastest on the left, never on the far right. Formulas do not change.',wire:'Draw wires between the symbols',
+cap:'Preview with your settings',symbols:'Frequency',h_symbols:'How many gaps between the formulas get a symbol, the rest is plain wire.',symlight:'Brightness of the tail',h_symlight:'Symbols right above a formula. The tail gets darker towards the top.',tail:'Length of the tail',below:'Brightness below the formula',h_below:'How bright symbols stay that belong to no tail, never brighter than the tail itself.',change:'Change symbols',h_change:'How often a symbol turns into another one on average. Fastest on the left, never on the far right. Each column changes at a slightly different rate. Formulas do not change.',wire:'Draw wires between the symbols',
 fall:'Motion of the formulas',fa0:'Stay in place',fa1:'Run down',h_fall:'Stay in place: as in the film, only the light runs down. Run down: formula and tail travel across the screen together.',
 multi:'Formulas per column',mu0:'One',mu1:'Several',h_multi:'One: the next formula only appears once the old one has faded or left the screen. Applies from the next pass of each column.',
 density:'How dense',h_density:'Fewer formulas leave more room for symbols.',light:'Brightness of the formulas',glow:'Afterglow',h_glow:'How bright a faded formula stays until the next one arrives.',
 hold:'Stays bright for',fade:'Fades within',linger:'Longer afterglow at the top',h_linger:'Each drop goes out from bottom to top. This is how much longer the tail and the upper part keep glowing.',fields:'Subjects',f0:'Basics',f1:'Networks',f2:'Electric and magnetic fields',f3:'Alternating current',
-speed:'Speed',h_speed:'Fastest on the left, slowest on the right.',vary:'Different speeds of the formulas',h_vary:'Far left: all columns run at the same speed. Far right: some very fast, some very slow.',backlight:'Display brightness',rotation:'Rotation',h_rotation:'On the board: short-press BOOT.',defs:'Reset everything to defaults',
+speed:'Speed',h_speed:'Fastest on the left, slowest on the right.',vary:'Different speeds of the columns',h_vary:'Applies to the rain and to the changing symbols. Far left: all columns run at the same speed. Far right: some very fast, some very slow.',backlight:'Display brightness',rotation:'Rotation',h_rotation:'On the board: short-press BOOT.',defs:'Reset everything to defaults',
 h_wifi:'Enter your Wi-Fi here to reach this page in your home network at http://formelregen.local. Without Wi-Fi the display works just the same, it is then set up through the setup Wi-Fi “Formelregen” only.',
 nets:'Saved networks',ssid:'Network name (SSID)',npw:'Password',h_npw:'Leave empty for open networks. Up to 8 networks, the board picks the strongest.',netsave:'Save network and connect',
 appw:'Password of the setup Wi-Fi',save:'Save',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Long-press BOOT, the display shows it.',loading:'Loading …',demo:'<b>Demo:</b> this is the page your board serves. Everything is simulated here, nothing is sent.'};

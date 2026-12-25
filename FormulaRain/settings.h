@@ -18,13 +18,13 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"tail",       0,  16,   6},   // Schweif über der Formel, Anzahl Felder
   {"below",      0, 100,  10},   // Helligkeit unter der Formel, % (nie heller als symlight)
   {"change",     2, 101,  20},   // Schaltzeichen wechselt im Schnitt nach so viel 0,1 s; 101 = nie
-  {"fall",       0,   1,   0},   // 0 = Formeln stehen, das Licht läuft hinunter; 1 = Formeln laufen hinunter
+  {"fall",       0,   1,   1},   // 0 = Formeln stehen, das Licht läuft hinunter; 1 = Formeln laufen hinunter
   {"multi",      0,   1,   1},   // 0 = höchstens eine Formel je Spalte, 1 = mehrere
   {"density",    0, 100,  70},   // Formeldichte bei mehreren, %: weniger Formeln = mehr Platz für Schaltzeichen
   {"light",     20, 100, 100},   // Helligkeit der Formeln, %
   {"glow",       0,  60,  20},   // Nachglimmen verblasster Formeln, %
   {"speed",     25, 300, 100},   // Tempo, %
-  {"vary",       0, 100,  50},   // Tempo-Unterschiede: 0 = alle gleich, 100 = ein Drittel bis dreifach
+  {"vary",       0, 100,  50},   // Tempo-Unterschiede der Spalten (Regen und Zeichenwechsel): 0 = alle gleich, 100 = ein Drittel bis dreifach
   {"hold",       5, 100,  26},   // Formel bleibt hell, 0,1 s
   {"fade",       2,  60,  22},   // Formel verblasst, 0,1 s
   {"linger",     0, 100,  30},   // oberer Teil des Tropfens leuchtet so viel länger nach, 0,1 s

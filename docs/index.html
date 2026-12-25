@@ -537,7 +537,7 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 
 <script type="module" src="ewt/install-button.js"></script>
 <script src="erklaerungen.js?v=8db037dd"></script>
-<script src="rain.js?v=b8f1533d"></script>
+<script src="rain.js?v=159166aa"></script>
 <script>
 (function () {
 'use strict';
@@ -796,6 +796,7 @@ window.addEventListener('afterprint', function () {
   function fail() { $('#noRain').hidden = false; }
   if (!window.RainView) { fail(); return; }
   view = new RainView($('#cvStay'));
+  view.ready.then(function () { view.set('fall', 0); }).catch(function () {});
   var second = new RainView($('#cvFall'));
   second.ready.then(function () { second.set('fall', 1); if (reduced.matches) { second.pause(true); } }).catch(function () {});
   view.ready.then(function () {

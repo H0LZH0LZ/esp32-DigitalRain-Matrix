@@ -137,18 +137,11 @@ int main() {
         for (int x = c * 17; x < c * 17 + 17; x++) { const int g = (img[y * 170 + x] >> 5) & 63; m = g > m ? g : m; }
       return m;
     };
-    long topLonger = 0, bottomLonger = 0, darkFrames = 0;
+    long topLonger = 0, bottomLonger = 0;
     static uint32_t t = 0;
     for (int i = 0; i < 6000; i++) {
       rain.update(t += 100);
       rain.render(img.data());
-      int brightCols = 0;
-      for (int c = 0; c < rain.cols(); c++) {
-        bool bright = false;
-        for (int r = 0; r < rain.rows(); r++) bright |= rain.wireAt(c, r) < 0 && peak(c, r) > 30;
-        brightCols += bright;
-      }
-      darkFrames += i > 150 && brightCols < 3;
       for (int c = 0; c < rain.cols(); c++) {
         int a = 0;
         while (a < rain.rows() && rain.wireAt(c, a) >= 0) a++;
@@ -161,9 +154,29 @@ int main() {
       }
     }
     printf("Nachleuchten: oben heller %ld, unten heller %ld Bilder\n", topLonger, bottomLonger);
-    printf("Fast dunkel (weniger als 3 helle Spalten): %.1f %% der Zeit\n", darkFrames / 58.5);
-    CHECK(darkFrames < 120, "Spalten laufen zu gleichzeitig");
     CHECK(topLonger > 20 * (bottomLonger + 1), "oberer Teil leuchtet nicht länger nach");
+
+    // Nach dem Start dürfen nicht alle Spalten gleichzeitig hell und dann gleichzeitig dunkel sein.
+    // Nur die ersten Sekunden zählen, später verteilt der Zufall sie von selbst.
+    long dark = 0, frames = 0;
+    for (int start = 0; start < 60; start++) {
+      rain.resize(170, 320);
+      for (int i = 0; i < 200; i++) {
+        rain.update(t += 100);
+        if (i < 100) continue;
+        rain.render(img.data());
+        int brightCols = 0;
+        for (int c = 0; c < rain.cols(); c++) {
+          bool bright = false;
+          for (int r = 0; r < rain.rows(); r++) bright |= rain.wireAt(c, r) < 0 && peak(c, r) > 30;
+          brightCols += bright;
+        }
+        dark += brightCols < 3;
+        frames++;
+      }
+    }
+    printf("Fast dunkel nach dem Start: %.1f %% der Zeit\n", 100.0 * dark / frames);
+    CHECK(dark < frames / 20, "Spalten laufen nach dem Start zu gleichzeitig");
     rain.set(P_MULTI, 1);
   }
 
@@ -173,6 +186,7 @@ int main() {
     rain.set(P_SYMBOLS, 100);
     double perSecond[3];
     const int rates[3] = {101, 20, 2};
+    rain.set(P_VARY, 0);
     for (int k = 0; k < 3; k++) {
       rain.set(P_SWAP, rates[k]);
       static uint32_t t = 0;
@@ -194,6 +208,28 @@ int main() {
     CHECK(perSecond[1] - perSecond[0] > 0.4 && perSecond[1] - perSecond[0] < 0.6, "Wechsel normal");
     CHECK(perSecond[2] > 4 && perSecond[2] < 6, "Wechsel schnell");
     rain.set(P_SYMBOLS, 85);
+    // Je Spalte eigene Rate: bei vollem Unterschied deutlich verschieden, sonst gleich
+    for (int vary = 0; vary <= 100; vary += 100) {
+      rain.set(P_VARY, vary);
+      rain.set(P_SWAP, 5);
+      static uint32_t t = 0;
+      static int before[FormulaRain::MAX_COLS][FormulaRain::MAX_ROWS];
+      double lo = 1e9, hi = 0;
+      long changes[FormulaRain::MAX_COLS] = {}, fields[FormulaRain::MAX_COLS] = {};
+      for (int i = 0; i < 12000; i++) {
+        rain.update(t += 20);
+        for (int c = 0; c < rain.cols(); c++)
+          for (int r = 0; r < rain.rows(); r++) {
+            const int w = rain.wireAt(c, r);
+            if (i && w >= 0 && before[c][r] >= 0) { fields[c]++; changes[c] += w != before[c][r]; }
+            before[c][r] = w;
+          }
+      }
+      for (int c = 0; c < rain.cols(); c++) { const double q = double(changes[c]) / fields[c]; lo = q < lo ? q : lo; hi = q > hi ? q : hi; }
+      printf("Zeichenwechsel schnellste zu langsamste Spalte bei %d %%: %.1f\n", vary, hi / lo);
+      CHECK(vary ? hi / lo > 2.5 : hi / lo < 1.3, "Wechselrate je Spalte");
+    }
+    rain.set(P_VARY, 50);
     rain.set(P_SWAP, 20);
   }
 
