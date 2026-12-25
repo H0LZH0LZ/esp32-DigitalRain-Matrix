@@ -93,6 +93,36 @@ int main() {
     run();
   }
 
+  // Tropfen: über der Formel hell und nach oben dunkler, darunter dunkel
+  for (int multi = 0; multi <= 1; multi++) {
+    std::vector<uint16_t> img(170 * 320);
+    rain.resize(170, 320);
+    rain.set(P_MULTI, multi);
+    double sum[4] = {}; long cnt[4] = {};       // direkt darüber, 3 darüber, 6 darüber, direkt darunter
+    static uint32_t t = 0;
+    for (int i = 0; i < 4000; i++) {
+      rain.update(t += 100);
+      rain.render(img.data());
+      for (int c = 0; c < rain.cols(); c++)
+        for (int r = 0; r < rain.rows(); r++) {
+          if (rain.wireAt(c, r) < 0) continue;
+          int peak = 0;
+          for (int y = r * 20; y < r * 20 + 20; y++)
+            for (int x = c * 17; x < c * 17 + 17; x++) { const int g = (img[y * 170 + x] >> 5) & 63; peak = g > peak ? g : peak; }
+          int d = 1;
+          while (r + d < rain.rows() && rain.wireAt(c, r + d) >= 0) d++;
+          const bool formula = r + d < rain.rows();
+          const int k = !formula ? (r && rain.wireAt(c, r - 1) < 0 ? 3 : -1) : d == 1 ? 0 : d == 3 ? 1 : d == 6 ? 2 : -1;
+          if (k >= 0) { sum[k] += peak; cnt[k]++; }
+        }
+    }
+    double a[4];
+    for (int k = 0; k < 4; k++) a[k] = cnt[k] ? sum[k] / cnt[k] : 0;
+    printf("Helligkeit (0-63) direkt über der Formel %.1f, 3 darüber %.1f, 6 darüber %.1f, darunter %.1f\n", a[0], a[1], a[2], a[3]);
+    CHECK(a[0] > a[1] && a[1] > a[2], "Schweif wird nach oben nicht dunkler");
+    CHECK(a[0] > 1.8 * a[3], "unter der Formel nicht dunkler als darüber");
+  }
+
   // Schaltzeichen wechseln so oft wie eingestellt
   {
     rain.resize(170, 320);

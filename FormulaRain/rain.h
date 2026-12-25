@@ -55,6 +55,7 @@ private:
   void rollWire(Token& t);
   int  pick(int maxLen);
   void buildPalette();
+  int  wireGlow(int c, int r, int peak, int dark) const;
   void drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const uint16_t* pal, int level) const;
   static void drawGlyph(uint16_t* buf, int stride, const uint8_t* bits, int gw, int gh,
                         int x, int y, int level, const uint16_t* pal);

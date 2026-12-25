@@ -240,10 +240,34 @@ void FormulaRain::drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const
   }
 }
 
+// Helligkeit der Leiterbahn: Jede Formel ist ein Tropfen. Darüber hängt ihr Schweif, nach oben
+// dunkler, und löst sich von oben her auf, bevor die Formel verblasst. Darunter bleibt es dunkel.
+int FormulaRain::wireGlow(int c, int r, int peak, int dark) const {
+  const int tail = set_[P_TAIL];
+  // Oberhalb des Kopfs gilt der laufende Durchgang, auch wenn dessen Formel noch gar nicht
+  // geschrieben ist; unterhalb steht noch der vorige.
+  const bool current = r < columns_[c].head;
+  int k = r + 1;
+  while (k < rows_ && k - r <= tail) {
+    const Token& t = current ? columns_[c].next[k] : cells_[c][k].token;
+    if (!t.blank() && t.wire < 0) break;
+    k++;
+  }
+  const int d = k - r;                          // Abstand zur Formel, 1 = direkt darüber
+  if (k >= rows_ || d > tail) return dark;
+  int level = dark + (peak - dark) * (tail + 1 - d) / tail;
+  if (current && k >= columns_[c].head) return level;
+  const int hold = set_[P_HOLD] * 100, window = hold < 1500 ? hold : 1500, step = window / (tail + 1) + 1;
+  const int over = int(time_ - cells_[c][k].since) - (hold - step * d);
+  if (over > 0) level = over >= 2 * step ? dark : dark + (level - dark) * (2 * step - over) / (2 * step);
+  return level;
+}
+
 void FormulaRain::render(uint16_t* buf) const {
   for (int i = 0, n = w_ * h_; i < n; i++) buf[i] = 0;
 
   const int wireLevel = 63 * set_[P_SYMBOL_LIGHT] / 100, bright = 63 * set_[P_LIGHT] / 100;
+  const int below = 63 * set_[P_BELOW] / 100, dark = below < wireLevel ? below : wireLevel;
   const int glow = bright * set_[P_GLOW] / 100;
   const uint32_t holdMs = uint32_t(set_[P_HOLD]) * 100, fadeMs = uint32_t(set_[P_FADE]) * 100;
 
@@ -253,14 +277,21 @@ void FormulaRain::render(uint16_t* buf) const {
       const Cell& cell = cells_[c][r];
       if (!cell.lit) continue;
       const uint32_t age = time_ - cell.since;
-      const int white = age < 420 ? 7 - int(age / 60) : 0;   // Kopf leuchtet weiß
+      int white = age < 420 ? 7 - int(age / 60) : 0;   // Kopf leuchtet weiß
 
       // Formeln: hell, dann gehalten, dann quadratisch bis auf ein Nachglimmen ausgeblendet.
-      // Leiterbahn: blitzt im Kopf auf und bleibt danach dunkel stehen.
+      // Leiterbahn: blitzt im Kopf auf und fällt schnell auf ihren Platz im Schweif zurück.
       int level = bright;
       if (cell.token.wire >= 0) {
         if (!wireLevel || (cell.token.wire == 0 && !set_[P_WIRE])) continue;
-        level = wireLevel + (63 - wireLevel) * white / 7;
+        level = wireGlow(c, r, wireLevel, dark);
+        white = 0;
+        if (age < 300) {
+          const int rest = 300 - int(age);
+          level += (63 - level) * rest / 300 * rest / 300;
+          white = 7 * rest / 300;
+        }
+        if (!level) continue;
       } else if (age > holdMs) {
         const int rest = age < holdMs + fadeMs ? int((holdMs + fadeMs - age) * 63 / fadeMs) : 0;
         level = glow + (bright - glow) * rest * rest / (63 * 63);

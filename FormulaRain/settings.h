@@ -5,7 +5,7 @@
 #include <string.h>
 
 enum Param : uint8_t {
-  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_SWAP, P_MULTI, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_HOLD, P_FADE,
+  P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_TAIL, P_BELOW, P_SWAP, P_MULTI, P_DENSITY, P_LIGHT, P_GLOW, P_SPEED, P_HOLD, P_FADE,
   P_FIELDS, P_ROTATION, P_BACKLIGHT, PARAM_COUNT
 };
 
@@ -13,8 +13,10 @@ struct ParamInfo { const char* key; int16_t min, max, def; };   // key: höchste
 
 static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"symbols",    0, 100,  85},   // % der Lücken mit Schaltzeichen statt reiner Leitung
-  {"symlight",   0, 100,  38},   // Helligkeit von Schaltzeichen und Leitung, %
+  {"symlight",   0, 100,  38},   // hellster Punkt des Schweifs, %
   {"wire",       0,   1,   1},   // reine Leitung zeichnen
+  {"tail",       0,  16,   6},   // Schweif über der Formel, Anzahl Felder
+  {"below",      0, 100,  10},   // Helligkeit unter der Formel, % (nie heller als symlight)
   {"swap",       0,  50,   5},   // Schaltzeichen wechseln, je Feld im Schnitt so oft in 10 s; 0 = nie
   {"multi",      0,   1,   1},   // 0 = höchstens eine Formel je Spalte, 1 = mehrere
   {"density",    0, 100,  70},   // Formeldichte bei mehreren, %: weniger Formeln = mehr Platz für Schaltzeichen
