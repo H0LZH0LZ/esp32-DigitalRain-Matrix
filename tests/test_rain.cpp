@@ -392,6 +392,43 @@ int main() {
     rain.resize(320, 170);
   }
 
+  // Liste der zuletzt erschienenen Formeln
+  for (int fall = 0; fall <= 1; fall++) {
+    static uint32_t t = 0;
+    rain.set(P_FALL, fall);
+    rain.set(P_MOMENT, 0);
+    rain.set(P_FIELDS, 1 << NETWORKS);
+    rain.resize(170, 320);
+    const uint32_t before = rain.recentSeq();
+    for (int i = 0; i < 3000; i++) rain.update(t += 100);
+    const uint32_t n = rain.recentSeq() - before;
+    printf("Zuletzt erschienen, %s: %u Formeln in 5 Minuten\n", fall ? "laufend" : "stehend", unsigned(n));
+    CHECK(n > 150 && n < 1000 && rain.recentCount() == FormulaRain::RECENT, "Liste der letzten Formeln");
+    for (int k = 0; k < rain.recentCount(); k++) {
+      CHECK(FORMULAS[rain.recentFormula(k)].field == NETWORKS, "Liste: falsches Fachgebiet");
+      CHECK(!k || rain.recentAgeMs(k) >= rain.recentAgeMs(k - 1), "Liste: Reihenfolge");
+    }
+    // Die neueste Formel steht kurz darauf wirklich im Bild
+    const int f = rain.recentFormula(0);
+    Token m[FormulaRain::MAX_ROWS];
+    const int len = FormulaRain::parse(FORMULAS[f].text, m, FormulaRain::MAX_ROWS);
+    bool found = false;
+    for (int i = 0; i < 150 && !found; i++) {
+      rain.update(t += 100);
+      for (int c = 0; c < rain.cols(); c++)
+        for (int r = 0; r + len <= rain.rows(); r++) {
+          bool hit = true;
+          for (int k = 0; k < len && hit; k++) hit = rain.tokenAt(c, r + len - 1 - k).base == m[k].base && rain.wireAt(c, r + len - 1 - k) < 0;
+          found |= hit;
+        }
+    }
+    CHECK(found, "Liste: %s war nicht im Bild", FORMULAS[f].text);
+    rain.set(P_FIELDS, PARAMS[P_FIELDS].def);
+  }
+  rain.set(P_FALL, 0);
+  rain.set(P_MOMENT, 1);
+  rain.resize(320, 170);
+
   // Profile: Eigene Einstellungen überstehen jeden Wechsel
   {
     Profiles p;

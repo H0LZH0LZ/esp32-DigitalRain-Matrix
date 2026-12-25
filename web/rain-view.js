@@ -1,6 +1,11 @@
 /* Laufende Anzeige im Browser: rain.cpp aus der Firmware als WebAssembly (RAIN_WASM).
    Benutzt von Projektseite, Einstellungsseite des Geräts und Demo.
      const v = new RainView(canvas); await v.ready; v.set('speed', 50); v.paused = true;   */
+/* Schreibweise aus formulas.h als HTML */
+window.formulaHtml = function (s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/_(.)/g, '<sub>$1</sub>').replace(/\^(.)/g, '<sup>$1</sup>');
+};
 window.RainView = function (cv) {
   var self = this, ctx = cv.getContext('2d'), img = document.createElement('canvas'), ictx = img.getContext('2d');
   var ex = null, W = 170, H = 320, rot = 0, fresh = {}, clock = 0, idx = {};   // eigene Uhr, damit man vorspulen kann
@@ -45,6 +50,7 @@ window.RainView = function (cv) {
     for (var k in idx) { var d = ex.limit(idx[k], 2); o[k] = [d, ex.limit(idx[k], 0), ex.limit(idx[k], 1), d]; }
     return o;
   };
+  self.formula = function (i, what) { return self.str(ex.text(i, what)); };   // what 0 Formel, 1 deutsch, 2 englisch
   self.moment = function () { if (ex) { ex.moment(); } };
   self.presets = function () {   // je Voreinstellung {Schlüssel: Wert}, Reihenfolge wie Mode in profiles.h
     var keys = Object.keys(idx), out = [];

@@ -33,6 +33,13 @@ public:
   bool momentOn() const { return momentOn_; }
   void setTime(int hour, int minute);   // Uhrzeit für den Tropfen, hour -1 = unbekannt
 
+  // Zuletzt erschienene Formeln, k = 0 ist die neueste
+  static constexpr int RECENT = 20;
+  uint32_t recentSeq() const { return recentSeq_; }      // Anzahl seit dem Start
+  int  recentCount() const { return recentSeq_ < RECENT ? int(recentSeq_) : RECENT; }
+  int  recentFormula(int k) const { return recent_[(recentSeq_ - 1 - k) % RECENT].formula; }
+  uint32_t recentAgeMs(int k) const { return real_ - recent_[(recentSeq_ - 1 - k) % RECENT].at; }
+
   // Formel des Augenblicks, umgebrochen für die aktuelle Bildbreite. false = passt nicht ins Bild
   struct Layout {
     static constexpr int MAX_LINES = 5;
@@ -72,6 +79,8 @@ private:
     uint32_t lastText = 0;         // wann zuletzt ein Formelzeichen geschrieben wurde
   };
 
+  struct Recent { uint8_t formula; uint32_t at; };
+  void note(int formula);          // für die Liste der zuletzt erschienenen Formeln
   uint32_t random(uint32_t n);     // 0 .. n-1
   void fill(Column& c);
   uint32_t dropMs() const;
@@ -100,6 +109,8 @@ private:
   int      momentFormula_ = -1;
   uint32_t momentAge_ = 0, momentWait_ = 0, clockWait_ = 0;
   int8_t   hour_ = -1, minute_ = 0;
+  Recent   recent_[RECENT] = {};
+  uint32_t recentSeq_ = 0, real_ = 0;        // real_: ms seit dem Start, unabhängig vom Tempo
   uint8_t  lastSymbol_ = 0;
   Settings set_;
   uint32_t rng_ = 1, lastNow_ = 0, time_ = 0, useCounter_ = 0;

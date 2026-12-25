@@ -96,7 +96,9 @@ void FormulaRain::resize(int width, int height) {
       for (int i = 3 * MAX_ROWS + int(random(2 * MAX_ROWS)); i > 0; i--) feed(c);
       prefill_ = false;
     } else {
+      prefill_ = true;
       fill(col);
+      prefill_ = false;
       // Starts gleichmäßig über einen Durchgang verteilt, in gemischter Reihenfolge: sonst
       // wären alle Spalten gleichzeitig hell und gleichzeitig dunkel
       const uint32_t slot = (uint32_t(rows_) * STEP_MS + dropMs()) / uint32_t(cols_);
@@ -117,7 +119,7 @@ void FormulaRain::feed(int c) {
   if (!col.left && !col.gap) {
     col.left = placeClock(col.next, MAX_ROWS);
     const int i = col.left ? -1 : pick(rows_);
-    if (i >= 0) col.left = place(i, col.next, MAX_ROWS);
+    if (i >= 0) { col.left = place(i, col.next, MAX_ROWS); note(i); }
     if (!set_[P_MULTI]) {                       // die vorige Formel ist schon aus dem Bild
       col.luck = int(random(201)) - 100;
       setStep(col);
@@ -159,6 +161,11 @@ int FormulaRain::pick(int maxLen) {
   return best;
 }
 
+void FormulaRain::note(int formula) {
+  if (prefill_) return;                         // beim Füllen des Bilds noch nicht zu sehen
+  recent_[recentSeq_++ % RECENT] = {uint8_t(formula), real_};
+}
+
 // Felder einer Formel in der Reihenfolge von oben nach unten im Bild
 int FormulaRain::place(int formula, Token* out, int maxTokens) const {
   const int n = parse(FORMULAS[formula].text, out, maxTokens);
@@ -194,6 +201,7 @@ void FormulaRain::fill(Column& c) {
     const int shift = spare <= 3 ? spare : 3 + (spare - 3) * (100 - density) / 100;
     row += int(random(uint32_t(shift) + 1));
     place(i, &c.next[row], MAX_ROWS - row);
+    note(i);
     row += len + 1;
     if (random(100) >= uint32_t(density)) break;
   }
@@ -234,6 +242,7 @@ void FormulaRain::update(uint32_t now) {
   uint32_t dt = now - lastNow_;
   lastNow_ = now;
   if (dt > 200) dt = 200;                       // z. B. Browser-Tab war im Hintergrund
+  real_ += dt;
   updateMoment(dt);
   if (paused_) return;
   clockWait_ += dt;

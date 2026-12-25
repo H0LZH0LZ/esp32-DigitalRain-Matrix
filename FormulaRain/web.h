@@ -7,6 +7,8 @@
 //   POST /api/preset        mode: Voreinstellung oder eigene Einstellungen (0) laden
 //   POST /api/mine          aktuelles Aussehen als eigene Einstellungen speichern
 //   POST /api/moment        Formel des Augenblicks jetzt zeigen
+//   GET  /api/recent        since: Nummer; seitdem erschienene Formeln, neueste zuerst:
+//                           {"seq":Nummer,"f":[[Index in formulas.h, vor so vielen s],…]}
 //   POST /api/time          t: Uhrzeit des Browsers in ms, falls das Board keine aus dem Internet hat
 //   GET  /api/status        WLAN, Bildrate, Speicher
 //   GET  /api/scan          Netzsuche starten bzw. Ergebnis abholen

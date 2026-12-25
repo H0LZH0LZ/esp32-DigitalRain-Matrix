@@ -62,7 +62,7 @@ def main():
         html = re.sub(name + r"\.js\?v=\w+", f"{name}.js?v={tag}", html)
     write("docs/index.html", html)
 
-    page = read("web/index.html").replace("/*RAIN*/", rain)
+    page = read("web/index.html").replace("/*RAIN*/", rain + explain)
     device = re.sub(r"<!--.*?-->\n?", "", page.replace("<script>/*MOCK*/</script>\n", ""), flags=re.S)
     gz = gzip.compress(device.encode(), 9, mtime=0)
     font = (ROOT / "web/font.woff2").read_bytes()

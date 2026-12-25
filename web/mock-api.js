@@ -17,6 +17,11 @@
     if (path === '/api/defaults') { mode = 1; for (var q in p) { if (q !== 'lang') { p[q][0] = p[q][3]; } } return config(); }
     if (path === '/api/preset') { load(+d.get('mode')); return config(); }
     if (path === '/api/mine') { mode = 0; for (var l in presets[0]) { presets[0][l] = p[l][0]; } return config(); }
+    if (path.indexOf('/api/recent') === 0) {   // aus der Vorschau, hier gibt es kein anderes Display
+      var ex = view.ex, seq = ex.recentSeq(), n = Math.min(ex.recentCount(), Math.max(0, seq - path.split('=')[1])), f = [];
+      for (var i = 0; i < n; i++) { f.push([ex.recentFormula(i), Math.floor(ex.recentAge(i) / 1000)]); }
+      return { seq: seq, f: f };
+    }
     if (path === '/api/moment' || path === '/api/time') { return { r: 'ok' }; }
     if (path === '/api/status') {
       var on = nets.length > 0;

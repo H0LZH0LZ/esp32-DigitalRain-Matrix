@@ -24,6 +24,10 @@ EXPORT(look) int look_(int k) { return LOOK[k]; }
 EXPORT(preset) int preset_(int m, int k) { static const Profiles p; return p.value(m, k); }
 EXPORT(moment) void moment_() { rain.showMoment(); }
 EXPORT(time) void time_(int h, int m) { rain.setTime(h, m); }
+EXPORT(recentSeq) uint32_t recentSeq_() { return rain.recentSeq(); }
+EXPORT(recentCount) int recentCount_() { return rain.recentCount(); }
+EXPORT(recentFormula) int recentFormula_(int k) { return rain.recentFormula(k); }
+EXPORT(recentAge) uint32_t recentAge_(int k) { return rain.recentAgeMs(k); }
 EXPORT(pause) void pause_(int p) { rain.setPaused(p != 0); }
 
 EXPORT(frame) const uint32_t* frame_(double ms) {

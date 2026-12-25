@@ -66,6 +66,16 @@ void postMine() {
   sendConfig();
 }
 
+void sendRecent() {
+  const uint32_t seq = rain->recentSeq(), since = strtoul(server.arg("since").c_str(), nullptr, 10);
+  // since > seq: Das Board wurde neu gestartet, also alles schicken
+  const uint32_t fresh = since > seq ? seq : seq - since;
+  String j = String("{\"seq\":") + seq + ",\"f\":[";
+  for (int k = 0; k < rain->recentCount() && uint32_t(k) < fresh; k++)
+    j += String(k ? ",[" : "[") + rain->recentFormula(k) + ',' + rain->recentAgeMs(k) / 1000 + ']';
+  json(j + "]}");
+}
+
 void postTime() {
   const double ms = server.arg("t").toDouble();
   if (ms > 1.7e12 && time(nullptr) < 1700000000) {   // Zeit aus dem Internet hat Vorrang
@@ -158,6 +168,7 @@ void begin(FormulaRain& r, Profiles& p, void (*onChange)(int)) {
   server.on("/api/preset", HTTP_POST, postPreset);
   server.on("/api/mine", HTTP_POST, postMine);
   server.on("/api/moment", HTTP_POST, [] { rain->showMoment(); result("ok"); });
+  server.on("/api/recent", HTTP_GET, sendRecent);
   server.on("/api/time", HTTP_POST, postTime);
   server.on("/api/status", HTTP_GET, sendStatus);
   server.on("/api/scan", HTTP_GET, sendScan);

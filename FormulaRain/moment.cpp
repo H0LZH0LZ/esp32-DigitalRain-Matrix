@@ -87,6 +87,7 @@ void FormulaRain::showMoment() {
   momentAge_     = 0;
   momentOn_      = true;
   momentWait_    = 0;
+  note(choice);
 }
 
 void FormulaRain::updateMoment(uint32_t dt) {

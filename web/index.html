@@ -116,6 +116,11 @@ h2.coll[aria-expanded=false]+*{display:none}
 .cap{text-align:center}
 .val{min-width:3.6em}#v_change,#v_tail{min-width:5.6em}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.modes button{margin:0}.modes button:first-child{grid-column:1/-1}
+.rec{list-style:none;height:min(60vh,430px);overflow-y:auto;margin:12px 0 0;padding:0;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2)}
+.rec li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.rec .fm{font:600 18px/1.5 var(--mono);color:var(--acc);overflow-wrap:anywhere}.rec sub,.rec sup{font-size:.72em;line-height:0}
+.rec time{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.rec p{grid-column:1/-1;margin:0;font-size:15px}.rec p b{display:block}.rec li.empty{display:block;color:var(--mute)}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));column-gap:12px}
 .demo{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--acc);border-radius:var(--rad);background:var(--card);font-size:14px}
 @media(min-width:760px){main{max-width:820px;display:grid;grid-template-columns:minmax(0,1fr) 210px;column-gap:24px;align-items:start}
@@ -127,7 +132,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 <label>Sprache / Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select></label>
 <label><span data-i="appear">Darstellung</span><select id="themeSel"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
 <h3 data-i="secs">Abschnitte</h3>
-<a href="#s_pre" data-i="pre">Voreinstellungen</a><a href="#s_sym" data-i="sym">Schaltzeichen</a><a href="#s_form" data-i="form">Formeln</a><a href="#s_disp" data-i="disp">Bewegung und Display</a><a href="#s_extra" data-i="extra">Extras</a><a href="#s_wifi" data-i="wifi">WLAN</a><a href="#s_status">Status</a>
+<a href="#s_pre" data-i="pre">Voreinstellungen</a><a href="#s_sym" data-i="sym">Schaltzeichen</a><a href="#s_form" data-i="form">Formeln</a><a href="#s_disp" data-i="disp">Bewegung und Display</a><a href="#s_extra" data-i="extra">Extras</a><a href="#s_recent" data-i="recent">Zuletzt gefallen</a><a href="#s_wifi" data-i="wifi">WLAN</a><a href="#s_status">Status</a>
 <h3 data-i="help">Hilfe</h3>
 <a id="proj" href="https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/" target="_blank" rel="noopener" data-i="proj">Projektseite ↗</a>
 </nav>
@@ -242,6 +247,13 @@ h2.coll[aria-expanded=false]+*{display:none}
 </div>
 </section>
 
+<h2 id="s_recent" data-i="recent">Zuletzt gefallen</h2>
+<section class="card" id="recentBox">
+<small data-i="h_recent">Die letzten Formeln auf dem Display, die neueste oben. Zum Nachlesen anhalten, der Regen läuft dabei weiter.</small>
+<ol class="rec" id="recList" tabindex="0"></ol>
+<button type="button" class="sec" id="recBtn"></button>
+</section>
+
 <h2 id="s_wifi" data-i="wifi">WLAN</h2>
 <section class="card">
 <small data-i="h_wifi">Trage hier dein WLAN ein, dann erreichst du diese Seite im Heimnetz unter http://formelregen.local. Ohne WLAN läuft die Anzeige genauso, nur über das Setup-WLAN „Formelregen“ einstellbar.</small>
@@ -275,6 +287,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 <script>
 // Texte: Deutsch steht im HTML, Englisch kommt aus EN (Schlüssel = data-i).
 const EN={pre:'Presets',m0:'My settings',m1:'Standard',m2:'Film',m3:'Calm, for reading',m4:'Fast',mine:'Save as my settings',
+recent:'Recently fallen',h_recent:'The latest formulas on the display, newest first. Hold the list to read, the rain keeps running.',
 extra:'Extras',moment:'Formula of the moment',h_moment:'Every now and then the rain goes dark and one formula appears large with its name. On the board: hold KEY for 2 seconds to show it at once.',momevery:'Interval',momshow:'Stays for',momnow:'Show one now',
 clock:'Time in the rain',h_clock:'The current time falls as a white drop every now and then, read from top to bottom. It comes from the internet over your Wi-Fi, without Wi-Fi from the browser showing this page.',clkevery:'Interval',
 title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',sym:'Component symbols',form:'Formulas',disp:'Motion and display',wifi:'Wi-Fi',
@@ -326,7 +339,7 @@ function setLang(l,keep){lang=l==='en'?'en':'de';doc.lang=lang;if(!keep)try{loca
  document.querySelectorAll('[data-p]').forEach(e=>{if(e._de===undefined)e._de=e.placeholder;e.placeholder=lang==='en'?EN[e.dataset.p]:e._de});
  $('proj').href='https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/'+(lang==='en'?'?lang=en':'');
  langSel.value=lang;const o=themeSel.options;o[0].text=T('Automatisch','Automatic');o[1].text=T('Hell','Light');o[2].text=T('Dunkel','Dark');
- if(cfg)show(cfg);if(st)status(st);scanText()}
+ if(cfg)show(cfg);if(st)status(st);scanText();recShow()}
 langSel.addEventListener('change',()=>{setLang(langSel.value);send({lang:lang==='en'?1:0},true)});
 function thmSel(){let t='auto';try{t=localStorage.getItem('formelregen.theme')||'auto'}catch(e){}themeSel.value=t==='light'||t==='dark'?t:'auto'}
 themeSel.addEventListener('change',()=>{thm(themeSel.value);try{localStorage.setItem('formelregen.theme',themeSel.value)}catch(e){}});
@@ -385,6 +398,23 @@ document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click'
  call('/api/preset',{mode:b.dataset.m})}));
 $('mineBtn').addEventListener('click',()=>{if(confirm(T('Das aktuelle Aussehen als „Meine Einstellungen“ speichern? Die bisherigen eigenen Einstellungen werden ersetzt.','Save the current look as “My settings”? Your previous own settings will be replaced.')))call('/api/mine',{},T('Gespeichert ✓','Saved ✓'))});
 $('momBtn').addEventListener('click',()=>{if(view)view.moment();call('/api/moment',{})});
+// ---- Zuletzt gefallen ----
+// Fragt das Board nur, solange der Abschnitt offen und zu sehen ist
+let rec=[],recSeq=0,recHold=false,recSeen=false,recBusy=false;
+function recShow(){$('recBtn').textContent=recHold?T('Weiterlaufen lassen','Resume list'):T('Liste anhalten','Hold list');
+ const l=$('recList'),old=l.scrollHeight,top=l.scrollTop;
+ l.innerHTML=!rec.length||!view?'<li class="empty">'+T('Gleich fällt die erste Formel …','The first formula is about to fall …')+'</li>':rec.map(r=>{
+  const f=view.formula(r.i,0),e=(window.ERKLAERUNGEN||{})[f];
+  return '<li><span class="fm">'+formulaHtml(f)+'</span><time>'+r.t+'</time><p><b>'+formulaHtml(view.formula(r.i,lang==='en'?2:1))+'</b>'+(e?e[lang==='en'?1:0]:'')+'</p></li>'}).join('');
+ if(top>0)l.scrollTop=top+l.scrollHeight-old}   // wer weiter unten liest, bleibt an seiner Stelle
+async function recLoad(){
+ if(recBusy||recHold||!recSeen||document.hidden||!view||!view.ex)return;recBusy=true;
+ try{const r=await (await fetch('/api/recent?since='+recSeq)).json();if(r.seq<recSeq)rec=[];recSeq=r.seq;
+  if(r.f.length){const now=Date.now();rec=r.f.map(([i,s])=>({i,t:new Date(now-s*1000).toLocaleTimeString(lang==='en'?'en-GB':'de-DE')})).concat(rec).slice(0,50);recShow()}}catch(e){}
+ recBusy=false}
+$('recBtn').addEventListener('click',()=>{recHold=!recHold;recShow();recLoad()});
+if(window.IntersectionObserver)new IntersectionObserver(e=>{recSeen=e[e.length-1].isIntersecting;recLoad()}).observe($('recentBox'));else recSeen=true;
+setInterval(recLoad,2000);
 // ---- WLAN ----
 const MSG={ok:['Gespeichert ✓','Saved ✓'],invalid:['Name 1–32 Zeichen, Passwort leer oder 8–63 Zeichen','Name 1–32 characters, password empty or 8–63 characters'],
  full:['Liste voll (8 Netze), bitte erst eins löschen','List full (8 networks), please delete one first'],notfound:['Nicht gefunden','Not found']};
