@@ -16,7 +16,7 @@ Maxwell and De Morgan. A dim circuit trace with component symbols connects them.
 
 | Button | Short press | Long press (0.7 s) |
 |---|---|---|
-| BOOT | rotate by 90° | same |
+| BOOT | rotate by another 90° (all four directions) | same |
 | KEY | pause / resume | speed: slow, normal, fast |
 
 Rotation and speed are remembered.

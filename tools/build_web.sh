@@ -29,4 +29,11 @@ $ZIG c++ -target wasm32-wasi -O2 -std=c++17 -fno-exceptions -fno-rtti -mexec-mod
   echo "/* ERZEUGT von tools/build_web.sh: FormulaRain/rain.cpp als WebAssembly */"
   echo "window.RAIN_WASM='$(base64 < "$tmp/rain.wasm" | tr -d '\n')';"
 } > docs/rain.js
+# Versionskennung, damit Browser nach einer Änderung nicht die alte Datei benutzen
+hash="$(python3 -c 'import hashlib; print(hashlib.sha256(open("docs/rain.js","rb").read()).hexdigest()[:8])')"
+python3 - "$hash" <<'PY'
+import pathlib, re, sys
+page = pathlib.Path("docs/index.html")
+page.write_text(re.sub(r"rain\.js\?v=\w+", "rain.js?v=" + sys.argv[1], page.read_text(encoding="utf-8")), encoding="utf-8")
+PY
 ls -l docs/firmware docs/rain.js

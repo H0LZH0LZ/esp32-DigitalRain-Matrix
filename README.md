@@ -17,7 +17,7 @@ dunkle Leiterbahn mit Schaltzeichen die Formeln.
 
 | Taste | Kurz | Lang (0,7 s) |
 |---|---|---|
-| BOOT | um 90° drehen | ebenso |
+| BOOT | um 90° weiterdrehen (alle vier Richtungen) | ebenso |
 | KEY | Pause / weiter | Tempo: langsam, normal, schnell |
 
 Drehung und Tempo bleiben gespeichert.
