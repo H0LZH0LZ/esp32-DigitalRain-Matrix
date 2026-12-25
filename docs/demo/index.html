@@ -244,7 +244,7 @@ h2.coll[aria-expanded=false]+*{display:none}
      const v = new RainView(canvas); await v.ready; v.set('speed', 50); v.paused = true;   */
 window.RainView = function (cv) {
   var self = this, ctx = cv.getContext('2d'), img = document.createElement('canvas'), ictx = img.getContext('2d');
-  var ex = null, W = 170, H = 320, rot = 0, clock = 0, idx = {};   // eigene Uhr, damit man vorspulen kann
+  var ex = null, W = 170, H = 320, rot = 0, fall = 0, clock = 0, idx = {};   // eigene Uhr, damit man vorspulen kann
   function draw() {
     var p = ex.frame(clock);
     if (img.width !== W || img.height !== H) { img.width = W; img.height = H; }
@@ -273,6 +273,7 @@ window.RainView = function (cv) {
   self.set = function (key, value) {
     if (!ex || !(key in idx)) { return; }
     ex.set(idx[key], value);
+    if (key === 'fall' && +value !== fall) { fall = +value; skip(10000); return; }   // fängt sonst leer an
     if (key === 'rotation' && value !== rot) {
       rot = value; W = rot % 2 ? 320 : 170; H = rot % 2 ? 170 : 320;
       ex.resize(W, H); skip(10000);
@@ -291,6 +292,7 @@ window.RainView = function (cv) {
     if (ex._initialize) { ex._initialize(); }
     for (var i = 0; i < ex.params(); i++) { idx[self.str(ex.key(i))] = i; }
     ex.begin(W, H, (Math.random() * 4294967295) >>> 0);
+    fall = ex.limit(idx.fall, 2);
     skip(10000);
     var last = performance.now(), visible = true;
     if (window.IntersectionObserver) {
