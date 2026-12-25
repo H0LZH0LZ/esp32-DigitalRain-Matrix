@@ -7,7 +7,9 @@ laufen 124 Formeln der Elektrotechnik in Grün und Weiß den Bildschirm hinunter
 Gesetz bis zu Maxwell. Dazwischen verbindet eine
 dunkle Leiterbahn mit Schaltzeichen die Formeln.
 
-![Formelregen im Hochformat](docs/img/formelregen.gif)
+![Zwei Displays: links bleiben die Formeln stehen, rechts laufen sie hinunter](docs/img/formelregen.gif)
+
+*Links: Die Formeln bleiben stehen, nur das Licht läuft hinunter. Rechts: Die Formeln laufen hinunter.*
 
 **Projektseite** mit laufender Anzeige und Installation im Browser:
 <https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/>
@@ -47,6 +49,7 @@ für die Projektseite. Nach Änderungen:
 ```bash
 python3 tools/make_font.py    # nur bei neuen Sonderzeichen (pip install pillow fonttools)
 bash tests/run.sh             # prüft Länge, Zeichen und Animation
+python3 tools/make_gif.py     # dieses GIF neu erzeugen (pip install pillow)
 bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install platformio ziglang)
 ```
 
