@@ -76,6 +76,7 @@ bool FormulaRain::layoutMoment(int formula, Layout& l) const {
 }
 
 void FormulaRain::showMoment() {
+  if (original()) return;
   Layout l;
   int choice = -1;
   for (int tries = 0; tries < 300 && choice < 0; tries++) {
@@ -147,18 +148,59 @@ void FormulaRain::drawMoment(uint16_t* buf, int m) const {
 }
 
 // ---- Uhrzeit als Tropfen ----------------------------------------------------
-void FormulaRain::setTime(int hour, int minute) {
+void FormulaRain::setTime(int hour, int minute, int second) {
+  if (hour == hour_ && minute == minute_ && second == second_) return;
   hour_   = int8_t(hour);
   minute_ = int8_t(minute);
+  second_ = int8_t(second);
+  if (hour < 0) return;
+  // Die Uhr läuft im Fallen weiter
+  for (int c = 0; c < cols_; c++) {
+    for (int r = 0; r < MAX_ROWS + 2; r++) if (cells_[c][r].token.clock) setClockToken(cells_[c][r].token);
+    for (int r = 0; r < MAX_ROWS; r++) if (columns_[c].next[r].clock) setClockToken(columns_[c].next[r]);
+  }
+}
+
+int FormulaRain::clockText(char* out) const {
+  const bool en = set_[P_LANG];
+  const int h = en ? (hour_ + 11) % 12 + 1 : hour_;
+  const int v[3] = {h, minute_, second_};
+  for (int k = 0; k < 3; k++) {
+    if (k) out[k * 3 - 1] = ':';
+    out[k * 3]     = char('0' + v[k] / 10);
+    out[k * 3 + 1] = char('0' + v[k] % 10);
+  }
+  if (!en) return 8;
+  out[8] = hour_ < 12 ? 'A' : 'P';
+  out[9] = 'M';
+  return 10;
+}
+
+void FormulaRain::setClockToken(Token& t) const {
+  char text[10];
+  clockText(text);
+  if (t.clock == 9) {
+    t.small[0] = int8_t(find(FONT_SMALL_CP, FONT_SMALL_N, text[8]));
+    t.small[1] = int8_t(find(FONT_SMALL_CP, FONT_SMALL_N, 'M'));
+    return;
+  }
+  t.base = int8_t(find(FONT_BIG_CP, FONT_BIG_N, text[t.clock - 1]));
+  if (t.sup >= 0) t.sup = int8_t(find(FONT_SMALL_CP, FONT_SMALL_N, text[8]));
 }
 
 // Ist die Uhrzeit an der Reihe? Dann nach out, sonst 0. Sie steht immer von oben nach unten,
 // rückwärts gelesen wäre sie falsch.
 int FormulaRain::placeClock(Token* out, int maxTokens) {
-  if (!set_[P_CLOCK] || prefill_ || hour_ < 0 || maxTokens < 5 || clockWait_ < uint32_t(set_[P_CLOCK_EVERY]) * 1000) return 0;
+  if (!set_[P_CLOCK] || prefill_ || hour_ < 0 || maxTokens < 8 || clockWait_ < uint32_t(set_[P_CLOCK_EVERY]) * 1000) return 0;
   clockWait_ = 0;
-  const char text[] = {char('0' + hour_ / 10), char('0' + hour_ % 10), ':', char('0' + minute_ / 10), char('0' + minute_ % 10), 0};
-  const int n = parse(text, out, maxTokens);
-  for (int i = 0; i < n; i++) out[i].white = true;
-  return n > 0 ? n : 0;
+  // AM/PM bekommt ein eigenes Feld; quer ist dafür kein Platz, dort steht es klein an der letzten Ziffer
+  const int n = set_[P_LANG] && maxTokens > 8 ? 9 : 8;
+  for (int i = 0; i < n; i++) {
+    out[i]       = Token();
+    out[i].clock = uint8_t(i + 1);
+    out[i].white = true;
+  }
+  if (set_[P_LANG] && n == 8) { out[7].sup = 0; out[7].sub = int8_t(find(FONT_SMALL_CP, FONT_SMALL_N, 'M')); }
+  for (int i = 0; i < n; i++) setClockToken(out[i]);
+  return n;
 }

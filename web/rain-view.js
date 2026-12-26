@@ -11,7 +11,7 @@ window.RainView = function (cv) {
   var ex = null, W = 320, H = 170, rot = 1, fresh = {}, clock = 0, idx = {};   // eigene Uhr, damit man vorspulen kann
   function draw() {
     var d = new Date();
-    ex.time(d.getHours(), d.getMinutes());
+    ex.time(d.getHours(), d.getMinutes(), d.getSeconds());
     var p = ex.frame(clock);
     if (img.width !== W || img.height !== H) { img.width = W; img.height = H; }
     ictx.putImageData(new ImageData(new Uint8ClampedArray(ex.memory.buffer, p, W * H * 4), W, H), 0, 0);
@@ -69,7 +69,7 @@ window.RainView = function (cv) {
     if (ex._initialize) { ex._initialize(); }
     for (var i = 0; i < ex.params(); i++) { idx[self.str(ex.key(i))] = i; }
     ex.begin(W, H, (Math.random() * 4294967295) >>> 0);
-    ['fall', 'upward', 'lang'].forEach(function (k) { fresh[k] = ex.limit(idx[k], 2); });
+    ['fall', 'upward', 'lang', 'original'].forEach(function (k) { fresh[k] = ex.limit(idx[k], 2); });
     skip(10000);
     var last = performance.now(), visible = true;
     if (window.IntersectionObserver) {

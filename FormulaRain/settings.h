@@ -7,7 +7,7 @@
 enum Param : uint8_t {
   P_SYMBOLS, P_SYMBOL_LIGHT, P_WIRE, P_TAIL, P_BELOW, P_SWAP, P_FALL, P_UPWARD, P_MULTI, P_DENSITY, P_LIGHT, P_BLOOM, P_GLOW, P_SPEED, P_VARY, P_HOLD, P_FADE, P_LINGER,
   P_FIELDS, P_ROTATION, P_BACKLIGHT,
-  P_MOMENT, P_MOMENT_EVERY, P_MOMENT_SHOW, P_CLOCK, P_CLOCK_EVERY, P_INTRO, P_LANG, PARAM_COUNT
+  P_MOMENT, P_MOMENT_EVERY, P_MOMENT_SHOW, P_CLOCK, P_CLOCK_EVERY, P_INTRO, P_ORIGINAL, P_LANG, PARAM_COUNT
 };
 
 struct ParamInfo { const char* key; int16_t min, max, def; };   // key: höchstens 15 Zeichen (NVS)
@@ -41,6 +41,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"clock",      0,   1,   0},   // Uhrzeit als Tropfen an/aus
   {"clkevery",  10, 300,  30},   // ... alle so viele Sekunden
   {"intro",      0,   1,   1},   // Einschalt-Animation
+  {"original",   0,   1,   0},   // Original-Layout: wie die ursprüngliche Bibliothek, nichts einstellbar
   {"lang",       0,   1,   0},   // Sprache des Displays: 0 Deutsch, 1 Englisch
 };
 

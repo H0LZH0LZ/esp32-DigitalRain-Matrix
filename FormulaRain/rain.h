@@ -11,6 +11,7 @@ struct Token {
   int8_t small[3] = {-1, -1, -1};
   int8_t wire = -1;   // 0 = Leitung, ab 1 = Schaltzeichen (symbols.h)
   bool   white = false;     // bleibt weiß: Formelzeichen bzw. Kopf des Tropfens
+  uint8_t clock = 0;       // gehört zur Uhrzeit und läuft mit: 1..8 Stelle in "17:42:05", 9 AM/PM
   bool blank() const { return base < 0 && small[0] < 0 && wire < 0; }
 };
 
@@ -31,9 +32,10 @@ public:
   bool paused() const { return paused_; }
   void showMoment();                    // Formel des Augenblicks sofort zeigen (auch wenn abgeschaltet)
   bool momentOn() const { return momentOn_; }
+  void seed(uint32_t s) { rng_ = s ? s : 1; }
   void playIntro();                     // Einschalt-Animation von vorn
   bool introOn() const { return introOn_; }
-  void setTime(int hour, int minute);   // Uhrzeit für den Tropfen, hour -1 = unbekannt
+  void setTime(int hour, int minute, int second);   // für die Uhrzeit im Regen, hour -1 = unbekannt
 
   // Zuletzt erschienene Formeln, k = 0 ist die neueste
   static constexpr int RECENT = 20;
@@ -100,12 +102,20 @@ private:
   void buildPalette();
   void updateMoment(uint32_t dt);
   void updateIntro(uint32_t dt);
+  bool original() const { return set_[P_ORIGINAL] != 0; }
+  uint8_t originalChar();
+  void resetOriginal();
+  void updateOriginal(uint32_t dt);
+  void originalClock(int line);
+  void drawOriginal(uint16_t* buf) const;
   int  introReveal(int c) const;
   void drawIntro(uint16_t* buf) const;
   void drawHalo(uint16_t* buf, const Token& t, int x0, int y0, int y1, int level) const;
   int  momentLevel() const;
   void drawMoment(uint16_t* buf, int m) const;
   int  placeClock(Token* out, int maxTokens);
+  int  clockText(char* out) const;           // "17:42:05" bzw. "05:42:05PM", Ergebnis: Länge
+  void setClockToken(Token& t) const;
   int  dropLevel(int c, int r, int bright, int glow, int peak, int dark) const;
   void drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const uint16_t* pal, int level) const;
   static void drawGlyph(uint16_t* buf, int stride, int height, const uint8_t* bits, int gw, int gh,
@@ -114,9 +124,14 @@ private:
   int      w_ = 0, h_ = 0, cols_ = 0, rows_ = 0;
   bool     swap_ = false, paused_ = false, prefill_ = false, momentOn_ = false, introOn_ = false;
   uint32_t introAge_ = 0;
+  static constexpr int ORIG_COLS = 27;       // 320 / 12, aufgerundet
+  struct OrigLine { int next = 0, pos = 0, speed = 0, len = 0, y = 0; uint8_t ch[21] = {}; bool withClock = false, nextClock = false; };
+  OrigLine orig_[ORIG_COLS];
+  int      origCols_ = 0;
+  uint32_t origWait_ = 0;
   int      momentFormula_ = -1;
   uint32_t momentAge_ = 0, momentWait_ = 0, clockWait_ = 0;
-  int8_t   hour_ = -1, minute_ = 0;
+  int8_t   hour_ = -1, minute_ = 0, second_ = 0;
   Recent   recent_[RECENT] = {};
   uint32_t recentSeq_ = 0, real_ = 0;        // real_: ms seit dem Start, unabhängig vom Tempo
   uint8_t  lastSymbol_ = 0;

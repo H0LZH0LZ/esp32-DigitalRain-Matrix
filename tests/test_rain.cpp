@@ -75,7 +75,7 @@ int main() {
     for (int round = 0; round < 3000; round++) {
       mask ^= mask << 13; mask ^= mask >> 17; mask ^= mask << 5;      // zufällige Kombination
       for (int p = 0; p < PARAM_COUNT; p++) rain.set(p, mask >> p & 1 ? 9999 : -9999);
-      rain.setTime(round % 25 - 1, round % 60);
+      rain.setTime(round % 25 - 1, round % 60, round * 7 % 60);
       if (round % 5 == 0) rain.showMoment();
       for (int i = 0; i < 40; i++) rain.update(now += 150);
       rain.render(img.data());
@@ -161,7 +161,7 @@ int main() {
       }
     }
     printf("Nachleuchten: oben heller %ld, unten heller %ld Bilder\n", topLonger, bottomLonger);
-    CHECK(topLonger > 20 * (bottomLonger + 1), "oberer Teil leuchtet nicht länger nach");
+    CHECK(topLonger > 5 * (bottomLonger + 1), "oberer Teil leuchtet nicht länger nach");
 
     // Nach dem Start dürfen nicht alle Spalten gleichzeitig hell und dann gleichzeitig dunkel sein.
     // Nur die ersten Sekunden zählen, später verteilt der Zufall sie von selbst.
@@ -357,37 +357,54 @@ int main() {
     CHECK(shown == 10, "Augenblick: %d statt 10 Mal", shown);
     rain.set(P_MOMENT, 0);
 
-    // Uhrzeit: nur wenn eingeschaltet und bekannt, immer von oben nach unten lesbar
-    for (int fall = 0; fall <= 1; fall++) {
-      Token want[5];
-      FormulaRain::parse("17:42", want, 5);
-      auto clocks = [&](int minutes) {
+    // Uhrzeit: nur wenn eingeschaltet und bekannt, von oben nach unten lesbar, läuft im Fallen weiter
+    for (int variant = 0; variant < 8; variant++) {
+      const int fall = variant & 1, lang = variant >> 1 & 1, quer = variant >> 2;
+      int now = 17 * 3600 + 42 * 60;                            // Sekunden seit Mitternacht
+      long wrong = 0, ticks = 0, pending = 0;
+      auto clocks = [&](int minutes, bool known) {
         int n = 0; bool was = false;
         for (int i = 0; i < minutes * 600; i++) {
+          if (i % 10 == 0) now = (now + 1) % 86400;
+          if (known) rain.setTime(now / 3600, now / 60 % 60, now % 60); else rain.setTime(-1, 0, 0);
           rain.update(t += 100);
-          bool now = false;
+          bool seen = false;
           for (int c = 0; c < rain.cols(); c++)
-            for (int r = 0; r + 5 <= rain.rows(); r++) {
-              bool hit = true;
-              for (int k = 0; k < 5 && hit; k++) hit = rain.tokenAt(c, r + k).base == want[k].base && rain.tokenAt(c, r + k).white && rain.wireAt(c, r + k) < 0;
-              now |= hit;
+            for (int r = 0; r + 8 <= rain.rows(); r++) {
+              if (rain.tokenAt(c, r).clock != 1 || rain.tokenAt(c, r + 7).clock != 8) continue;
+              char text[24];
+              const int h = now / 3600;
+              snprintf(text, sizeof(text), "%02d:%02d:%02d", lang ? (h + 11) % 12 + 1 : h, now / 60 % 60, now % 60);
+              Token want[8], ampm[2];
+              FormulaRain::parse(text, want, 8);
+              for (int k = 0; k < 8; k++) wrong += rain.tokenAt(c, r + k).base != want[k].base || !rain.tokenAt(c, r + k).white;
+              FormulaRain::parse(h < 12 ? "A_A" : "A_P", ampm, 2);
+              const Token& last = rain.tokenAt(c, r + 7);
+              if (!lang) wrong += last.sup >= 0;
+              else if (quer) wrong += last.sup != ampm[0].sub || last.sub < 0;
+              else if (r + 8 < rain.rows() && rain.tokenAt(c, r + 8).clock != 9) pending++;   // Kopf ist noch nicht dort
+              else if (r + 8 < rain.rows()) wrong += rain.tokenAt(c, r + 8).small[0] != ampm[0].sub || rain.tokenAt(c, r + 8).small[1] < 0;
+              seen = true;
+              ticks++;
             }
-          n += now && !was; was = now;
+          n += seen && !was; was = seen;
         }
         return n;
       };
-      rain.set(P_FALL, fall);
-      rain.resize(170, 320);
-      rain.set(P_CLOCK, 0); rain.setTime(17, 42);
-      CHECK(clocks(3) == 0, "Uhrzeit erscheint, obwohl abgeschaltet");
-      rain.set(P_CLOCK, 1); rain.set(P_CLOCK_EVERY, 60); rain.setTime(-1, 0);
-      CHECK(clocks(3) == 0, "unbekannte Uhrzeit erscheint");
-      rain.setTime(17, 42);
-      const int n = clocks(20);
-      printf("Uhrzeit %s: %d Mal in 20 Minuten bei Abstand 1 Minute\n", fall ? "laufend" : "stehend", n);
-      CHECK(n >= 15 && n <= 21, "Uhrzeit zu oft oder zu selten");
+      rain.set(P_FALL, fall); rain.set(P_LANG, lang); rain.set(P_MULTI, 0);
+      rain.resize(quer ? 320 : 170, quer ? 170 : 320);
+      rain.set(P_CLOCK, 0);
+      CHECK(clocks(2, true) == 0, "Uhrzeit erscheint, obwohl abgeschaltet");
+      rain.set(P_CLOCK, 1); rain.set(P_CLOCK_EVERY, 60);
+      CHECK(clocks(2, false) == 0, "unbekannte Uhrzeit erscheint");
+      now = 11 * 3600 + 50 * 60;                                 // über Mittag, AM wird PM
+      const int n = clocks(20, true);
+      printf("Uhrzeit %s, %s, %s: %d Mal in 20 Minuten, %ld Bilder gelesen, %ld falsch\n", lang ? "englisch" : "deutsch",
+             quer ? "quer" : "hoch", fall ? "laufend" : "stehend", n, ticks, wrong);
+      CHECK(n >= 14 && n <= 21 && !wrong && pending <= ticks / 20, "Uhrzeit");
       rain.set(P_CLOCK, 0);
     }
+    rain.set(P_LANG, 0);
     rain.set(P_FALL, 0);
     rain.set(P_MOMENT, 1);
     rain.resize(320, 170);

@@ -90,6 +90,7 @@ void FormulaRain::resize(int width, int height) {
   w_ = width; h_ = height;
   cols_ = w_ / CELL_W; if (cols_ > MAX_COLS) cols_ = MAX_COLS;
   rows_ = h_ / CELL_H; if (rows_ > MAX_ROWS) rows_ = MAX_ROWS;
+  if (original()) { resetOriginal(); return; }
   for (auto& col : cells_) for (auto& cell : col) cell = Cell();
   for (int c = 0; c < cols_; c++) {
     Column& col = columns_[c];
@@ -123,7 +124,7 @@ void FormulaRain::feed(int c) {
   cell = Cell();
   cell.lit = true;
   if (!col.left && !col.gap) {
-    col.left = placeClock(col.next, MAX_ROWS);
+    col.left = placeClock(col.next, rows_);
     const int i = col.left ? -1 : pick(rows_);
     if (i >= 0) { col.left = place(i, col.next, MAX_ROWS); note(i); }
     if (!set_[P_MULTI]) {                       // die vorige Formel ist schon aus dem Bild
@@ -192,8 +193,8 @@ int FormulaRain::place(int formula, Token* out, int maxTokens) const {
 void FormulaRain::fill(Column& c) {
   for (int r = 0; r < MAX_ROWS; r++) c.next[r] = Token();
   int row = 0;
-  Token clock[5];
-  if (const int n = placeClock(clock, 5)) {     // Uhrzeit: hat die Spalte für sich
+  Token clock[9];
+  if (const int n = placeClock(clock, rows_ < 9 ? rows_ : 9)) {     // Uhrzeit: hat die Spalte für sich
     row = int(random(uint32_t(rows_ - n) + 1));
     for (int i = 0; i < n; i++) c.next[row + i] = clock[i];
     row = rows_;
@@ -234,7 +235,9 @@ void FormulaRain::set(int param, long value) {
   set_.set(param, value);
   if (param == P_INTRO && set_[param] > before) playIntro();             // eingeschaltet: gleich zeigen
   if (param == P_CLOCK && set_[param] != before) clockWait_ = 1u << 30;   // gleich zeigen
-  if (param == P_LANG && set_[param] != before) { measureFormulas(); resize(w_, h_); }
+  if (param == P_LANG && set_[param] != before) { measureFormulas(); if (!original()) resize(w_, h_); }
+  if (param == P_ORIGINAL && set_[param] != before) { momentOn_ = false; resize(w_, h_); return; }
+  if (original()) return;                       // alles andere wirkt erst wieder danach
   if ((param == P_FALL || param == P_UPWARD) && set_[param] != before) resize(w_, h_);
   if (param == P_VARY) for (int c = 0; c < cols_; c++) setStep(columns_[c]);
   if (param != P_SYMBOLS || set_[param] == before) return;
@@ -252,6 +255,7 @@ void FormulaRain::update(uint32_t now) {
   if (dt > 200) dt = 200;                       // z. B. Browser-Tab war im Hintergrund
   real_ += dt;
   updateIntro(dt);
+  if (original()) { if (!paused_) updateOriginal(dt); return; }
   updateMoment(introOn_ ? 0 : dt);
   if (paused_) return;
   clockWait_ += dt;
@@ -436,6 +440,12 @@ void FormulaRain::render(uint16_t* buf) const {
   const int wireLevel = 63 * set_[P_SYMBOL_LIGHT] / 100, bright = 63 * set_[P_LIGHT] / 100;
   const int below = 63 * set_[P_BELOW] / 100, dark = below < wireLevel ? below : wireLevel;
   const int glow = bright * set_[P_GLOW] / 100;
+
+  if (original()) {
+    drawOriginal(buf);
+    if (introOn_) drawIntro(buf);
+    return;
+  }
 
   for (int pass = set_[P_BLOOM] ? 0 : 1; pass < 2; pass++)   // erst alle Leuchtscheine, dann die Zeichen
   for (int c = 0; c < cols_; c++) {

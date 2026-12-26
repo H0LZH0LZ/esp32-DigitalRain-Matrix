@@ -5,7 +5,7 @@
 //   symbols.h      die Schaltzeichen      web.cpp     Einstellungsseite
 //   rain.h/.cpp    Animation, Zeichnen    net.cpp     WLAN
 //   moment.cpp     große Formel, Uhrzeit   profiles.h  Voreinstellungen
-//   intro.cpp      Einschalt-Animation
+//   intro.cpp      Einschalt-Animation    original.cpp Original-Layout
 //
 // BOOT kurz: drehen       · lang: WLAN-Info anzeigen, Setup-WLAN öffnen
 // KEY  kurz: Pause/weiter · lang: Tempo · 2 s halten: Formel des Augenblicks
@@ -72,17 +72,18 @@ static void saveSettings(uint32_t now) {
   for (int k = 0; k < LOOK_COUNT; k++) prefs.putShort(mineKey(k).c_str(), profiles.mine[k]);
 }
 
-// Uhrzeit für den Regen, einmal pro Sekunde
+// Uhrzeit für den Regen
 static void updateTime(uint32_t now) {
   static uint32_t last = 0;
-  if (now - last < 1000) return;
+  if (now - last < 100) return;         // öfter als nötig, damit die Sekunden gleichmäßig springen
   last = now;
   const time_t t = time(nullptr);
   tm local;
-  if (t > 1700000000 && localtime_r(&t, &local)) rain.setTime(local.tm_hour, local.tm_min);
+  if (t > 1700000000 && localtime_r(&t, &local)) rain.setTime(local.tm_hour, local.tm_min, local.tm_sec);
 }
 
 static void nextSpeed() {
+  if (rain.get(P_ORIGINAL)) return;     // Original-Layout: festes Tempo
   const int s = rain.get(P_SPEED);
   change(P_SPEED, s < 100 ? 100 : s < 180 ? 180 : 55);
 }

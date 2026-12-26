@@ -123,6 +123,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 .rec .fm{font:600 18px/1.5 var(--mono);color:var(--acc);overflow-wrap:anywhere}.rec sub,.rec sup{font-size:.72em;line-height:0}
 .rec time{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .rec p{grid-column:1/-1;margin:0;font-size:15px}.rec p b{display:block}.rec li.empty{display:block;color:var(--mute)}
+html.orig .fr{display:none!important}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));column-gap:12px}
 .demo{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--acc);border-radius:var(--rad);background:var(--card);font-size:14px}
 @media(min-width:900px){main{max-width:960px;display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:24px;align-items:start}
@@ -134,7 +135,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 <label>Sprache / Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select></label>
 <label><span data-i="appear">Darstellung</span><select id="themeSel"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
 <h3 data-i="secs">Abschnitte</h3>
-<a href="#s_pre" data-i="pre">Voreinstellungen</a><a href="#s_form" data-i="form">Formeln</a><a href="#s_disp" data-i="disp">Tempo und Display</a><a href="#s_extra" data-i="extra">Extras</a><a href="#s_recent" data-i="recent">Zuletzt gefallen</a><a href="#s_adv" data-i="adv">Erweitert</a><a href="#s_wifi" data-i="wifi">WLAN</a><a href="#s_status">Status</a><a href="#s_logt" data-i="s_logt">Protokoll</a><a href="#s_reset" data-i="s_reset">Zurücksetzen</a>
+<a href="#s_pre" data-i="pre">Voreinstellungen</a><a class="fr" href="#s_form" data-i="form">Formeln</a><a href="#s_disp" data-i="disp">Tempo und Display</a><a href="#s_extra" data-i="extra">Extras</a><a class="fr" href="#s_recent" data-i="recent">Zuletzt gefallen</a><a class="fr" href="#s_adv" data-i="adv">Erweitert</a><a href="#s_wifi" data-i="wifi">WLAN</a><a href="#s_status">Status</a><a href="#s_logt" data-i="s_logt">Protokoll</a><a href="#s_reset" data-i="s_reset">Zurücksetzen</a>
 <h3 data-i="help">Hilfe</h3>
 <a id="proj" href="https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/" target="_blank" rel="noopener" data-i="proj">Projektseite ↗</a>
 </nav>
@@ -149,15 +150,17 @@ h2.coll[aria-expanded=false]+*{display:none}
 <!--DEMO-->
 <h2 id="s_pre" data-i="pre">Voreinstellungen</h2>
 <section class="card">
-<div class="modes" id="modes">
+<div class="chk"><input type="checkbox" id="original"><label for="original" data-i="original">Original-Layout</label></div>
+<small data-i="h_original">Der Matrix-Effekt des ursprünglichen Projekts von Eric Nam: zufällige Zeichen statt Formeln und Schaltzeichen, in festem Tempo und ohne Einstellungen. Nur die Uhrzeit kannst du unter „Extras“ dazuschalten. Deine Einstellungen für den Formelregen bleiben erhalten.</small>
+<div class="modes fr" id="modes">
 <button type="button" class="sec" data-m="0" data-i="m0">Meine Einstellungen</button><button type="button" class="sec" data-m="1" data-i="m1">Standard</button><button type="button" class="sec" data-m="2" data-i="m2">Film</button><button type="button" class="sec" data-m="3" data-i="m3">Ruhig zum Lesen</button><button type="button" class="sec" data-m="4" data-i="m4">Schnell</button>
 </div>
-<small id="modeInfo" aria-live="polite"></small>
-<button type="button" id="mineBtn" data-i="mine" hidden>Als meine Einstellungen speichern</button>
+<small class="fr" id="modeInfo" aria-live="polite"></small>
+<button type="button" class="fr" id="mineBtn" data-i="mine" hidden>Als meine Einstellungen speichern</button>
 </section>
 
-<h2 id="s_form" data-i="form">Formeln</h2>
-<section class="card">
+<h2 id="s_form" class="fr" data-i="form">Formeln</h2>
+<section class="card fr">
 <span class="lbl" data-i="fall">Bewegung der Formeln</span>
 <div class="seg" id="fall"><input type="radio" name="fall" id="fa0" value="0"><label for="fa0" data-i="fa0">Bleiben stehen</label><input type="radio" name="fall" id="fa1" value="1"><label for="fa1" data-i="fa1">Laufen hinunter</label></div>
 <small data-i="h_fall">Bleiben stehen: wie im Film, nur das Licht läuft hinunter. Laufen hinunter: Formel und Schweif wandern zusammen durchs Bild.</small>
@@ -175,9 +178,11 @@ h2.coll[aria-expanded=false]+*{display:none}
 
 <h2 id="s_disp" data-i="disp">Tempo und Display</h2>
 <section class="card">
+<div class="fr">
 <label for="speed" data-i="speed">Tempo</label>
 <div class="rng"><input type="range" id="speed" data-p1="speed"><span class="val" id="v_speed"></span></div>
 <small data-i="h_speed">Links am schnellsten, rechts am langsamsten.</small>
+</div>
 <label for="backlight" data-i="backlight">Helligkeit des Displays</label>
 <div class="rng"><input type="range" id="backlight" data-p1="backlight"><span class="val" id="v_backlight"></span></div>
 <span class="lbl" data-i="dlang">Sprache des Displays</span>
@@ -190,6 +195,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 
 <h2 id="s_extra" data-i="extra">Extras</h2>
 <section class="card">
+<div class="fr">
 <div class="chk"><input type="checkbox" id="moment"><label for="moment" data-i="moment">Formel des Augenblicks</label></div>
 <small data-i="h_moment">Ab und zu wird der Regen dunkel und eine Formel erscheint groß mit ihrem Namen. Am Board: KEY 2 Sekunden halten zeigt sie sofort.</small>
 <div id="mombox">
@@ -199,8 +205,9 @@ h2.coll[aria-expanded=false]+*{display:none}
 <div class="rng"><input type="range" id="momshow" data-p1="momshow"><span class="val" id="v_momshow"></span></div>
 </div>
 <button type="button" class="sec" id="momBtn" data-i="momnow">Jetzt eine zeigen</button>
+</div>
 <div class="chk"><input type="checkbox" id="clock"><label for="clock" data-i="clock">Uhrzeit im Regen</label></div>
-<small data-i="h_clock">Die aktuelle Uhrzeit fällt ab und zu als weißer Tropfen herunter, zu lesen von oben nach unten. Die Zeit kommt über dein WLAN aus dem Internet, ohne WLAN vom Browser dieser Seite.</small>
+<small data-i="h_clock">Die aktuelle Uhrzeit mit Sekunden fällt ab und zu als weißer Tropfen herunter und läuft dabei weiter, zu lesen von oben nach unten. Auf Englisch mit AM und PM. Die Zeit kommt über dein WLAN aus dem Internet, ohne WLAN vom Browser dieser Seite.</small>
 <div id="clkbox">
 <label for="clkevery" data-i="clkevery">Abstand</label>
 <div class="rng"><input type="range" id="clkevery" data-p1="clkevery"><span class="val" id="v_clkevery"></span></div>
@@ -209,15 +216,15 @@ h2.coll[aria-expanded=false]+*{display:none}
 <small data-i="h_intro">Beim Einschalten fällt der Schriftzug Buchstabe für Buchstabe herunter und löst sich in Regen auf.</small>
 </section>
 
-<h2 id="s_recent" data-i="recent">Zuletzt gefallen</h2>
-<section class="card" id="recentBox">
+<h2 id="s_recent" class="fr" data-i="recent">Zuletzt gefallen</h2>
+<section class="card fr" id="recentBox">
 <small data-i="h_recent">Die letzten Formeln auf dem Display, die neueste oben. Zum Nachlesen anhalten, der Regen läuft dabei weiter. Die Liste erscheint in der Sprache des Displays.</small>
 <ol class="rec" id="recList" tabindex="0"></ol>
 <button type="button" class="sec" id="recBtn"></button>
 </section>
 
-<h2 id="s_adv" data-i="adv">Erweitert</h2>
-<section class="card">
+<h2 id="s_adv" class="fr" data-i="adv">Erweitert</h2>
+<section class="card fr">
 <small data-i="h_adv">Alle Feinheiten. Wer nur das Aussehen wechseln will, nimmt oben eine Voreinstellung.</small>
 <h3 data-i="g_tail">Schweif und Leuchten</h3>
 <label for="symlight" data-i="symlight">Helligkeit des Schweifs</label>
@@ -315,10 +322,10 @@ h2.coll[aria-expanded=false]+*{display:none}
 <script>/*MOCK*/</script>
 <script>
 // Texte: Deutsch steht im HTML, Englisch kommt aus EN (Schlüssel = data-i).
-const EN={pre:'Presets',m0:'My settings',m1:'Standard',m2:'Film',m3:'Calm, for reading',m4:'Fast',mine:'Save as my settings',
+const EN={pre:'Presets',original:'Original layout',h_original:'The Matrix effect of the original project by Eric Nam: random characters instead of formulas and symbols, at a fixed speed and without settings. Only the time can be added under “Extras”. Your settings for Formula Rain are kept.',m0:'My settings',m1:'Standard',m2:'Film',m3:'Calm, for reading',m4:'Fast',mine:'Save as my settings',
 recent:'Recently fallen',h_recent:'The latest formulas on the display, newest first. Hold the list to read, the rain keeps running. The list uses the display language.',
 extra:'Extras',moment:'Formula of the moment',h_moment:'Every now and then the rain goes dark and one formula appears large with its name. On the board: hold KEY for 2 seconds to show it at once.',momevery:'Interval',momshow:'Stays for',momnow:'Show one now',
-clock:'Time in the rain',h_clock:'The current time falls as a white drop every now and then, read from top to bottom. It comes from the internet over your Wi-Fi, without Wi-Fi from the browser showing this page.',clkevery:'Interval',
+clock:'Time in the rain',h_clock:'The current time with seconds falls as a white drop every now and then and keeps ticking, read from top to bottom. In English with AM and PM. It comes from the internet over your Wi-Fi, without Wi-Fi from the browser showing this page.',clkevery:'Interval',
 title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',adv:'Advanced',h_adv:'All the details. To simply change the look, pick a preset at the top.',g_tail:'Tail and glow',g_sym:'Component symbols',g_col:'Columns and reading direction',bloom:'Glow',h_bloom:'Soft glow around the white characters, off on the far left.',intro:'Start-up animation',h_intro:'When switched on, the name falls into place letter by letter and dissolves into rain.',form:'Formulas',disp:'Speed and display',wifi:'Wi-Fi',
 cap:'Preview with your settings',symbols:'Frequency',h_symbols:'How many gaps between the formulas get a symbol, the rest is plain wire.',symlight:'Brightness of the tail',h_symlight:'Symbols right above a formula. The tail gets darker towards the top.',tail:'Length of the tail',below:'Brightness below the formula',h_below:'How bright symbols stay that belong to no tail, never brighter than the tail itself.',change:'Change symbols',h_change:'How often a symbol turns into another one on average. Fastest on the left, never on the far right; about every 0.5 s in the film. Each column changes at a slightly different rate. Formulas do not change.',wire:'Draw wires between the symbols',
 fall:'Motion of the formulas',fa0:'Stay in place',fa1:'Run down',h_fall:'Stay in place: as in the film, only the light runs down. Run down: formula and tail travel across the screen together.',
@@ -356,7 +363,7 @@ nav.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)
  tog(t,true);t.scrollIntoView({behavior:'smooth',block:'start'});if(!isWide())closeNav(false);hold=a;mark(a);setTimeout(()=>{hold=null;spy()},800)});
 function mark(a){nav.querySelectorAll('a[href^="#"]').forEach(x=>x.classList.toggle('cur',x===a))}
 function spy(){const se=document.scrollingElement,m=se.scrollHeight-se.clientHeight;$('prog').style.transform='scaleX('+(m>0?Math.min(1,se.scrollTop/m):0)+')';
- if(hold)return;const as=[...nav.querySelectorAll('a[href^="#"]')];let cur=as[0];as.forEach(a=>{if($(a.getAttribute('href').slice(1)).getBoundingClientRect().top<=140)cur=a});
+ if(hold)return;const as=[...nav.querySelectorAll('a[href^="#"]')].filter(a=>!(doc.classList.contains('orig')&&a.classList.contains('fr')));let cur=as[0];as.forEach(a=>{if($(a.getAttribute('href').slice(1)).getBoundingClientRect().top<=140)cur=a});
  if(se.scrollTop>=m-2)cur=as[as.length-1];mark(cur)}
 addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);navState();
 // ---- Meldung unten ----
@@ -392,7 +399,7 @@ function label(k){const t=unit(k,val(k));$('v_'+k).textContent=t;$(k).setAttribu
 function show(c){cfg=c;
  for(const k in c.p){const [v,min,max]=c.p[k];if(view)view.set(k,v);
   if(ranges.includes(k)){const e=$(k);e.min=k==='change'?0:min;e.max=k==='change'?STEPS.length-1:max;if(document.activeElement!==e||!busy)e.value=pos(k,v);label(k)}}
- ['wire','moment','clock','intro'].forEach(k=>$(k).checked=!!c.p[k][0]);$('mombox').hidden=!c.p.moment[0];$('clkbox').hidden=!c.p.clock[0];modes(c);$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('la'+c.p.lang[0]).checked=true;if(c.p.lang[0]!==recLang)recShow();$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
+ ['wire','moment','clock','intro','original'].forEach(k=>$(k).checked=!!c.p[k][0]);$('mombox').hidden=!c.p.moment[0];$('clkbox').hidden=!c.p.clock[0];modes(c);if(doc.classList.contains('orig')!==!!c.p.original[0]){doc.classList.toggle('orig',!!c.p.original[0]);spy()}$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('la'+c.p.lang[0]).checked=true;if(c.p.lang[0]!==recLang)recShow();$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
  if(view)view.pause(c.paused);$('pauseBtn').textContent=c.paused?T('Weiter','Resume'):'Pause'}
 // Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt
 let busy=false,queue=null;
@@ -406,7 +413,7 @@ async function send(d,quiet){
 ranges.forEach(k=>{const e=$(k);
  e.addEventListener('input',()=>{label(k);if(view)view.set(k,val(k));send({[k]:val(k)},true)});
  e.addEventListener('change',()=>send({[k]:val(k)}))});
-['wire','moment','clock','intro'].forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).checked?1:0})));
+['wire','moment','clock','intro','original'].forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).checked?1:0})));
 document.querySelectorAll('#rotation input').forEach(r=>r.addEventListener('change',()=>send({rotation:r.value})));
 ['multi','fall','upward','lang'].forEach(k=>document.querySelectorAll('#'+k+' input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));
 fields.forEach(f=>f.addEventListener('change',()=>{const m=fields.reduce((a,x,i)=>a|(x.checked?1<<i:0),0);

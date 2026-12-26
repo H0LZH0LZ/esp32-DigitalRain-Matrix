@@ -26,8 +26,9 @@ CLOCK = "0123456789:"
 TITLE = "FORMELREGENFORMULARAIN"                      # Einschalt-Animation (intro.cpp)
 HALO_PAD = 5                                 # Leuchtschein: so viele Pixel über das Zeichen hinaus
 
-# "m" ist in 6 px Breite nur ein grauer Fleck, darum von Hand: Zeilen über der Grundlinie
-SMALL_OVERRIDES = {"m": ["####..", "#.#.#.", "#.#.#.", "#.#.#.", "#.#.#."]}
+# "m" und "M" sind in 6 px Breite nur graue Flecken, darum von Hand: Zeilen über der Grundlinie
+SMALL_OVERRIDES = {"M": ["#...#.", "##.##.", "#.#.#.", "#.#.#.", "#...#.", "#...#.", "#...#."],
+                   "m": ["####..", "#.#.#.", "#.#.#.", "#.#.#.", "#.#.#."]}
 
 
 def used_chars():
@@ -45,7 +46,7 @@ def used_chars():
                 big.add(m[4])
     names = set("".join(a + b for a, b in re.findall(r'^\s*\{\w+,\s*"[^"]+",\s*"([^"]+)",\s*"([^"]+)"', src, re.M)))
     # Die große Schrift setzt Hoch- und Tiefstellungen aus BIG, darum stehen die kleinen Zeichen auch dort
-    return sorted(big | small | set(CLOCK)), sorted(small), sorted(big | set(TITLE)), sorted(names - {" "})
+    return sorted(big | small | set(CLOCK)), sorted(small | set("APM")), sorted(big | set(TITLE)), sorted(names - {" "})
 
 
 def render(ttf, spec, ch):

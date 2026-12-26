@@ -57,6 +57,7 @@ In your home network at `http://formelregen.local`, in the setup Wi-Fi at `http:
 | Setting | Meaning | Default |
 |---|---|---|
 | Presets | Standard, Film, Calm for reading, Fast or your own settings, which stay saved | your own (same as Standard) |
+| Original layout | the Matrix effect of the original project: random characters, fixed speed, no settings except the time | off |
 | **Formulas** |  |  |
 | Motion of the formulas | stay in place (only the light runs) or run down | run down |
 | Formulas per column | one or several | one |
@@ -68,7 +69,7 @@ In your home network at `http://formelregen.local`, in the setup Wi-Fi at `http:
 | Rotation | 0°, 90°, 180° or 270°; 90° is landscape with USB on the right, 0° portrait with USB at the bottom | 90° (landscape) |
 | **Extras** |  |  |
 | Formula of the moment | one formula large with its name, every 1 to 60 minutes for 3 to 30 seconds | on; every 3 minutes, 8 seconds |
-| Time in the rain | falls as a white drop, every 10 to 300 seconds | off; every 30 seconds |
+| Time in the rain | with running seconds and AM/PM, falls as a white drop, every 10 to 300 seconds | off; every 30 seconds |
 | Start-up animation | the name falls into place letter by letter | on |
 | **Advanced** |  |  |
 | Brightness of the tail | symbols right above a formula | 85 % |
@@ -143,7 +144,7 @@ bash tools/build_web.sh       # rebuilds firmware and page (pip install platform
 
 | Path | Content |
 |---|---|
-| `FormulaRain/` | firmware: `formulas.h` formulas, `symbols.h` symbols, `rain.cpp` animation, `moment.cpp` large formula and time, `intro.cpp` start-up animation, `profiles.h` presets, `settings.h` settings, `net.cpp` Wi-Fi, `web.cpp` interface, `board.h` pins |
+| `FormulaRain/` | firmware: `formulas.h` formulas, `symbols.h` symbols, `rain.cpp` animation, `moment.cpp` large formula and time, `intro.cpp` start-up animation, `original.cpp` original layout, `profiles.h` presets, `settings.h` settings, `net.cpp` Wi-Fi, `web.cpp` interface, `board.h` pins |
 | `web/` | settings page of the board; `tools/gen_pages.py` turns it into firmware data and demo |
 | `docs/` | project page with web flasher and demo |
 | `emu/` | connects `rain.cpp` to the project page as WebAssembly |
