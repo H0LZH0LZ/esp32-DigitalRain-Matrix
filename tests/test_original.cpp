@@ -98,7 +98,8 @@ int main() {
         rain.render(img.data());
         char text[24];
         const int h = sec / 3600;
-        snprintf(text, sizeof(text), en ? "%02d:%02d:%02d%s" : "%02d:%02d:%02d", en ? (h + 11) % 12 + 1 : h, sec / 60 % 60, sec % 60, h < 12 ? "AM" : "PM");
+        if (en) snprintf(text, sizeof(text), "%02d:%02d%s", (h + 11) % 12 + 1, sec / 60 % 60, h < 12 ? "AM" : "PM");
+        else    snprintf(text, sizeof(text), "%02d:%02d:%02d", h, sec / 60 % 60, sec % 60);
         const int n = int(strlen(text));
         bool hit = false;
         for (int x0 = 0; x0 + 12 <= s[0] && !hit; x0 += 12)

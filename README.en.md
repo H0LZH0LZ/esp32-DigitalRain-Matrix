@@ -69,7 +69,7 @@ In your home network at `http://formelregen.local`, in the setup Wi-Fi at `http:
 | Rotation | 0°, 90°, 180° or 270°; 90° is landscape with USB on the right, 0° portrait with USB at the bottom | 90° (landscape) |
 | **Extras** |  |  |
 | Formula of the moment | one formula large with its name, every 1 to 60 minutes for 3 to 30 seconds | on; every 3 minutes, 8 seconds |
-| Time in the rain | with running seconds and AM/PM, falls as a white drop, every 10 to 300 seconds | off; every 30 seconds |
+| Time in the rain | with AM/PM (in German with seconds), falls as a white drop, every 10 to 300 seconds | off; every 30 seconds |
 | Start-up animation | the name falls into place letter by letter | on |
 | **Advanced** |  |  |
 | Brightness of the tail | symbols right above a formula | 85 % |

@@ -193,8 +193,8 @@ int FormulaRain::place(int formula, Token* out, int maxTokens) const {
 void FormulaRain::fill(Column& c) {
   for (int r = 0; r < MAX_ROWS; r++) c.next[r] = Token();
   int row = 0;
-  Token clock[9];
-  if (const int n = placeClock(clock, rows_ < 9 ? rows_ : 9)) {     // Uhrzeit: hat die Spalte für sich
+  Token clock[8];
+  if (const int n = placeClock(clock, rows_)) {     // Uhrzeit: hat die Spalte für sich
     row = int(random(uint32_t(rows_ - n) + 1));
     for (int i = 0; i < n; i++) c.next[row + i] = clock[i];
     row = rows_;

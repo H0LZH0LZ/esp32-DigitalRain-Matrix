@@ -370,20 +370,19 @@ int main() {
           rain.update(t += 100);
           bool seen = false;
           for (int c = 0; c < rain.cols(); c++)
-            for (int r = 0; r + 8 <= rain.rows(); r++) {
-              if (rain.tokenAt(c, r).clock != 1 || rain.tokenAt(c, r + 7).clock != 8) continue;
+            for (int r = 0; r + (lang ? 6 : 8) <= rain.rows(); r++) {
+              const int digits = lang ? 5 : 8, h = now / 3600;
+              if (rain.tokenAt(c, r).clock != 1 || rain.tokenAt(c, r + digits - 1).clock != digits) continue;
               char text[24];
-              const int h = now / 3600;
-              snprintf(text, sizeof(text), "%02d:%02d:%02d", lang ? (h + 11) % 12 + 1 : h, now / 60 % 60, now % 60);
+              if (lang) snprintf(text, sizeof(text), "%02d:%02d", (h + 11) % 12 + 1, now / 60 % 60);
+              else      snprintf(text, sizeof(text), "%02d:%02d:%02d", h, now / 60 % 60, now % 60);
               Token want[8], ampm[2];
               FormulaRain::parse(text, want, 8);
-              for (int k = 0; k < 8; k++) wrong += rain.tokenAt(c, r + k).base != want[k].base || !rain.tokenAt(c, r + k).white;
-              FormulaRain::parse(h < 12 ? "A_A" : "A_P", ampm, 2);
-              const Token& last = rain.tokenAt(c, r + 7);
-              if (!lang) wrong += last.sup >= 0;
-              else if (quer) wrong += last.sup != ampm[0].sub || last.sub < 0;
-              else if (r + 8 < rain.rows() && rain.tokenAt(c, r + 8).clock != 9) pending++;   // Kopf ist noch nicht dort
-              else if (r + 8 < rain.rows()) wrong += rain.tokenAt(c, r + 8).small[0] != ampm[0].sub || rain.tokenAt(c, r + 8).small[1] < 0;
+              for (int k = 0; k < digits; k++) wrong += rain.tokenAt(c, r + k).base != want[k].base || !rain.tokenAt(c, r + k).white;
+              FormulaRain::parse(h < 12 ? "_{AM}" : "_{PM}", ampm, 2);
+              const Token& last = rain.tokenAt(c, r + 5);
+              if (lang && last.clock != 9) pending++;                // Kopf ist noch nicht dort
+              else if (lang) wrong += last.small[0] != ampm[0].small[0] || last.small[1] != ampm[0].small[1];
               seen = true;
               ticks++;
             }
@@ -401,7 +400,7 @@ int main() {
       const int n = clocks(20, true);
       printf("Uhrzeit %s, %s, %s: %d Mal in 20 Minuten, %ld Bilder gelesen, %ld falsch\n", lang ? "englisch" : "deutsch",
              quer ? "quer" : "hoch", fall ? "laufend" : "stehend", n, ticks, wrong);
-      CHECK(n >= 14 && n <= 21 && !wrong && pending <= ticks / 20, "Uhrzeit");
+      CHECK(n >= 14 && n <= 21 && !wrong && pending <= ticks / 10, "Uhrzeit");
       rain.set(P_CLOCK, 0);
     }
     rain.set(P_LANG, 0);

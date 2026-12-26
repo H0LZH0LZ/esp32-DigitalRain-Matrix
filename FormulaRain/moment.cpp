@@ -163,29 +163,28 @@ void FormulaRain::setTime(int hour, int minute, int second) {
 
 int FormulaRain::clockText(char* out) const {
   const bool en = set_[P_LANG];
-  const int h = en ? (hour_ + 11) % 12 + 1 : hour_;
-  const int v[3] = {h, minute_, second_};
-  for (int k = 0; k < 3; k++) {
-    if (k) out[k * 3 - 1] = ':';
-    out[k * 3]     = char('0' + v[k] / 10);
-    out[k * 3 + 1] = char('0' + v[k] % 10);
+  const int v[3] = {en ? (hour_ + 11) % 12 + 1 : hour_, minute_, second_}, parts = en ? 2 : 3;
+  int n = 0;
+  for (int k = 0; k < parts; k++) {
+    if (k) out[n++] = ':';
+    out[n++] = char('0' + v[k] / 10);
+    out[n++] = char('0' + v[k] % 10);
   }
-  if (!en) return 8;
-  out[8] = hour_ < 12 ? 'A' : 'P';
-  out[9] = 'M';
-  return 10;
+  if (en) {                                           // 12-Stunden-Uhr ohne Sekunden
+    out[n++] = hour_ < 12 ? 'A' : 'P';
+    out[n++] = 'M';
+  }
+  return n;
 }
 
 void FormulaRain::setClockToken(Token& t) const {
-  char text[10];
-  clockText(text);
+  char text[8];
+  const int n = clockText(text);
   if (t.clock == 9) {
-    t.small[0] = int8_t(find(FONT_SMALL_CP, FONT_SMALL_N, text[8]));
-    t.small[1] = int8_t(find(FONT_SMALL_CP, FONT_SMALL_N, 'M'));
-    return;
+    for (int k = 0; k < 2; k++) t.small[k] = int8_t(find(FONT_SMALL_CP, FONT_SMALL_N, text[n - 2 + k]));
+  } else {
+    t.base = int8_t(find(FONT_BIG_CP, FONT_BIG_N, text[t.clock - 1]));
   }
-  t.base = int8_t(find(FONT_BIG_CP, FONT_BIG_N, text[t.clock - 1]));
-  if (t.sup >= 0) t.sup = int8_t(find(FONT_SMALL_CP, FONT_SMALL_N, text[8]));
 }
 
 // Ist die Uhrzeit an der Reihe? Dann nach out, sonst 0. Sie steht immer von oben nach unten,
@@ -193,14 +192,13 @@ void FormulaRain::setClockToken(Token& t) const {
 int FormulaRain::placeClock(Token* out, int maxTokens) {
   if (!set_[P_CLOCK] || prefill_ || hour_ < 0 || maxTokens < 8 || clockWait_ < uint32_t(set_[P_CLOCK_EVERY]) * 1000) return 0;
   clockWait_ = 0;
-  // AM/PM bekommt ein eigenes Feld; quer ist dafür kein Platz, dort steht es klein an der letzten Ziffer
-  const int n = set_[P_LANG] && maxTokens > 8 ? 9 : 8;
+  const bool en = set_[P_LANG];
+  const int n = en ? 6 : 8;                           // AM/PM steht klein in einem eigenen Feld
   for (int i = 0; i < n; i++) {
     out[i]       = Token();
-    out[i].clock = uint8_t(i + 1);
+    out[i].clock = en && i == 5 ? 9 : uint8_t(i + 1);
     out[i].white = true;
+    setClockToken(out[i]);
   }
-  if (set_[P_LANG] && n == 8) { out[7].sup = 0; out[7].sub = int8_t(find(FONT_SMALL_CP, FONT_SMALL_N, 'M')); }
-  for (int i = 0; i < n; i++) setClockToken(out[i]);
   return n;
 }

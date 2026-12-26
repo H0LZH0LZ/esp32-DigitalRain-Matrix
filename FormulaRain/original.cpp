@@ -10,7 +10,7 @@ namespace {
 constexpr int LINE_W = 12, LETTER_H = 14, SCALE = 2;
 constexpr int LEN_MIN = 3, LEN_MAX = 20, SPEED_MIN = 3, SPEED_MAX = 15;
 constexpr uint32_t STEP = 100;
-constexpr int CLOCK_MIN = 13;                    // Mindestlänge einer Kette mit Uhrzeit
+constexpr int CLOCK_MIN = 11;                    // Mindestlänge einer Kette mit Uhrzeit
 }  // namespace
 
 uint8_t FormulaRain::originalChar() {
@@ -61,7 +61,7 @@ void FormulaRain::updateOriginal(uint32_t dt) {
 
 void FormulaRain::drawOriginal(uint16_t* buf) const {
   const auto color = [this](uint16_t c) { return swap_ ? uint16_t(c << 8 | c >> 8) : c; };
-  char clock[10];
+  char clock[8];
   const int clockLen = clockText(clock);
   for (int i = 0; i < origCols_; i++) {
     const OrigLine& l = orig_[i];

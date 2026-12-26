@@ -11,7 +11,7 @@ struct Token {
   int8_t small[3] = {-1, -1, -1};
   int8_t wire = -1;   // 0 = Leitung, ab 1 = Schaltzeichen (symbols.h)
   bool   white = false;     // bleibt weiß: Formelzeichen bzw. Kopf des Tropfens
-  uint8_t clock = 0;       // gehört zur Uhrzeit und läuft mit: 1..8 Stelle in "17:42:05", 9 AM/PM
+  uint8_t clock = 0;       // gehört zur Uhrzeit und läuft mit: 1..8 Stelle in "17:42:05", 9 AM/PM (nach "05:42")
   bool blank() const { return base < 0 && small[0] < 0 && wire < 0; }
 };
 
@@ -114,7 +114,7 @@ private:
   int  momentLevel() const;
   void drawMoment(uint16_t* buf, int m) const;
   int  placeClock(Token* out, int maxTokens);
-  int  clockText(char* out) const;           // "17:42:05" bzw. "05:42:05PM", Ergebnis: Länge
+  int  clockText(char* out) const;           // "17:42:05" bzw. "05:42PM", Ergebnis: Länge
   void setClockToken(Token& t) const;
   int  dropLevel(int c, int r, int bright, int glow, int peak, int dark) const;
   void drawWire(uint16_t* buf, int x, int y0, int y1, int wire, const uint16_t* pal, int level) const;

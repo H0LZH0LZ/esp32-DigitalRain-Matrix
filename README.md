@@ -69,7 +69,7 @@ Im Heimnetz unter `http://formelregen.local`, im Setup-WLAN unter `http://192.16
 | Drehung | 0°, 90°, 180° oder 270°; 90° ist quer mit USB rechts, 0° hochkant mit USB unten | 90° (quer) |
 | **Extras** |  |  |
 | Formel des Augenblicks | eine Formel groß mit Namen, alle 1 bis 60 Minuten für 3 bis 30 Sekunden | ein; alle 3 Minuten, 8 Sekunden |
-| Uhrzeit im Regen | mit laufenden Sekunden (englisch mit AM/PM), fällt als weißer Tropfen, alle 10 bis 300 Sekunden | aus; alle 30 Sekunden |
+| Uhrzeit im Regen | mit laufenden Sekunden (englisch ohne, dafür mit AM/PM), fällt als weißer Tropfen, alle 10 bis 300 Sekunden | aus; alle 30 Sekunden |
 | Einschalt-Animation | der Schriftzug fällt Buchstabe für Buchstabe | ein |
 | **Erweitert** |  |  |
 | Helligkeit des Schweifs | Schaltzeichen direkt über einer Formel | 85 % |
