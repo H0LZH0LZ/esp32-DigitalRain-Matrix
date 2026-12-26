@@ -9,7 +9,7 @@ dunkle Leiterbahn mit Schaltzeichen die Formeln. Gelesen wird von unten nach obe
 
 | Formeln bleiben stehen | Formeln laufen hinunter |
 |:---:|:---:|
-| <img src="docs/img/formelregen-stehend.gif" width="320" alt="Formeln bleiben stehen"> | <img src="docs/img/formelregen-laufend.gif" width="320" alt="Formeln laufen hinunter"> |
+| <img src="docs/readme/formelregen-stehend.gif" width="400" alt="Formeln bleiben stehen"> | <img src="docs/readme/formelregen-laufend.gif" width="400" alt="Formeln laufen hinunter"> |
 | Nur das Licht läuft hinunter | Formel und Schweif wandern mit |
 
 **[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/?lang=de)** · **[Demo](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/?lang=de)**

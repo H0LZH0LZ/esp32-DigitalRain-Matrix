@@ -9,7 +9,7 @@ Read them from bottom to top, the white symbol leads the way.
 
 | Formulas stay in place | Formulas run down |
 |:---:|:---:|
-| <img src="docs/img/formula-rain-stay.gif" width="320" alt="Formulas stay in place"> | <img src="docs/img/formula-rain-run.gif" width="320" alt="Formulas run down"> |
+| <img src="docs/readme/formula-rain-stay.gif" width="400" alt="Formulas stay in place"> | <img src="docs/readme/formula-rain-run.gif" width="400" alt="Formulas run down"> |
 | Only the light runs down | Formula and tail move together |
 
 **[Project page with browser installation](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/?lang=en)** · **[Demo](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/?lang=en)**
