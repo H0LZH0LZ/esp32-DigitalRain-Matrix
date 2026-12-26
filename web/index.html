@@ -117,6 +117,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 .cap{text-align:center}
 .val{min-width:3.6em}#v_change,#v_tail{min-width:5.6em}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.modes button{margin:0}.modes button:first-child{grid-column:1/-1}
+.sel{display:block;width:100%;min-height:44px;padding:0 10px;font-size:16px;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:var(--rad)}
 .rec{list-style:none;height:min(60vh,430px);overflow-y:auto;margin:12px 0 0;padding:0;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2)}
 .rec li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--line)}
 #log{max-height:300px;overflow:auto;margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);font:12.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -157,6 +158,10 @@ html.orig .fr{display:none!important}
 </div>
 <small class="fr" id="modeInfo" aria-live="polite"></small>
 <button type="button" class="fr" id="mineBtn" data-i="mine" hidden>Als meine Einstellungen speichern</button>
+<h3 data-i="bak">Einstellungen sichern</h3>
+<div class="btns"><button type="button" class="sec" id="bakBtn" data-i="baksave">Als Datei sichern</button><button type="button" class="sec" id="resBtn" data-i="bakload">Aus Datei laden</button></div>
+<input type="file" id="resFile" accept=".json,application/json" hidden>
+<small data-i="h_bak">Die Datei enthält alles, was du hier einstellen kannst, auch „Meine Einstellungen“. WLAN, Passwörter und der Name im Netz sind nicht darin. So bringst du auch ein zweites Board auf denselben Stand.</small>
 </section>
 
 <h2 id="s_form" class="fr" data-i="form">Formeln</h2>
@@ -211,6 +216,10 @@ html.orig .fr{display:none!important}
 <div id="clkbox">
 <label for="clkevery" data-i="clkevery">Abstand</label>
 <div class="rng"><input type="range" id="clkevery" data-p1="clkevery"><span class="val" id="v_clkevery"></span></div>
+<label for="zone" data-i="zone">Zeitzone</label>
+<select class="sel" id="zone"></select>
+<button type="button" class="sec" id="zoneBtn" data-i="zonebtn">Zeitzone dieses Browsers übernehmen</button>
+<small data-i="h_zone">Sommer- und Winterzeit stellt das Board von selbst um.</small>
 </div>
 <div class="chk"><input type="checkbox" id="intro"><label for="intro" data-i="intro">Einschalt-Animation</label></div>
 <small data-i="h_intro">Beim Einschalten fällt der Schriftzug Buchstabe für Buchstabe herunter und löst sich in Regen auf.</small>
@@ -310,7 +319,7 @@ html.orig .fr{display:none!important}
 <h2 id="s_reset" data-i="s_reset">Zurücksetzen</h2>
 <section class="card">
 <button type="button" class="sec" id="defBtn" data-i="defs">Einstellungen auf Standard</button>
-<small data-i="h_defs">„Meine Einstellungen“, WLAN und Name im Netz bleiben.</small>
+<small data-i="h_defs">„Meine Einstellungen“, Sprache, Zeitzone, WLAN und Name im Netz bleiben.</small>
 <button type="button" class="sec" id="restartBtn" data-i="rst">Neu starten</button>
 <button type="button" class="sec" id="facBtn" data-i="fac">Alles löschen, auch das WLAN</button>
 </section>
@@ -325,7 +334,8 @@ html.orig .fr{display:none!important}
 const EN={pre:'Presets',original:'Original layout',h_original:'The Matrix effect of the original project by Eric Nam: random characters instead of formulas and symbols, at a fixed speed and without settings. Only the time can be added under “Extras”. Your settings for Formula Rain are kept.',m0:'My settings',m1:'Standard',m2:'Film',m3:'Calm, for reading',m4:'Fast',mine:'Save as my settings',
 recent:'Recently fallen',h_recent:'The latest formulas on the display, newest first. Hold the list to read, the rain keeps running. The list uses the display language.',
 extra:'Extras',moment:'Formula of the moment',h_moment:'Every now and then the rain goes dark and one formula appears large with its name. On the board: hold KEY for 2 seconds to show it at once.',momevery:'Interval',momshow:'Stays for',momnow:'Show one now',
-clock:'Time in the rain',h_clock:'The current time with AM or PM falls as a white drop every now and then, read from top to bottom. The German display shows it with seconds. It comes from the internet over your Wi-Fi, without Wi-Fi from the browser showing this page.',clkevery:'Interval',
+clock:'Time in the rain',h_clock:'The current time with AM or PM falls as a white drop every now and then, read from top to bottom. The German display shows it with seconds. It comes from the internet over your Wi-Fi, without Wi-Fi from the browser showing this page.',clkevery:'Interval',zone:'Time zone',zonebtn:'Use the time zone of this browser',h_zone:'The board switches between summer and winter time by itself.',
+bak:'Back up settings',baksave:'Save as a file',bakload:'Load from a file',h_bak:'The file contains everything you can set here, including “My settings”. Wi-Fi, passwords and the network name are not in it. This also brings a second board to the same state.',
 title:'Formula Rain',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',adv:'Advanced',h_adv:'All the details. To simply change the look, pick a preset at the top.',g_tail:'Tail and glow',g_sym:'Component symbols',g_col:'Columns and reading direction',bloom:'Glow',h_bloom:'Soft glow around the white characters, off on the far left.',intro:'Start-up animation',h_intro:'When switched on, the name falls into place letter by letter and dissolves into rain.',form:'Formulas',disp:'Speed and display',wifi:'Wi-Fi',
 cap:'Preview with your settings',symbols:'Frequency',h_symbols:'How many gaps between the formulas get a symbol, the rest is plain wire.',symlight:'Brightness of the tail',h_symlight:'Symbols right above a formula. The tail gets darker towards the top.',tail:'Length of the tail',below:'Brightness below the formula',h_below:'How bright symbols stay that belong to no tail, never brighter than the tail itself.',change:'Change symbols',h_change:'How often a symbol turns into another one on average. Fastest on the left, never on the far right; about every 0.5 s in the film. Each column changes at a slightly different rate. Formulas do not change.',wire:'Draw wires between the symbols',
 fall:'Motion of the formulas',fa0:'Stay in place',fa1:'Run down',h_fall:'Stay in place: as in the film, only the light runs down. Run down: formula and tail travel across the screen together.',
@@ -336,7 +346,7 @@ hold:'Stays bright for',fade:'Fades within',linger:'Longer afterglow at the top'
 speed:'Speed',h_speed:'Fastest on the left, slowest on the right.',vary:'Different speeds of the columns',h_vary:'Applies to the rain and to the changing symbols. Far left: all columns run at the same speed. Far right: some very fast, some very slow.',backlight:'Display brightness',rotation:'Rotation',dlang:'Display language',h_dlang:'Applies to formulas (V instead of U in English), names, Wi-Fi info and start-up animation. Also changes when you switch the language of this page in the menu.',h_rotation:'On the board: short-press BOOT.',defs:'Settings to defaults',
 h_wifi:'Enter your Wi-Fi here to reach this page in your home network at http://formelregen.local. Without Wi-Fi the display works just the same, it is then set up through the setup Wi-Fi “Formelregen” only.',
 nets:'Saved networks',ssid:'Network name (SSID)',npw:'Password',h_npw:'Leave empty for open networks. Up to 8 networks, the board picks the strongest.',netsave:'Save network and connect',
-s_logt:'Log',s_reset:'Reset',h_defs:'“My settings”, Wi-Fi and network name stay.',rst:'Restart',fac:'Delete everything, including Wi-Fi',appw:'Password of the setup Wi-Fi',save:'Save',host:'Name in the network',h_host:'Letters, digits and hyphens. Several boards on the same network number themselves: the first is called …-1.local, the next -2. The first one also answers to the name without a number.',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Long-press BOOT, the display shows it.',loading:'Loading …',demo:'<b>Demo:</b> this is the page your board serves. Everything is simulated here, nothing is sent.'};
+s_logt:'Log',s_reset:'Reset',h_defs:'“My settings”, language, time zone, Wi-Fi and network name stay.',rst:'Restart',fac:'Delete everything, including Wi-Fi',appw:'Password of the setup Wi-Fi',save:'Save',host:'Name in the network',h_host:'Letters, digits and hyphens. Several boards on the same network number themselves: the first is called …-1.local, the next -2. The first one also answers to the name without a number.',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Long-press BOOT, the display shows it.',loading:'Loading …',demo:'<b>Demo:</b> this is the page your board serves. Everything is simulated here, nothing is sent.'};
 const $=id=>document.getElementById(id),doc=document.documentElement;
 let lang='de';
 const T=(de,en)=>lang==='en'?en:de;
@@ -399,7 +409,7 @@ function label(k){const t=unit(k,val(k));$('v_'+k).textContent=t;$(k).setAttribu
 function show(c){cfg=c;
  for(const k in c.p){const [v,min,max]=c.p[k];if(view)view.set(k,v);
   if(ranges.includes(k)){const e=$(k);e.min=k==='change'?0:min;e.max=k==='change'?STEPS.length-1:max;if(document.activeElement!==e||!busy)e.value=pos(k,v);label(k)}}
- ['wire','moment','clock','intro','original'].forEach(k=>$(k).checked=!!c.p[k][0]);$('mombox').hidden=!c.p.moment[0];$('clkbox').hidden=!c.p.clock[0];modes(c);if(doc.classList.contains('orig')!==!!c.p.original[0]){doc.classList.toggle('orig',!!c.p.original[0]);spy()}$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('la'+c.p.lang[0]).checked=true;if(c.p.lang[0]!==recLang)recShow();$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
+ ['wire','moment','clock','intro','original'].forEach(k=>$(k).checked=!!c.p[k][0]);$('mombox').hidden=!c.p.moment[0];$('clkbox').hidden=!c.p.clock[0];modes(c);zones();if(doc.classList.contains('orig')!==!!c.p.original[0]){doc.classList.toggle('orig',!!c.p.original[0]);spy()}$('r'+c.p.rotation[0]).checked=true;$('mu'+c.p.multi[0]).checked=true;$('densbox').hidden=!c.p.multi[0];$('fa'+c.p.fall[0]).checked=true;$('up'+c.p.upward[0]).checked=true;$('la'+c.p.lang[0]).checked=true;if(c.p.lang[0]!==recLang)recShow();$('fadebox').hidden=!!c.p.fall[0];fields.forEach((f,i)=>f.checked=!!(c.p.fields[0]>>i&1));
  if(view)view.pause(c.paused);$('pauseBtn').textContent=c.paused?T('Weiter','Resume'):'Pause'}
 // Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt
 let busy=false,queue=null;
@@ -422,6 +432,28 @@ $('pauseBtn').addEventListener('click',()=>send({paused:cfg&&cfg.paused?0:1},tru
 $('defBtn').addEventListener('click',()=>{if(!confirm(T('Alles auf Standard zurücksetzen? „Meine Einstellungen“ und das WLAN bleiben gespeichert.','Reset everything to defaults? “My settings” and the Wi-Fi stay saved.')))return;
  fetch('/api/defaults',{method:'POST'}).then(r=>r.json()).then(c=>{show(c);note(true,T('Zurückgesetzt ✓','Reset ✓'))}).catch(()=>note(false,T('Keine Antwort vom Gerät','No answer from the device')))});
 function load(){fetch('/api/config').then(r=>r.json()).then(show).catch(()=>setTimeout(load,3000))}
+// ---- Zeitzone (Liste aus zones.h) ----
+function zones(){if(!view||!view.ex||!cfg)return;const e=$('zone');if(document.activeElement===e&&e.options.length)return;
+ const utc=m=>'UTC'+(m<0?'−':'+')+Math.floor(Math.abs(m)/60)+(m%60?':'+String(Math.abs(m)%60).padStart(2,'0'):'');
+ e.replaceChildren(...view.zones().sort((a,b)=>Math.min(a.january,a.july)-Math.min(b.january,b.july)).map(z=>new Option(utc(Math.min(z.january,z.july))+'  '+(lang==='en'?z.en:z.de),z.i)));
+ e.value=cfg.p.zone[0]}
+// Zone des Browsers: gleicher Name, sonst gleicher Abstand zu UTC im Januar und im Juli; -1 = keine passt
+function browserZone(){const zs=view.zones(),y=new Date().getFullYear(),off=m=>-new Date(y,m,1,12).getTimezoneOffset();let id='';
+ try{id=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+ const z=zs.find(z=>z.id===id)||zs.find(z=>z.january===off(0)&&z.july===off(6)&&[off(0),off(6)].includes(-new Date().getTimezoneOffset()));return z?z.i:-1}
+$('zone').addEventListener('change',()=>{const v=$('zone').value;$('zone').blur();send({zone:v})});
+$('zoneBtn').addEventListener('click',()=>{const z=view&&view.ex?browserZone():-1;if(z<0)note(false,T('Keine passende Zeitzone gefunden','No matching time zone found'));else send({zone:z})});
+// ---- Sichern und Laden ----
+$('bakBtn').addEventListener('click',async()=>{try{const b=await (await fetch('/api/backup')).json(),a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download='formelregen-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+ catch(e){note(false,T('Keine Antwort vom Gerät','No answer from the device'))}});
+$('resBtn').addEventListener('click',()=>$('resFile').click());
+$('resFile').addEventListener('change',async()=>{const f=$('resFile').files[0];if(!f)return;let b=null;try{b=JSON.parse(await f.text())}catch(e){}$('resFile').value='';
+ const d={},num=(o,pre)=>{for(const k in o||{})if(cfg&&k in cfg.p&&Number.isInteger(o[k]))d[pre+k]=o[k]};
+ if(b&&b.app==='formelregen'&&Number.isInteger(b.mode)){num(b.p,'');num(b.mine,'m_')}
+ if(!Object.keys(d).length){note(false,T('Das ist keine Sicherung des Formelregens','This is not a Formula Rain backup'));return}
+ if(!confirm(T('Einstellungen aus „'+f.name+'“ laden? Die jetzigen werden ersetzt, auch „Meine Einstellungen“.','Load settings from “'+f.name+'”? The current ones will be replaced, including “My settings”.')))return;
+ d.mode=b.mode;call('/api/restore',d,T('Geladen ✓','Loaded ✓'))});
 // ---- Voreinstellungen ----
 const MODES=()=>[T('Meine Einstellungen','My settings'),'Standard',T('Film','Film'),T('Ruhig zum Lesen','Calm, for reading'),T('Schnell','Fast')];
 function modes(c){document.querySelectorAll('#modes button').forEach(b=>{const on=+b.dataset.m===c.mode;b.classList.toggle('sec',!on);b.setAttribute('aria-pressed',on)});

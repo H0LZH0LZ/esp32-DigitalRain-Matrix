@@ -21,6 +21,7 @@
 #include "profiles.h"
 #include "rain.h"
 #include "web.h"
+#include "zones.h"
 
 static LGFX        lcd;
 static FormulaRain rain;
@@ -49,6 +50,9 @@ static void onSettingChanged(int param) {
   } else if (param == P_LANG) {
     net::setEnglish(rain.get(P_LANG));
     infoText = "";
+  } else if (param == P_ZONE) {
+    setenv("TZ", ZONES[rain.get(P_ZONE)].rule, 1);
+    tzset();
   } else if (param == P_BACKLIGHT) {
     lcd.setBrightness(255 * rain.get(P_BACKLIGHT) / 100);
   }
@@ -168,7 +172,7 @@ void setup() {
   net::setEnglish(en);
   logbook::add(en ? "Formula Rain " FIRMWARE_VERSION " started" : "Formelregen " FIRMWARE_VERSION " gestartet");
   net::begin();
-  configTzTime(TIMEZONE, "pool.ntp.org", "time.google.com");
+  configTzTime(ZONES[rain.get(P_ZONE)].rule, "pool.ntp.org", "time.google.com");
   web::begin(rain, profiles, onSettingChanged);
 }
 

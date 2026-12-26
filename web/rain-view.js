@@ -10,8 +10,8 @@ window.RainView = function (cv) {
   var self = this, ctx = cv.getContext('2d'), img = document.createElement('canvas'), ictx = img.getContext('2d');
   var ex = null, W = 320, H = 170, rot = 1, fresh = {}, clock = 0, idx = {};   // eigene Uhr, damit man vorspulen kann
   function draw() {
-    var d = new Date();
-    ex.time(d.getHours(), d.getMinutes(), d.getSeconds());
+    var t = self.clock();
+    ex.time(t[0], t[1], t[2]);
     var p = ex.frame(clock);
     if (img.width !== W || img.height !== H) { img.width = W; img.height = H; }
     ictx.putImageData(new ImageData(new Uint8ClampedArray(ex.memory.buffer, p, W * H * 4), W, H), 0, 0);
@@ -29,6 +29,27 @@ window.RainView = function (cv) {
     ex.pause(self.paused ? 1 : 0);
     draw();
   }
+  // Uhrzeit in der eingestellten Zeitzone, ohne Einstellung die des Browsers: [Stunde, Minute, Sekunde]
+  var zoneId = null, clockAt = 0, clockNow = null;
+  self.clock = function () {
+    var s = Math.floor(Date.now() / 1000), d = new Date();
+    if (s === clockAt && clockNow) { return clockNow; }
+    clockAt = s; clockNow = [d.getHours(), d.getMinutes(), d.getSeconds()];
+    if (zoneId) {
+      try {
+        clockNow = new Intl.DateTimeFormat('en-GB', { timeZone: zoneId, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+          .format(d).split(':').map(Number);
+      } catch (e) {}
+    }
+    return clockNow;
+  };
+  self.zones = function () {   // [{i, id, de, en, january, july}]
+    var out = [];
+    for (var i = 0; i < ex.zones(); i++) {
+      out.push({ i: i, id: self.str(ex.zone(i, 0)), de: self.str(ex.zone(i, 1)), en: self.str(ex.zone(i, 2)), january: ex.zoneOffset(i, 0), july: ex.zoneOffset(i, 1) });
+    }
+    return out;
+  };
   self.paused = false;
   self.pause = function (p) { self.paused = !!p; if (ex) { ex.pause(p ? 1 : 0); } };
   self.str = function (ptr) {
@@ -40,6 +61,7 @@ window.RainView = function (cv) {
     if (!ex || !(key in idx)) { return; }
     ex.set(idx[key], value);
     if (key in fresh && +value !== fresh[key]) { fresh[key] = +value; skip(10000); return; }   // fängt sonst leer an
+    if (key === 'zone') { zoneId = self.str(ex.zone(+value, 0)); clockNow = null; }
     if (key === 'rotation' && value !== rot) {
       rot = value; W = rot % 2 ? 320 : 170; H = rot % 2 ? 170 : 320;
       ex.resize(W, H); skip(10000);

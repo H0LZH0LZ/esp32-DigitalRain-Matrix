@@ -20,7 +20,9 @@ Read them from bottom to top, the white symbol leads the way.
 
 - 124 formulas from fundamentals, networks, fields and AC circuits, each briefly explained on the project page
 - Formulas stay in place or run down, with component symbols on a circuit trace
-- Presets, formula of the moment, time in the rain, glow and power-on animation
+- Presets, formula of the moment, time in the rain with a selectable time zone, glow and power-on animation
+- Original layout: the Matrix effect of the original project, if you like
+- Save the settings as a file and transfer them to another board
 - Landscape by default, all four rotations available. 94 of the 124 formulas run in landscape, the longer ones need portrait
 - German and English, including the notation of the formulas
 
@@ -58,6 +60,7 @@ In your home network at `http://formelregen.local`, in the setup Wi-Fi at `http:
 |---|---|---|
 | Presets | Standard, Film, Calm for reading, Fast or your own settings, which stay saved | your own (same as Standard) |
 | Original layout | the Matrix effect of the original project: random characters, fixed speed, no settings except the time | off |
+| Back up settings | save all settings as a file and load them again, also on a second board; without Wi-Fi and passwords | – |
 | **Formulas** |  |  |
 | Motion of the formulas | stay in place (only the light runs) or run down | run down |
 | Formulas per column | one or several | one |
@@ -70,6 +73,7 @@ In your home network at `http://formelregen.local`, in the setup Wi-Fi at `http:
 | **Extras** |  |  |
 | Formula of the moment | one formula large with its name, every 1 to 60 minutes for 3 to 30 seconds | on; every 3 minutes, 8 seconds |
 | Time in the rain | with AM/PM (in German with seconds), falls as a white drop, every 10 to 300 seconds | off; every 30 seconds |
+| Time zone | 35 zones to choose from or that of the browser; the board switches between summer and winter time by itself | Central Europe |
 | Start-up animation | the name falls into place letter by letter | on |
 | **Advanced** |  |  |
 | Brightness of the tail | symbols right above a formula | 85 % |
@@ -144,7 +148,7 @@ bash tools/build_web.sh       # rebuilds firmware and page (pip install platform
 
 | Path | Content |
 |---|---|
-| `FormulaRain/` | firmware: `formulas.h` formulas, `symbols.h` symbols, `rain.cpp` animation, `moment.cpp` large formula and time, `intro.cpp` start-up animation, `original.cpp` original layout, `profiles.h` presets, `settings.h` settings, `net.cpp` Wi-Fi, `web.cpp` interface, `board.h` pins |
+| `FormulaRain/` | firmware: `formulas.h` formulas, `symbols.h` symbols, `rain.cpp` animation, `moment.cpp` large formula and time, `intro.cpp` start-up animation, `original.cpp` original layout, `profiles.h` presets, `zones.h` time zones, `settings.h` settings, `net.cpp` Wi-Fi, `web.cpp` interface, `board.h` pins |
 | `web/` | settings page of the board; `tools/gen_pages.py` turns it into firmware data and demo |
 | `docs/` | project page with web flasher and demo |
 | `emu/` | connects `rain.cpp` to the project page as WebAssembly |

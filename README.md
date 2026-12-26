@@ -20,7 +20,9 @@ dunkle Leiterbahn mit Schaltzeichen die Formeln. Gelesen wird von unten nach obe
 
 - 124 Formeln aus Grundlagen, Netzwerken, Feldern und Wechselstrom, jede auf der Projektseite kurz erklärt
 - Formeln bleiben stehen oder laufen hinunter, dazu Schaltzeichen auf einer Leiterbahn
-- Voreinstellungen, Formel des Augenblicks, Uhrzeit im Regen, Leuchtschein und Einschalt-Animation
+- Voreinstellungen, Formel des Augenblicks, Uhrzeit im Regen mit einstellbarer Zeitzone, Leuchtschein und Einschalt-Animation
+- Original-Layout: auf Wunsch der Matrix-Effekt des ursprünglichen Projekts
+- Einstellungen als Datei sichern und auf ein anderes Board übertragen
 - Querformat als Standard, alle vier Drehrichtungen wählbar. Quer laufen 94 der 124 Formeln, die längeren brauchen das Hochformat
 - Deutsch und Englisch, Deutsch und Englisch, auch in der Schreibweise der Formeln
 
@@ -58,6 +60,7 @@ Im Heimnetz unter `http://formelregen.local`, im Setup-WLAN unter `http://192.16
 |---|---|---|
 | Voreinstellungen | Standard, Film, Ruhig zum Lesen, Schnell oder die eigenen Einstellungen, die dabei gespeichert bleiben | eigene (wie Standard) |
 | Original-Layout | der Matrix-Effekt des ursprünglichen Projekts: zufällige Zeichen, festes Tempo, nichts einstellbar außer der Uhrzeit | aus |
+| Einstellungen sichern | alle Einstellungen als Datei sichern und wieder laden, auch auf ein zweites Board; ohne WLAN und Passwörter | – |
 | **Formeln** |  |  |
 | Bewegung der Formeln | stehen bleiben (nur das Licht läuft) oder hinunterlaufen | hinunterlaufen |
 | Formeln pro Spalte | eine oder mehrere | eine |
@@ -70,6 +73,7 @@ Im Heimnetz unter `http://formelregen.local`, im Setup-WLAN unter `http://192.16
 | **Extras** |  |  |
 | Formel des Augenblicks | eine Formel groß mit Namen, alle 1 bis 60 Minuten für 3 bis 30 Sekunden | ein; alle 3 Minuten, 8 Sekunden |
 | Uhrzeit im Regen | mit laufenden Sekunden (englisch ohne, dafür mit AM/PM), fällt als weißer Tropfen, alle 10 bis 300 Sekunden | aus; alle 30 Sekunden |
+| Zeitzone | 35 Zonen zur Auswahl oder die des Browsers; Sommer- und Winterzeit stellt das Board selbst um | Mitteleuropa |
 | Einschalt-Animation | der Schriftzug fällt Buchstabe für Buchstabe | ein |
 | **Erweitert** |  |  |
 | Helligkeit des Schweifs | Schaltzeichen direkt über einer Formel | 85 % |
@@ -144,7 +148,7 @@ bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install pla
 
 | Pfad | Inhalt |
 |---|---|
-| `FormulaRain/` | Firmware: `formulas.h` Formeln, `symbols.h` Schaltzeichen, `rain.cpp` Animation, `moment.cpp` große Formel und Uhrzeit, `intro.cpp` Einschalt-Animation, `original.cpp` Original-Layout, `profiles.h` Voreinstellungen, `settings.h` Einstellungen, `net.cpp` WLAN, `web.cpp` Schnittstelle, `board.h` Pins |
+| `FormulaRain/` | Firmware: `formulas.h` Formeln, `symbols.h` Schaltzeichen, `rain.cpp` Animation, `moment.cpp` große Formel und Uhrzeit, `intro.cpp` Einschalt-Animation, `original.cpp` Original-Layout, `profiles.h` Voreinstellungen, `zones.h` Zeitzonen, `settings.h` Einstellungen, `net.cpp` WLAN, `web.cpp` Schnittstelle, `board.h` Pins |
 | `web/` | Einstellungsseite des Boards, `tools/gen_pages.py` baut daraus Firmware-Daten und Demo |
 | `docs/` | Projektseite mit Web-Flasher und Demo |
 | `emu/` | bindet `rain.cpp` als WebAssembly an die Projektseite an |

@@ -3,6 +3,7 @@
 #include "../FormulaRain/rain.h"
 #include "../FormulaRain/formulas.h"
 #include "../FormulaRain/profiles.h"
+#include "../FormulaRain/zones.h"
 
 #define EXPORT(name) extern "C" __attribute__((export_name(#name)))
 
@@ -23,6 +24,10 @@ EXPORT(looks) int looks_() { return LOOK_COUNT; }
 EXPORT(look) int look_(int k) { return LOOK[k]; }
 EXPORT(preset) int preset_(int m, int k) { static const Profiles p; return p.value(m, k); }
 EXPORT(moment) void moment_() { rain.showMoment(); }
+// Zeitzonen: what 0 IANA-Name, 1 deutsch, 2 englisch; Abstand zu UTC in Minuten im Januar bzw. Juli
+EXPORT(zones) int zones_() { return ZONE_COUNT; }
+EXPORT(zone) const char* zone_(int i, int what) { return what == 0 ? ZONES[i].id : what == 1 ? ZONES[i].de : ZONES[i].en; }
+EXPORT(zoneOffset) int zoneOffset_(int i, int july) { return july ? ZONES[i].july : ZONES[i].january; }
 EXPORT(intro) void intro_() { rain.playIntro(); }
 EXPORT(time) void time_(int h, int m, int s) { rain.setTime(h, m, s); }
 EXPORT(recentSeq) uint32_t recentSeq_() { return rain.recentSeq(); }

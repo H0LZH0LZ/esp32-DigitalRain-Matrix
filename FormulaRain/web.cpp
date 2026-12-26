@@ -71,6 +71,33 @@ void postMine() {
   sendConfig();
 }
 
+void sendBackup() {
+  String j = String("{\"app\":\"formelregen\",\"v\":\"" FIRMWARE_VERSION "\",\"mode\":") + profiles->mode + ",\"p\":{";
+  for (int i = 0; i < PARAM_COUNT; i++) j += String(i ? ",\"" : "\"") + PARAMS[i].key + "\":" + rain->get(i);
+  j += "},\"mine\":{";
+  for (int k = 0; k < LOOK_COUNT; k++) j += String(k ? ",\"" : "\"") + PARAMS[LOOK[k]].key + "\":" + profiles->mine[k];
+  json(j + "}}");
+}
+
+// Fehlende Werte (Datei einer älteren Version) bleiben, wie sie sind; unzulässige werden begrenzt
+int clampParam(int i, const String& text) {
+  return int(constrain(text.toInt(), long(PARAMS[i].min), long(PARAMS[i].max)));
+}
+
+void postRestore() {
+  if (!server.hasArg("mode")) { result("badfile"); return; }
+  logbook::add(rain->get(P_LANG) ? "Settings restored from a file" : "Einstellungen aus einer Datei geladen");
+  profiles->mode = uint8_t(constrain(server.arg("mode").toInt(), 0L, long(MODE_COUNT - 1)));
+  for (int i = 0; i < PARAM_COUNT; i++)
+    if (server.hasArg(PARAMS[i].key)) apply(i, clampParam(i, server.arg(PARAMS[i].key)));
+  for (int k = 0; k < LOOK_COUNT; k++) {
+    const String key = String("m_") + PARAMS[LOOK[k]].key;
+    if (server.hasArg(key)) profiles->mine[k] = int16_t(clampParam(LOOK[k], server.arg(key)));
+  }
+  changed(-1);
+  sendConfig();
+}
+
 void sendRecent() {
   const uint32_t seq = rain->recentSeq(), since = strtoul(server.arg("since").c_str(), nullptr, 10);
   // since > seq: Das Board wurde neu gestartet, also alles schicken
@@ -103,7 +130,7 @@ void postConfig() {
 void postDefaults() {
   logbook::add("Einstellungen auf Standard zurückgesetzt");
   profiles->mode = STANDARD;             // zuerst, damit die eigenen Einstellungen unberührt bleiben
-  for (int i = 0; i < PARAM_COUNT; i++) if (i != P_LANG) apply(i, PARAMS[i].def);
+  for (int i = 0; i < PARAM_COUNT; i++) if (i != P_LANG && i != P_ZONE) apply(i, PARAMS[i].def);
   changed(-1);
   sendConfig();
 }
@@ -173,6 +200,8 @@ void begin(FormulaRain& r, Profiles& p, void (*onChange)(int)) {
   server.on("/api/defaults", HTTP_POST, postDefaults);
   server.on("/api/preset", HTTP_POST, postPreset);
   server.on("/api/mine", HTTP_POST, postMine);
+  server.on("/api/backup", HTTP_GET, sendBackup);
+  server.on("/api/restore", HTTP_POST, postRestore);
   server.on("/api/moment", HTTP_POST, [] { rain->showMoment(); result("ok"); });
   server.on("/api/recent", HTTP_GET, sendRecent);
   server.on("/api/time", HTTP_POST, postTime);

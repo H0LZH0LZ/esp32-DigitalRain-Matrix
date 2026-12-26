@@ -3,9 +3,12 @@
 //   GET  /api/config        Einstellungen: {"p":{"symbols":[Wert,min,max,Standard],…},
 //                           "paused":0,"mode":0,"mod":0}  mode: siehe profiles.h, mod: davon abgewichen
 //   POST /api/config        geänderte Felder, z. B. symbols=50&paused=1
-//   POST /api/defaults      alles auf Standard, eigene Einstellungen bleiben gespeichert
+//   POST /api/defaults      alles auf Standard, eigene Einstellungen, Sprache und Zeitzone bleiben
 //   POST /api/preset        mode: Voreinstellung oder eigene Einstellungen (0) laden
 //   POST /api/mine          aktuelles Aussehen als eigene Einstellungen speichern
+//   GET  /api/backup        alle Einstellungen als Datei, ohne WLAN, Passwörter und Namen im Netz:
+//                           {"app":"formelregen","v":"…","mode":0,"p":{…},"mine":{…}}
+//   POST /api/restore       mode, Werte aus p, Werte aus mine mit vorangestelltem m_
 //   POST /api/moment        Formel des Augenblicks jetzt zeigen
 //   GET  /api/recent        since: Nummer; seitdem erschienene Formeln, neueste zuerst:
 //                           {"seq":Nummer,"f":[[Index in formulas.h, vor so vielen s],…]}
