@@ -37,12 +37,88 @@ dunkle Leiterbahn mit Schaltzeichen die Formeln. Gelesen wird von unten nach obe
 | BOOT | um 90° weiterdrehen (alle vier Richtungen) | WLAN-Info, Setup-WLAN öffnen |
 | KEY | Pause / weiter | Tempo: langsam, normal, schnell; 2 s halten: Formel des Augenblicks |
 
+### WLAN einrichten
+
+Das ist freiwillig, der Formelregen läuft auch ohne WLAN.
+
+1. Das Handy mit dem WLAN **Formelregen** verbinden, ab Werk ohne Passwort.
+2. Die Einstellungsseite öffnet sich meist von selbst, sonst `http://192.168.4.1` aufrufen.
+3. Unter **WLAN** das eigene Netz suchen, antippen, Passwort eingeben und speichern.
+4. Danach liegt die Seite im Heimnetz unter `http://formelregen.local`.
+
 ### Einstellungen im Browser
 
-Das Board öffnet das WLAN **Formelregen** (ohne Passwort) mit einer Einstellungsseite unter
-`http://192.168.4.1`: fertige Voreinstellungen (die eigenen bleiben gespeichert), Schaltzeichen, Anzahl und Helligkeit der
-Formeln, Fachgebiete, Tempo, Drehung, Formel des Augenblicks, Uhrzeit im Regen, Displaysprache Deutsch oder Englisch und mehr. Trägt man dort das eigene WLAN ein, ist die Seite
-im Heimnetz unter `http://formelregen.local` erreichbar.
+Im Heimnetz unter `http://formelregen.local`, im Setup-WLAN unter `http://192.168.4.1`. Ohne Board kannst du alles in der [Demo](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/?lang=de) ausprobieren.
+
+| Einstellung | Bedeutung | Standard |
+|---|---|---|
+| Voreinstellungen | Standard, Film, Ruhig zum Lesen, Schnell oder die eigenen Einstellungen, die dabei gespeichert bleiben | eigene (wie Standard) |
+| **Formeln** |  |  |
+| Bewegung der Formeln | stehen bleiben (nur das Licht läuft) oder hinunterlaufen | hinunterlaufen |
+| Formeln pro Spalte | eine oder mehrere | eine |
+| Fachgebiete | Grundlagen, Netzwerke, elektrische und magnetische Felder, Wechselstrom | alle |
+| **Tempo und Display** |  |  |
+| Tempo | 25 bis 300 % | 100 % |
+| Helligkeit des Displays | 5 bis 100 % | 78 % |
+| Sprache des Displays | gilt auch für die Schreibweise der Formeln (englisch `V` statt `U`) | Deutsch |
+| Drehung | 0°, 90°, 180° oder 270° | 0° |
+| **Extras** |  |  |
+| Formel des Augenblicks | eine Formel groß mit Namen, alle 1 bis 60 Minuten für 3 bis 30 Sekunden | ein; alle 3 Minuten, 8 Sekunden |
+| Uhrzeit im Regen | fällt als weißer Tropfen, alle 10 bis 300 Sekunden | aus; alle 30 Sekunden |
+| Einschalt-Animation | der Schriftzug fällt Buchstabe für Buchstabe | ein |
+| **Erweitert** |  |  |
+| Helligkeit des Schweifs | Schaltzeichen direkt über einer Formel | 85 % |
+| Länge des Schweifs | 0 bis 16 Zeichen | 10 |
+| Helligkeit unter der Formel | höchstens so hell wie der Schweif | 10 % |
+| Leuchtschein | Schein um die weißen Zeichen; kostet Rechenzeit, 0 schaltet ihn ab | 60 % |
+| Helligkeit der Formeln | 20 bis 100 % | 100 % |
+| Nachglimmen | so hell bleibt eine verblasste Formel stehen | 20 % |
+| Bleibt hell für, verblasst innerhalb von | 0,5 bis 10 s und 0,2 bis 6 s | 2,6 s und 2,2 s |
+| Oben länger nachleuchten | jeder Tropfen erlischt von unten nach oben, 0 bis 10 s | 3 s |
+| Häufigkeit der Schaltzeichen | Anteil der Lücken mit Schaltzeichen, der Rest ist Leitung | 85 % |
+| Schaltzeichen wechseln | im Schnitt alle 0,1 bis 10 s oder nie | 0,5 s |
+| Leitungen zeichnen | Leiterbahn zwischen den Schaltzeichen | ein |
+| Unterschiedliches Tempo der Spalten | 0 = alle gleich schnell, 100 = sehr verschieden | 50 % |
+| Leserichtung | von unten nach oben oder von oben nach unten | von unten nach oben |
+| Wie dicht | nur bei mehreren Formeln pro Spalte | 70 % |
+
+Jede Änderung ist gleich auf dem Display zu sehen und bleibt gespeichert.
+
+**WLAN:** Bis zu 8 Netze lassen sich speichern, das Board nimmt das stärkste. Der ESP32 kann nur 2,4 GHz. Für das Setup-WLAN kannst du ein Passwort festlegen (8 bis 63 Zeichen). Vergessen? `BOOT` lang drücken, das Display zeigt es an.
+
+**Sicherheit:** Die Seite hat kein eigenes Passwort: Wer im selben WLAN ist, kann die Einstellungen ändern. Gespeicherte WLAN-Passwörter zeigt sie nie an.
+
+## Hardware
+
+Gebraucht wird nur das [LILYGO T-Display-S3](https://github.com/Xinyuan-LilyGO/T-Display-S3) und ein USB-C-Datenkabel, zu verdrahten ist nichts. **Nicht geeignet** sind die Versionen AMOLED, Pro und Long, sie haben andere Displays. Die Touch-Version sollte gehen, der Touchscreen wird aber nicht benutzt.
+
+| | |
+|---|---|
+| Chip | ESP32-S3R8, 16 MB Flash, 8 MB PSRAM |
+| Display | 1,9″-LCD, ST7789, 320 × 170 Pixel, 8-Bit-Parallelbus |
+| Daten D0 bis D7 | GPIO 39, 40, 41, 42, 45, 46, 47, 48 |
+| WR / RD / DC / CS / RST | GPIO 8 / 9 / 7 / 6 / 5 |
+| Hintergrundlicht / Display-Strom | GPIO 38 / 15 |
+| Tasten BOOT / KEY | GPIO 0 / 14 |
+
+## Technik
+
+- **Ein Animationscode für alles:** `rain.cpp` kennt weder Arduino noch WLAN. Derselbe Code läuft auf dem Board, in den Tests am PC und als WebAssembly auf der Projektseite.
+- **Einstellungen aus einer Tabelle:** Grenzen und Standardwerte stehen nur in `FormulaRain/settings.h`. Firmware, Einstellungsseite und Demo lesen sie von dort.
+- **WLAN nebenher:** Verbinden, Suchen und Einstellungsseite laufen neben der Animation, ohne sie anzuhalten.
+- **Tests:** Sie lesen die Formeln aus der laufenden Animation zurück und vergleichen alle 124 in beiden Sprachen mit der Liste.
+
+## Fehlersuche
+
+| Problem | Abhilfe |
+|---|---|
+| Kein Port zur Auswahl | `BOOT` halten, `RST` antippen, `BOOT` loslassen und erneut versuchen. Sonst ein anderes USB-Kabel nehmen, manche laden nur. |
+| Display bleibt nach der Installation dunkel | `RST` drücken oder das Board kurz abstecken. |
+| Bildstörungen | In `FormulaRain/board.h` `LCD_FREQ` auf 16000000 senken. |
+| Bild steht | Vermutlich Pause: `KEY` kurz drücken. |
+| Bild läuft nicht flüssig | Den **Leuchtschein** verringern oder auf 0 stellen. Die Bildrate steht unter „Status“. |
+| `formelregen.local` öffnet sich nicht | `BOOT` lang drücken und die angezeigte IP-Adresse im Browser eingeben. Manche Router und Gastnetze lassen `.local`-Namen nicht durch. |
+| Das Heimnetz erscheint nicht in der Liste | Der ESP32 kann nur 2,4 GHz. Am Router prüfen, ob dieses Band eingeschaltet ist. |
 
 ## Selbst bauen
 
@@ -68,6 +144,10 @@ bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install pla
 | `docs/` | Projektseite mit Web-Flasher und Demo |
 | `emu/` | bindet `rain.cpp` als WebAssembly an die Projektseite an |
 | `src/`, `examples/` | die ursprüngliche Arduino-Bibliothek, unverändert ([Anleitung](README.library.md)) |
+
+### Version
+
+Die letzte Stelle zählt von selbst: Jeder Commit mit einer Änderung an Code oder Webseite erhöht sie um eins, reine Text- und Doku-Änderungen nicht. Für einen größeren Schritt setzt man die Grundversion `FIRMWARE_VERSION` in `FormulaRain/config.h` von Hand, zum Beispiel auf `1.3.0`. `python3 tools/version.py` zeigt die aktuelle Nummer. Damit die neue Nummer auf der Projektseite ankommt, `tools/build_web.sh` ausführen und das Ergebnis mit committen.
 
 ## Herkunft und Lizenzen
 

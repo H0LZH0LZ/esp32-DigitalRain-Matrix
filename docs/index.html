@@ -277,7 +277,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 </nav>
 
 <main>
- <h1><span class="ttl"><span data-l="de">Formelregen</span><span data-l="en">Formula Rain</span><span class="ver">v1.18.1</span></span></h1>
+ <h1><span class="ttl"><span data-l="de">Formelregen</span><span data-l="en">Formula Rain</span><span class="ver">v1.18.3</span></span></h1>
 
  <div class="grp" id="g-projekt">
   <h2 id="projekt"><span data-l="de">Projekt</span><span data-l="en">Project</span>
@@ -347,6 +347,70 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <p>This is optional, Formula Rain also runs without Wi-Fi. The board remembers up to 8 networks and closes the setup Wi-Fi once it is in the home network.</p>
 <div class="note">The settings page has no password of its own: anyone in the same Wi-Fi can change the display. It never shows saved Wi-Fi passwords. You can set a password for the setup Wi-Fi.</div>
    </div>
+    <!-- einstellungen-tab -->
+    <h3><span data-l="de">Alle Einstellungen im Überblick</span><span data-l="en">All settings at a glance</span></h3>
+    <div class="tw" data-l="de"><table><thead><tr><th>Einstellung</th><th>Bedeutung</th><th>Standard</th></tr></thead><tbody>
+     <tr><td data-th="Einstellung">Voreinstellungen</td><td data-th="Bedeutung">Standard, Film, Ruhig zum Lesen, Schnell oder die eigenen Einstellungen, die dabei gespeichert bleiben</td><td data-th="Standard">eigene (wie Standard)</td></tr>
+     <tr><td colspan="3"><b>Formeln</b></td></tr>
+     <tr><td data-th="Einstellung">Bewegung der Formeln</td><td data-th="Bedeutung">stehen bleiben (nur das Licht läuft) oder hinunterlaufen</td><td data-th="Standard">hinunterlaufen</td></tr>
+     <tr><td data-th="Einstellung">Formeln pro Spalte</td><td data-th="Bedeutung">eine oder mehrere</td><td data-th="Standard">eine</td></tr>
+     <tr><td data-th="Einstellung">Fachgebiete</td><td data-th="Bedeutung">Grundlagen, Netzwerke, elektrische und magnetische Felder, Wechselstrom</td><td data-th="Standard">alle</td></tr>
+     <tr><td colspan="3"><b>Tempo und Display</b></td></tr>
+     <tr><td data-th="Einstellung">Tempo</td><td data-th="Bedeutung">25 bis 300 %</td><td data-th="Standard">100 %</td></tr>
+     <tr><td data-th="Einstellung">Helligkeit des Displays</td><td data-th="Bedeutung">5 bis 100 %</td><td data-th="Standard">78 %</td></tr>
+     <tr><td data-th="Einstellung">Sprache des Displays</td><td data-th="Bedeutung">gilt auch für die Schreibweise der Formeln (englisch <code>V</code> statt <code>U</code>)</td><td data-th="Standard">Deutsch</td></tr>
+     <tr><td data-th="Einstellung">Drehung</td><td data-th="Bedeutung">0°, 90°, 180° oder 270°</td><td data-th="Standard">0°</td></tr>
+     <tr><td colspan="3"><b>Extras</b></td></tr>
+     <tr><td data-th="Einstellung">Formel des Augenblicks</td><td data-th="Bedeutung">eine Formel groß mit Namen, alle 1 bis 60 Minuten für 3 bis 30 Sekunden</td><td data-th="Standard">ein; alle 3 Minuten, 8 Sekunden</td></tr>
+     <tr><td data-th="Einstellung">Uhrzeit im Regen</td><td data-th="Bedeutung">fällt als weißer Tropfen, alle 10 bis 300 Sekunden</td><td data-th="Standard">aus; alle 30 Sekunden</td></tr>
+     <tr><td data-th="Einstellung">Einschalt-Animation</td><td data-th="Bedeutung">der Schriftzug fällt Buchstabe für Buchstabe</td><td data-th="Standard">ein</td></tr>
+     <tr><td colspan="3"><b>Erweitert</b></td></tr>
+     <tr><td data-th="Einstellung">Helligkeit des Schweifs</td><td data-th="Bedeutung">Schaltzeichen direkt über einer Formel</td><td data-th="Standard">85 %</td></tr>
+     <tr><td data-th="Einstellung">Länge des Schweifs</td><td data-th="Bedeutung">0 bis 16 Zeichen</td><td data-th="Standard">10</td></tr>
+     <tr><td data-th="Einstellung">Helligkeit unter der Formel</td><td data-th="Bedeutung">höchstens so hell wie der Schweif</td><td data-th="Standard">10 %</td></tr>
+     <tr><td data-th="Einstellung">Leuchtschein</td><td data-th="Bedeutung">Schein um die weißen Zeichen; kostet Rechenzeit, 0 schaltet ihn ab</td><td data-th="Standard">60 %</td></tr>
+     <tr><td data-th="Einstellung">Helligkeit der Formeln</td><td data-th="Bedeutung">20 bis 100 %</td><td data-th="Standard">100 %</td></tr>
+     <tr><td data-th="Einstellung">Nachglimmen</td><td data-th="Bedeutung">so hell bleibt eine verblasste Formel stehen</td><td data-th="Standard">20 %</td></tr>
+     <tr><td data-th="Einstellung">Bleibt hell für, verblasst innerhalb von</td><td data-th="Bedeutung">0,5 bis 10 s und 0,2 bis 6 s</td><td data-th="Standard">2,6 s und 2,2 s</td></tr>
+     <tr><td data-th="Einstellung">Oben länger nachleuchten</td><td data-th="Bedeutung">jeder Tropfen erlischt von unten nach oben, 0 bis 10 s</td><td data-th="Standard">3 s</td></tr>
+     <tr><td data-th="Einstellung">Häufigkeit der Schaltzeichen</td><td data-th="Bedeutung">Anteil der Lücken mit Schaltzeichen, der Rest ist Leitung</td><td data-th="Standard">85 %</td></tr>
+     <tr><td data-th="Einstellung">Schaltzeichen wechseln</td><td data-th="Bedeutung">im Schnitt alle 0,1 bis 10 s oder nie</td><td data-th="Standard">0,5 s</td></tr>
+     <tr><td data-th="Einstellung">Leitungen zeichnen</td><td data-th="Bedeutung">Leiterbahn zwischen den Schaltzeichen</td><td data-th="Standard">ein</td></tr>
+     <tr><td data-th="Einstellung">Unterschiedliches Tempo der Spalten</td><td data-th="Bedeutung">0 = alle gleich schnell, 100 = sehr verschieden</td><td data-th="Standard">50 %</td></tr>
+     <tr><td data-th="Einstellung">Leserichtung</td><td data-th="Bedeutung">von unten nach oben oder von oben nach unten</td><td data-th="Standard">von unten nach oben</td></tr>
+     <tr><td data-th="Einstellung">Wie dicht</td><td data-th="Bedeutung">nur bei mehreren Formeln pro Spalte</td><td data-th="Standard">70 %</td></tr>
+    </tbody></table></div>
+    <div class="tw" data-l="en"><table><thead><tr><th>Setting</th><th>Meaning</th><th>Default</th></tr></thead><tbody>
+     <tr><td data-th="Setting">Presets</td><td data-th="Meaning">Standard, Film, Calm for reading, Fast or your own settings, which stay saved</td><td data-th="Default">your own (same as Standard)</td></tr>
+     <tr><td colspan="3"><b>Formulas</b></td></tr>
+     <tr><td data-th="Setting">Motion of the formulas</td><td data-th="Meaning">stay in place (only the light runs) or run down</td><td data-th="Default">run down</td></tr>
+     <tr><td data-th="Setting">Formulas per column</td><td data-th="Meaning">one or several</td><td data-th="Default">one</td></tr>
+     <tr><td data-th="Setting">Subjects</td><td data-th="Meaning">basics, networks, electric and magnetic fields, alternating current</td><td data-th="Default">all</td></tr>
+     <tr><td colspan="3"><b>Speed and display</b></td></tr>
+     <tr><td data-th="Setting">Speed</td><td data-th="Meaning">25 to 300 %</td><td data-th="Default">100 %</td></tr>
+     <tr><td data-th="Setting">Display brightness</td><td data-th="Meaning">5 to 100 %</td><td data-th="Default">78 %</td></tr>
+     <tr><td data-th="Setting">Display language</td><td data-th="Meaning">also applies to the notation of the formulas (<code>V</code> instead of <code>U</code> in English)</td><td data-th="Default">German</td></tr>
+     <tr><td data-th="Setting">Rotation</td><td data-th="Meaning">0°, 90°, 180° or 270°</td><td data-th="Default">0°</td></tr>
+     <tr><td colspan="3"><b>Extras</b></td></tr>
+     <tr><td data-th="Setting">Formula of the moment</td><td data-th="Meaning">one formula large with its name, every 1 to 60 minutes for 3 to 30 seconds</td><td data-th="Default">on; every 3 minutes, 8 seconds</td></tr>
+     <tr><td data-th="Setting">Time in the rain</td><td data-th="Meaning">falls as a white drop, every 10 to 300 seconds</td><td data-th="Default">off; every 30 seconds</td></tr>
+     <tr><td data-th="Setting">Start-up animation</td><td data-th="Meaning">the name falls into place letter by letter</td><td data-th="Default">on</td></tr>
+     <tr><td colspan="3"><b>Advanced</b></td></tr>
+     <tr><td data-th="Setting">Brightness of the tail</td><td data-th="Meaning">symbols right above a formula</td><td data-th="Default">85 %</td></tr>
+     <tr><td data-th="Setting">Length of the tail</td><td data-th="Meaning">0 to 16 characters</td><td data-th="Default">10</td></tr>
+     <tr><td data-th="Setting">Brightness below the formula</td><td data-th="Meaning">never brighter than the tail</td><td data-th="Default">10 %</td></tr>
+     <tr><td data-th="Setting">Glow</td><td data-th="Meaning">glow around the white characters; costs computing time, 0 switches it off</td><td data-th="Default">60 %</td></tr>
+     <tr><td data-th="Setting">Brightness of the formulas</td><td data-th="Meaning">20 to 100 %</td><td data-th="Default">100 %</td></tr>
+     <tr><td data-th="Setting">Afterglow</td><td data-th="Meaning">how bright a faded formula stays</td><td data-th="Default">20 %</td></tr>
+     <tr><td data-th="Setting">Stays bright for, fades within</td><td data-th="Meaning">0.5 to 10 s and 0.2 to 6 s</td><td data-th="Default">2.6 s and 2.2 s</td></tr>
+     <tr><td data-th="Setting">Longer afterglow at the top</td><td data-th="Meaning">each drop goes out from bottom to top, 0 to 10 s</td><td data-th="Default">3 s</td></tr>
+     <tr><td data-th="Setting">Frequency of the symbols</td><td data-th="Meaning">share of gaps with a symbol, the rest is plain wire</td><td data-th="Default">85 %</td></tr>
+     <tr><td data-th="Setting">Change symbols</td><td data-th="Meaning">on average every 0.1 to 10 s or never</td><td data-th="Default">0.5 s</td></tr>
+     <tr><td data-th="Setting">Draw wires</td><td data-th="Meaning">circuit trace between the symbols</td><td data-th="Default">on</td></tr>
+     <tr><td data-th="Setting">Different speeds of the columns</td><td data-th="Meaning">0 = all the same, 100 = very different</td><td data-th="Default">50 %</td></tr>
+     <tr><td data-th="Setting">Reading direction</td><td data-th="Meaning">bottom to top or top to bottom</td><td data-th="Default">bottom to top</td></tr>
+     <tr><td data-th="Setting">How dense</td><td data-th="Meaning">only with several formulas per column</td><td data-th="Default">70 %</td></tr>
+    </tbody></table></div>
   </section>
  </div>
 
@@ -544,7 +608,7 @@ pio run -t upload</code></pre><h3>With the Arduino IDE</h3><p>Install the <b>Lov
 
 <script type="module" src="ewt/install-button.js"></script>
 <script src="erklaerungen.js?v=0af54318"></script>
-<script src="rain.js?v=90c0a16c"></script>
+<script src="rain.js?v=e1b27215"></script>
 <script>
 (function () {
 'use strict';
