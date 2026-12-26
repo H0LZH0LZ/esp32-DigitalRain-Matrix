@@ -48,6 +48,9 @@ def explanations():
     return out
 
 
+LANG_JS = """<script>/* ?lang=de oder ?lang=en in der Adresse geht vor */try{const l=new URLSearchParams(location.search).get('lang');if(l==='de'||l==='en')localStorage.setItem('formelregen.lang',l)}catch(e){}</script>"""
+
+
 def main():
     wasm = base64.b64encode(Path(sys.argv[1]).read_bytes()).decode()
     rain = f"window.RAIN_WASM='{wasm}';\n" + read("web/rain-view.js")
@@ -72,6 +75,7 @@ def main():
     # In der Demo steht view (RainView) erst später bereit, darum greift der Ersatz erst beim Aufruf darauf zu
     demo = page.replace("/*MOCK*/", read("web/mock-api.js")).replace(
         "<!--DEMO-->", '<p class="demo" data-i="demo"><b>Demo:</b> Das ist die Seite, die dein Board ausliefert. Hier ist alles simuliert, es wird nichts übertragen.</p>')
+    demo = demo.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + LANG_JS, 1)
     write("docs/demo/index.html", demo.replace("<title>Formelregen</title>", "<title>Formelregen – Demo der Einstellungen</title>"))
     shutil.copy(ROOT / "web/font.woff2", ROOT / "docs/demo/font.woff2")
     print(f"Einstellungsseite: {len(device.encode())} Bytes, komprimiert {len(gz)}")

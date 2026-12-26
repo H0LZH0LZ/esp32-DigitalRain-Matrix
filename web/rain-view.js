@@ -8,18 +8,18 @@ window.formulaHtml = function (s) {
 };
 window.RainView = function (cv) {
   var self = this, ctx = cv.getContext('2d'), img = document.createElement('canvas'), ictx = img.getContext('2d');
-  var ex = null, W = 170, H = 320, rot = 0, fresh = {}, clock = 0, idx = {};   // eigene Uhr, damit man vorspulen kann
+  var ex = null, W = 320, H = 170, rot = 1, fresh = {}, clock = 0, idx = {};   // eigene Uhr, damit man vorspulen kann
   function draw() {
     var d = new Date();
     ex.time(d.getHours(), d.getMinutes());
     var p = ex.frame(clock);
     if (img.width !== W || img.height !== H) { img.width = W; img.height = H; }
     ictx.putImageData(new ImageData(new Uint8ClampedArray(ex.memory.buffer, p, W * H * 4), W, H), 0, 0);
-    // Wie am Board: Das Gerät bleibt stehen, das Bild dreht sich
-    var side = rot % 2, cw = side ? H : W, ch = side ? W : H;
+    // Wie am Board: Das Gerät liegt quer mit USB rechts (rotation 1) und bleibt stehen, das Bild dreht sich
+    var cw = 320, ch = 170;
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     ctx.setTransform(1, 0, 0, 1, cw / 2, ch / 2);
-    ctx.rotate(rot * Math.PI / 2);
+    ctx.rotate((rot - 1) * Math.PI / 2);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, -W / 2, -H / 2);
   }

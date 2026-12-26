@@ -9,7 +9,7 @@ dunkle Leiterbahn mit Schaltzeichen die Formeln. Gelesen wird von unten nach obe
 
 | Formeln bleiben stehen | Formeln laufen hinunter |
 |:---:|:---:|
-| <img src="docs/img/formelregen-stehend.gif" width="270" alt="Formeln bleiben stehen"> | <img src="docs/img/formelregen-laufend.gif" width="270" alt="Formeln laufen hinunter"> |
+| <img src="docs/img/formelregen-stehend.gif" width="320" alt="Formeln bleiben stehen"> | <img src="docs/img/formelregen-laufend.gif" width="320" alt="Formeln laufen hinunter"> |
 | Nur das Licht läuft hinunter | Formel und Schweif wandern mit |
 
 **[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/?lang=de)** · **[Demo](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/?lang=de)**
@@ -21,7 +21,8 @@ dunkle Leiterbahn mit Schaltzeichen die Formeln. Gelesen wird von unten nach obe
 - 124 Formeln aus Grundlagen, Netzwerken, Feldern und Wechselstrom, jede auf der Projektseite kurz erklärt
 - Formeln bleiben stehen oder laufen hinunter, dazu Schaltzeichen auf einer Leiterbahn
 - Voreinstellungen, Formel des Augenblicks, Uhrzeit im Regen, Leuchtschein und Einschalt-Animation
-- Alle vier Drehrichtungen, Deutsch und Englisch, auch in der Schreibweise der Formeln
+- Querformat als Standard, alle vier Drehrichtungen wählbar. Quer laufen 94 der 124 Formeln, die längeren brauchen das Hochformat
+- Deutsch und Englisch, Deutsch und Englisch, auch in der Schreibweise der Formeln
 
 ## Installation
 
@@ -64,7 +65,7 @@ Im Heimnetz unter `http://formelregen.local`, im Setup-WLAN unter `http://192.16
 | Tempo | 25 bis 300 % | 100 % |
 | Helligkeit des Displays | 5 bis 100 % | 78 % |
 | Sprache des Displays | gilt auch für die Schreibweise der Formeln (englisch `V` statt `U`) | Deutsch |
-| Drehung | 0°, 90°, 180° oder 270° | 0° |
+| Drehung | 0°, 90°, 180° oder 270°; 90° ist quer mit USB rechts, 0° hochkant mit USB unten | 90° (quer) |
 | **Extras** |  |  |
 | Formel des Augenblicks | eine Formel groß mit Namen, alle 1 bis 60 Minuten für 3 bis 30 Sekunden | ein; alle 3 Minuten, 8 Sekunden |
 | Uhrzeit im Regen | fällt als weißer Tropfen, alle 10 bis 300 Sekunden | aus; alle 30 Sekunden |

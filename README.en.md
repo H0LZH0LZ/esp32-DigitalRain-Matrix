@@ -9,7 +9,7 @@ Read them from bottom to top, the white symbol leads the way.
 
 | Formulas stay in place | Formulas run down |
 |:---:|:---:|
-| <img src="docs/img/formula-rain-stay.gif" width="270" alt="Formulas stay in place"> | <img src="docs/img/formula-rain-run.gif" width="270" alt="Formulas run down"> |
+| <img src="docs/img/formula-rain-stay.gif" width="320" alt="Formulas stay in place"> | <img src="docs/img/formula-rain-run.gif" width="320" alt="Formulas run down"> |
 | Only the light runs down | Formula and tail move together |
 
 **[Project page with browser installation](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/?lang=en)** · **[Demo](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/?lang=en)**
@@ -21,7 +21,8 @@ Read them from bottom to top, the white symbol leads the way.
 - 124 formulas from fundamentals, networks, fields and AC circuits, each briefly explained on the project page
 - Formulas stay in place or run down, with component symbols on a circuit trace
 - Presets, formula of the moment, time in the rain, glow and power-on animation
-- All four rotations, German and English, including the notation of the formulas
+- Landscape by default, all four rotations available. 94 of the 124 formulas run in landscape, the longer ones need portrait
+- German and English, including the notation of the formulas
 
 ## Installation
 
@@ -64,7 +65,7 @@ In your home network at `http://formelregen.local`, in the setup Wi-Fi at `http:
 | Speed | 25 to 300 % | 100 % |
 | Display brightness | 5 to 100 % | 78 % |
 | Display language | also applies to the notation of the formulas (`V` instead of `U` in English) | German |
-| Rotation | 0°, 90°, 180° or 270° | 0° |
+| Rotation | 0°, 90°, 180° or 270°; 90° is landscape with USB on the right, 0° portrait with USB at the bottom | 90° (landscape) |
 | **Extras** |  |  |
 | Formula of the moment | one formula large with its name, every 1 to 60 minutes for 3 to 30 seconds | on; every 3 minutes, 8 seconds |
 | Time in the rain | falls as a white drop, every 10 to 300 seconds | off; every 30 seconds |

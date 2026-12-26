@@ -17,7 +17,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-W, H, SCALE = 170, 320, 2
+W, H, SCALE = 320, 170, 2
 FPS, SECONDS, FADE = 20, 8, 7            # FADE: Bilder zum Ab- und Aufblenden
 FRAME = 10                               # Gehäuse
 COLORS = 32
@@ -28,17 +28,17 @@ MAIN = r"""
 #include "rain.h"
 int main(int argc, char** argv) {   // fall, Startwert, Bilder, ms je Bild, englisch
   static FormulaRain rain;
-  static uint16_t px[170 * 320];
+  static uint16_t px[320 * 170];
   uint32_t t = 0;
   rain.set(P_FALL, atoi(argv[1]));
   rain.set(P_LANG, atoi(argv[5]));
-  rain.begin(170, 320, atoi(argv[2]), false);
+  rain.begin(320, 170, atoi(argv[2]), false);
   while (t < 20000) rain.update(t += 20);
   const int ms = atoi(argv[4]);
   for (int i = atoi(argv[3]); i--; ) {
     for (int k = 0; k < ms; k += 10) rain.update(t += 10);
     rain.render(px);
-    fwrite(px, 2, 170 * 320, stdout);
+    fwrite(px, 2, 320 * 170, stdout);
   }
 }
 """

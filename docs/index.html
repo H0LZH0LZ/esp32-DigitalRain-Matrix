@@ -136,7 +136,7 @@ h2.coll::after{content:"";margin-left:auto;margin-right:12px;width:8px;height:8p
 .hero{padding:24px;border-top:4px solid var(--acc)}
 .hero p{margin:0 0 10px}
 .hero .ht{font-size:26px;font-weight:700;line-height:1.2;text-wrap:balance}
-.shows{display:grid;grid-template-columns:repeat(2,minmax(0,275px));justify-content:center;gap:16px 40px;margin:0 0 18px}
+.shows{display:grid;grid-template-columns:repeat(2,minmax(0,360px));justify-content:center;gap:16px 24px;margin:0 0 18px}
 .shows figure{margin:0;text-align:center}
 .shows canvas{display:block;width:100%;height:auto;padding:10px;image-rendering:pixelated;background:#0c0c0e;border-radius:12px;box-shadow:inset 0 0 0 1px #2a2a2e}
 .shows figcaption{margin-top:10px;font-size:14px;line-height:1.4;color:var(--mute)}
@@ -144,7 +144,7 @@ h2.coll::after{content:"";margin-left:auto;margin-right:12px;width:8px;height:8p
 .hero .go{text-align:center;margin:0}
 .demobtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:8px 18px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-weight:600;text-decoration:none}
 .demobtn:hover{filter:brightness(1.1)}
-@media (max-width:640px){.hero{padding:20px 16px}.shows{column-gap:12px}.shows canvas{padding:6px}}
+@media (max-width:640px){.hero{padding:20px 16px}.shows{grid-template-columns:minmax(0,360px)}.shows canvas{padding:6px}}
 
 /* Formeltabelle */
 .ftab td:first-child{font:600 15px/1.4 var(--mono);white-space:nowrap;width:210px}
@@ -278,7 +278,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 </nav>
 
 <main>
- <h1><span class="ttl"><span data-l="de">Formelregen</span><span data-l="en">Formula Rain</span><span class="ver">v1.18.5</span></span></h1>
+ <h1><span class="ttl"><span data-l="de">Formelregen</span><span data-l="en">Formula Rain</span><span class="ver">v1.18.6</span></span></h1>
 
  <div class="grp" id="g-projekt">
   <h2 id="projekt"><span data-l="de">Projekt</span><span data-l="en">Project</span>
@@ -287,9 +287,9 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <section class="intro">
    <div class="hero">
     <div class="shows">
-     <figure><canvas id="cvStay" width="170" height="320" role="img" aria-label="Formeln bleiben stehen / Formulas stay in place"></canvas>
+     <figure><canvas id="cvStay" width="320" height="170" role="img" aria-label="Formeln bleiben stehen / Formulas stay in place"></canvas>
       <figcaption data-l="de"><b>Bleiben stehen</b>Nur das Licht läuft hinunter</figcaption><figcaption data-l="en"><b>Stay in place</b>Only the light runs down</figcaption></figure>
-     <figure><canvas id="cvFall" width="170" height="320" role="img" aria-label="Formeln laufen hinunter / Formulas run down"></canvas>
+     <figure><canvas id="cvFall" width="320" height="170" role="img" aria-label="Formeln laufen hinunter / Formulas run down"></canvas>
       <figcaption data-l="de"><b>Laufen hinunter</b>Formel und Schweif wandern mit</figcaption><figcaption data-l="en"><b>Run down</b>Formula and tail move together</figcaption></figure>
     </div>
     <p class="msg warn" id="noRain" hidden></p>
@@ -368,7 +368,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
      <tr><td data-th="Einstellung">Tempo</td><td data-th="Bedeutung">25 bis 300 %</td><td data-th="Standard">100 %</td></tr>
      <tr><td data-th="Einstellung">Helligkeit des Displays</td><td data-th="Bedeutung">5 bis 100 %</td><td data-th="Standard">78 %</td></tr>
      <tr><td data-th="Einstellung">Sprache des Displays</td><td data-th="Bedeutung">gilt auch für die Schreibweise der Formeln (englisch <code>V</code> statt <code>U</code>)</td><td data-th="Standard">Deutsch</td></tr>
-     <tr><td data-th="Einstellung">Drehung</td><td data-th="Bedeutung">0°, 90°, 180° oder 270°</td><td data-th="Standard">0°</td></tr>
+     <tr><td data-th="Einstellung">Drehung</td><td data-th="Bedeutung">0°, 90°, 180° oder 270°; 90° ist quer mit USB rechts, 0° hochkant mit USB unten. Quer laufen 94 der 124 Formeln, die längeren brauchen das Hochformat</td><td data-th="Standard">90° (quer)</td></tr>
      <tr><td colspan="3"><b>Extras</b></td></tr>
      <tr><td data-th="Einstellung">Formel des Augenblicks</td><td data-th="Bedeutung">eine Formel groß mit Namen, alle 1 bis 60 Minuten für 3 bis 30 Sekunden</td><td data-th="Standard">ein; alle 3 Minuten, 8 Sekunden</td></tr>
      <tr><td data-th="Einstellung">Uhrzeit im Regen</td><td data-th="Bedeutung">fällt als weißer Tropfen, alle 10 bis 300 Sekunden</td><td data-th="Standard">aus; alle 30 Sekunden</td></tr>
@@ -399,7 +399,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
      <tr><td data-th="Setting">Speed</td><td data-th="Meaning">25 to 300 %</td><td data-th="Default">100 %</td></tr>
      <tr><td data-th="Setting">Display brightness</td><td data-th="Meaning">5 to 100 %</td><td data-th="Default">78 %</td></tr>
      <tr><td data-th="Setting">Display language</td><td data-th="Meaning">also applies to the notation of the formulas (<code>V</code> instead of <code>U</code> in English)</td><td data-th="Default">German</td></tr>
-     <tr><td data-th="Setting">Rotation</td><td data-th="Meaning">0°, 90°, 180° or 270°</td><td data-th="Default">0°</td></tr>
+     <tr><td data-th="Setting">Rotation</td><td data-th="Meaning">0°, 90°, 180° or 270°; 90° is landscape with USB on the right, 0° portrait with USB at the bottom. 94 of the 124 formulas run in landscape, the longer ones need portrait</td><td data-th="Default">90° (landscape)</td></tr>
      <tr><td colspan="3"><b>Extras</b></td></tr>
      <tr><td data-th="Setting">Formula of the moment</td><td data-th="Meaning">one formula large with its name, every 1 to 60 minutes for 3 to 30 seconds</td><td data-th="Default">on; every 3 minutes, 8 seconds</td></tr>
      <tr><td data-th="Setting">Time in the rain</td><td data-th="Meaning">falls as a white drop, every 10 to 300 seconds</td><td data-th="Default">off; every 30 seconds</td></tr>
@@ -627,7 +627,7 @@ pio run -t upload</code></pre>
 
 <script type="module" src="ewt/install-button.js"></script>
 <script src="erklaerungen.js?v=0af54318"></script>
-<script src="rain.js?v=8a9e5ed8"></script>
+<script src="rain.js?v=2b37a09e"></script>
 <script>
 (function () {
 'use strict';

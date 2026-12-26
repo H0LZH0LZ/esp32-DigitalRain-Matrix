@@ -33,7 +33,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"fade",       2,  60,  22},   // Formel verblasst, 0,1 s
   {"linger",     0, 100,  30},   // oberer Teil des Tropfens leuchtet so viel länger nach, 0,1 s
   {"fields",     1,  15,  15},   // Fachgebiete, ein Bit je Field (formulas.h)
-  {"rotation",   0,   3,   0},   // Drehung in 90°-Schritten
+  {"rotation",   0,   3,   1},   // Drehung in 90°-Schritten; 1 = quer mit USB rechts, 0 = hoch mit USB unten
   {"backlight",  5, 100,  78},   // Display-Beleuchtung, %
   {"moment",     0,   1,   1},   // Formel des Augenblicks an/aus
   {"momevery",   1,  60,   3},   // ... alle so viele Minuten
