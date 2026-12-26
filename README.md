@@ -70,7 +70,7 @@ Im Heimnetz unter `http://formelregen.local`, im Setup-WLAN unter `http://192.16
 | Helligkeit des Schweifs | Schaltzeichen direkt über einer Formel | 85 % |
 | Länge des Schweifs | 0 bis 16 Zeichen | 10 |
 | Helligkeit unter der Formel | höchstens so hell wie der Schweif | 10 % |
-| Leuchtschein | Schein um die weißen Zeichen; kostet Rechenzeit, 0 schaltet ihn ab | 60 % |
+| Leuchtschein | Schein um die weißen Zeichen; kostet Rechenzeit, 0 schaltet ihn ab | aus |
 | Helligkeit der Formeln | 20 bis 100 % | 100 % |
 | Nachglimmen | so hell bleibt eine verblasste Formel stehen | 20 % |
 | Bleibt hell für, verblasst innerhalb von | 0,5 bis 10 s und 0,2 bis 6 s | 2,6 s und 2,2 s |
@@ -116,7 +116,7 @@ Gebraucht wird nur das [LILYGO T-Display-S3](https://github.com/Xinyuan-LilyGO/T
 | Display bleibt nach der Installation dunkel | `RST` drücken oder das Board kurz abstecken. |
 | Bildstörungen | In `FormulaRain/board.h` `LCD_FREQ` auf 16000000 senken. |
 | Bild steht | Vermutlich Pause: `KEY` kurz drücken. |
-| Bild läuft nicht flüssig | Den **Leuchtschein** verringern oder auf 0 stellen. Die Bildrate steht unter „Status“. |
+| Bild läuft nicht flüssig | Falls eingeschaltet, den **Leuchtschein** auf 0 stellen. Die Bildrate steht unter „Status“. |
 | `formelregen.local` öffnet sich nicht | `BOOT` lang drücken und die angezeigte IP-Adresse im Browser eingeben. Manche Router und Gastnetze lassen `.local`-Namen nicht durch. |
 | Das Heimnetz erscheint nicht in der Liste | Der ESP32 kann nur 2,4 GHz. Am Router prüfen, ob dieses Band eingeschaltet ist. |
 

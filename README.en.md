@@ -70,7 +70,7 @@ In your home network at `http://formelregen.local`, in the setup Wi-Fi at `http:
 | Brightness of the tail | symbols right above a formula | 85 % |
 | Length of the tail | 0 to 16 characters | 10 |
 | Brightness below the formula | never brighter than the tail | 10 % |
-| Glow | glow around the white characters; costs computing time, 0 switches it off | 60 % |
+| Glow | glow around the white characters; costs computing time, 0 switches it off | off |
 | Brightness of the formulas | 20 to 100 % | 100 % |
 | Afterglow | how bright a faded formula stays | 20 % |
 | Stays bright for, fades within | 0.5 to 10 s and 0.2 to 6 s | 2.6 s and 2.2 s |
@@ -116,7 +116,7 @@ You only need the [LILYGO T-Display-S3](https://github.com/Xinyuan-LilyGO/T-Disp
 | Display stays dark after installing | Press `RST` or unplug the board briefly. |
 | Picture glitches | Lower `LCD_FREQ` in `FormulaRain/board.h` to 16000000. |
 | Picture is frozen | Probably paused: short-press `KEY`. |
-| Picture is not smooth | Reduce the **glow** or set it to 0. The frame rate is shown under “Status”. |
+| Picture is not smooth | If switched on, set the **glow** to 0. The frame rate is shown under “Status”. |
 | `formelregen.local` does not open | Long-press `BOOT` and enter the IP address shown in the browser. Some routers and guest networks block `.local` names. |
 | Your home network is not in the list | The ESP32 only supports 2.4 GHz. Check on the router whether this band is switched on. |
 

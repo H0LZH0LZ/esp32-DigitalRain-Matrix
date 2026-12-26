@@ -17,9 +17,9 @@ static constexpr int LOOK_COUNT = sizeof(LOOK) / sizeof(LOOK[0]);
 // Spalten wie LOOK. STANDARD steht nicht hier, das sind die Standardwerte aus settings.h
 static const int16_t PRESETS[MODE_COUNT - FILM][LOOK_COUNT] = {
   // sym hell Ltg Schw unt  chg  fall auf mehr dicht hell schein glow tempo vary hold fade linger
-  {  85,  85,  1,  14,   5,   5,   0,  1,  1,   60, 100,  85,  10,  170,  60,  12,  20,  40},   // Film
-  {  60,  45,  1,   6,  10,  30,   0,  1,  0,   50, 100,  25,  30,   70,  20,  60,  30,  30},   // Ruhig zum Lesen
-  {  90,  85,  1,  10,   8,   2,   1,  1,  1,   60, 100,  60,  20,  220,  80,  15,  15,  20},   // Schnell
+  {  85,  85,  1,  14,   5,   5,   0,  1,  1,   60, 100,  25,  10,  170,  60,  12,  20,  40},   // Film
+  {  60,  45,  1,   6,  10,  30,   0,  1,  0,   50, 100,   0,  30,   70,  20,  60,  30,  30},   // Ruhig zum Lesen
+  {  90,  85,  1,  10,   8,   2,   1,  1,  1,   60, 100,   0,  20,  220,  80,  15,  15,  20},   // Schnell
 };
 
 struct Profiles {

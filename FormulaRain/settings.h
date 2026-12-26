@@ -25,7 +25,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"multi",      0,   1,   0},   // 0 = höchstens eine Formel je Spalte, 1 = mehrere
   {"density",    0, 100,  70},   // Formeldichte bei mehreren, %: weniger Formeln = mehr Platz für Schaltzeichen
   {"light",     20, 100, 100},   // Helligkeit der Formeln, %
-  {"bloom",      0, 100,  60},   // Leuchtschein um weiße Zeichen, %; 0 = aus
+  {"bloom",      0, 100,   0},   // Leuchtschein um weiße Zeichen, %; 0 = aus
   {"glow",       0,  60,  20},   // Nachglimmen verblasster Formeln, %
   {"speed",     25, 300, 100},   // Tempo, %
   {"vary",       0, 100,  50},   // Tempo-Unterschiede der Spalten (Regen und Zeichenwechsel): 0 = alle gleich, 100 = ein Drittel bis dreifach
