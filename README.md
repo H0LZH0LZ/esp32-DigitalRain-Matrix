@@ -25,10 +25,13 @@ dunkle Leiterbahn mit Schaltzeichen die Formeln. Gelesen wird von unten nach obe
 
 ## Installation
 
-- **Im Browser:** Projektseite in Chrome oder Edge am Computer öffnen, *Firmware installieren*.
-- **PlatformIO:** `pio run -t upload`
-- **Arduino IDE:** Bibliothek *LovyanGFX* installieren, `FormulaRain/FormulaRain.ino` öffnen,
-  Board *LilyGo T-Display-S3* wählen, hochladen.
+**Schnellstart:** zwei Seiten zum Ausdrucken, [Deutsch](docs/Schnellstart.pdf) und [Englisch](docs/Quick-start.pdf)
+
+- **Im Browser (am einfachsten):** [Projektseite](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/?lang=de#kap2) in Chrome oder Edge am PC öffnen, Board anschließen, „Firmware installieren“. Bei einem Update das Löschen nicht ankreuzen, dann bleiben die Einstellungen erhalten.
+- **Arduino IDE:** über *Code → Download ZIP* laden, `FormulaRain/FormulaRain.ino` öffnen. Im Boardverwalter „esp32 by Espressif“ installieren (geprüft mit 3.3.12), im Bibliotheksverwalter *LovyanGFX* 1.3.1. Board *LilyGo T-Display-S3*, *USB CDC On Boot*: *Enabled*, hochladen.
+- **PlatformIO:** Repository klonen, dann `pio run -t upload`.
+
+Board nicht erkannt? `BOOT` halten, `RST` drücken, `BOOT` loslassen und neu versuchen.
 
 ## Bedienung
 

@@ -25,10 +25,13 @@ Read them from bottom to top, the white symbol leads the way.
 
 ## Installation
 
-- **In the browser:** open the project page in Chrome or Edge on a computer, *Install firmware*.
-- **PlatformIO:** `pio run -t upload`
-- **Arduino IDE:** install the *LovyanGFX* library, open `FormulaRain/FormulaRain.ino`, select the
-  board *LilyGo T-Display-S3*, upload.
+**Quick start:** two pages for printing, [English](docs/Quick-start.pdf) and [German](docs/Schnellstart.pdf)
+
+- **In the browser (easiest):** open the [project page](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/?lang=en#kap2) in Chrome or Edge on a PC, connect the board, “Install firmware”. When updating, leave the erase box unticked to keep your settings.
+- **Arduino IDE:** get it via *Code → Download ZIP*, open `FormulaRain/FormulaRain.ino`. Install “esp32 by Espressif” in the Boards Manager (checked with 3.3.12) and *LovyanGFX* 1.3.1 in the Library Manager. Board *LilyGo T-Display-S3*, *USB CDC On Boot*: *Enabled*, upload.
+- **PlatformIO:** clone the repository, then `pio run -t upload`.
+
+Board not detected? Hold `BOOT`, press `RST`, release `BOOT` and try again.
 
 ## Operation
 
