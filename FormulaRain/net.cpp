@@ -3,6 +3,7 @@
 #include <Preferences.h>
 #include <WiFi.h>
 #include "config.h"
+#include "log.h"
 #include "names.h"
 
 namespace net {
@@ -60,7 +61,7 @@ void apStart() {
   WiFi.softAP(AP_NAME, apPassword.length() ? apPassword.c_str() : nullptr);
   dns.start(53, "*", WiFi.softAPIP());
   ap = true;
-  Serial.printf(english ? "Setup Wi-Fi \"%s\", http://%s\n" : "Setup-WLAN \"%s\", http://%s\n", AP_NAME, WiFi.softAPIP().toString().c_str());
+  logbook::add(english ? "Setup Wi-Fi \"%s\", http://%s" : "Setup-WLAN \"%s\", http://%s", AP_NAME, WiFi.softAPIP().toString().c_str());
 }
 
 void apStop() {
@@ -69,6 +70,7 @@ void apStop() {
   WiFi.softAPdisconnect(true);
   WiFi.mode(WIFI_STA);
   ap = false;
+  logbook::add(english ? "Setup Wi-Fi closed" : "Setup-WLAN geschlossen");
 }
 
 void joinNext(uint32_t now) {
@@ -82,7 +84,7 @@ void joinNext(uint32_t now) {
   }
   const Net& n = nets[order[orderPos++]];
   state = State::Join;
-  Serial.printf(english ? "Connecting to \"%s\"\n" : "Verbinde mit \"%s\"\n", n.ssid.c_str());
+  logbook::add(english ? "Connecting to \"%s\"" : "Verbinde mit \"%s\"", n.ssid.c_str());
   WiFi.begin(n.ssid.c_str(), n.pass.length() ? n.pass.c_str() : nullptr);
 }
 
@@ -158,7 +160,7 @@ void loop(uint32_t now) {
       if (connected) {
         state = State::Online;
         since = now;
-        Serial.printf(english ? "Connected: http://%s.local or http://%s\n" : "Verbunden: http://%s.local oder http://%s\n", names::host().c_str(), WiFi.localIP().toString().c_str());
+        logbook::add(english ? "Connected: http://%s.local or http://%s" : "Verbunden: http://%s.local oder http://%s", names::host().c_str(), WiFi.localIP().toString().c_str());
         // Noch kurz offen lassen, damit die Seite im Setup-WLAN die neue Adresse zeigen kann
         if (ap) apUntil = (now + AP_LINGER_MS) | 1;
       } else if (now - since > JOIN_MS) {
@@ -167,7 +169,7 @@ void loop(uint32_t now) {
       break;
     case State::Online:
       if (connected) since = now;
-      else if (now - since > LOST_MS) reconnect();
+      else if (now - since > LOST_MS) { logbook::add(english ? "Wi-Fi lost" : "WLAN verloren"); reconnect(); }
       break;
     case State::Idle:                     // Setup-WLAN: nicht stören, solange jemand verbunden ist
       if (netCount && now - since > RETRY_MS && !WiFi.softAPgetStationNum()) reconnect();
@@ -191,6 +193,13 @@ bool setApPass(const String& pw) {
   apPassword = pw;                        // gilt ab dem nächsten Öffnen, sonst flöge man jetzt hinaus
   save();
   return true;
+}
+
+void erase() {
+  Preferences p;
+  p.begin("fr-wifi");
+  p.clear();
+  p.end();
 }
 
 void openAp(uint32_t now) {

@@ -1,6 +1,6 @@
 /* Demo: beantwortet die Anfragen der Einstellungsseite im Browser (statt FormulaRain/web.cpp) */
 (function () {
-  var real = window.fetch, t0 = Date.now(), nets = ['FRITZ!Box Demo'], appass = 0, host = 'formelregen', paused = 0, p = null, presets = null, mode = 0, scanAt = 0;
+  var real = window.fetch, t0 = Date.now(), nets = ['FRITZ!Box Demo'], appass = 0, host = 'formelregen', log = ['+0 s  Formelregen gestartet (Demo)', '+1 s  Verbinde mit "FRITZ!Box Demo"', '+3 s  Verbunden: http://formelregen-1.local oder http://192.168.178.42'], paused = 0, p = null, presets = null, mode = 0, scanAt = 0;
   var found = [['FRITZ!Box Demo', -52, 0], ['Werkstatt', -64, 0], ['Labor E-Technik', -71, 0], ['Gast', -83, 1]];
   // Voreinstellungen wie FormulaRain/profiles.h; presets[0] sind die eigenen Einstellungen
   function modified() { for (var k in presets[mode]) { if (p[k][0] !== presets[mode][k]) { return 1; } } return 0; }
@@ -28,6 +28,8 @@
       return { base: host, host: host + '-1', boards: [], online: +on, ssid: nets[0] || '', ip: on ? '192.168.178.42' : '', rssi: on ? -52 : 0, ap: +!on, appass: appass,
                fps: 50, heap: 118, up: Math.round((Date.now() - t0) / 1000) + 5400, v: 'Demo', time: new Date().toTimeString().slice(0, 5), nets: nets };
     }
+    if (path === '/api/log') { return log.join('\n') + '\n'; }
+    if (path === '/api/restart' || path === '/api/reset') { setTimeout(function () { location.reload(); }, 1200); return { r: 'ok' }; }
     if (path === '/api/scan') { scanAt = Date.now(); return { running: 1 }; }
     if (path === '/api/scan?poll') {
       return Date.now() - scanAt < 1500 ? { running: 1 } : { running: 0, networks: found.map(function (f) { return { ssid: f[0], rssi: f[1], open: f[2] }; }) };
@@ -44,7 +46,8 @@
   window.fetch = function (url, opt) {
     if (String(url).indexOf('/api/') !== 0) { return real.apply(this, arguments); }
     return ready().then(function () {
-      return new Response(JSON.stringify(answer(url, (opt && opt.body) || new URLSearchParams())), { headers: { 'Content-Type': 'application/json' } });
+      var a = answer(url, (opt && opt.body) || new URLSearchParams());
+      return new Response(typeof a === 'string' ? a : JSON.stringify(a), { headers: { 'Content-Type': 'application/json' } });
     });
   };
 })();

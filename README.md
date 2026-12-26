@@ -52,7 +52,7 @@ Das ist freiwillig, der Formelregen läuft auch ohne WLAN.
 
 ### Einstellungen im Browser
 
-Im Heimnetz unter `http://formelregen.local`, im Setup-WLAN unter `http://192.168.4.1`. Ohne Board kannst du alles in der [Demo](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/?lang=de) ausprobieren. Mehrere Boards im selben Netz nummerieren sich selbst: Das erste heißt `formelregen-1.local`, das zweite `formelregen-2.local`. Auf `formelregen.local` hört das erste.
+Im Heimnetz unter `http://formelregen.local`, im Setup-WLAN unter `http://192.168.4.1`. Ohne Board kannst du alles in der [Demo](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/?lang=de) ausprobieren. Mehrere Boards im selben Netz nummerieren sich selbst: Das erste heißt `formelregen-1.local`, das zweite `formelregen-2.local`. Auf `formelregen.local` hört das erste. Unter **Status**, **Protokoll** und **Zurücksetzen** siehst du Verbindung und Meldungen des Boards, startest es neu oder löschst alles.
 
 | Einstellung | Bedeutung | Standard |
 |---|---|---|

@@ -15,6 +15,7 @@
 #include "lgfx_config.h"
 #include "config.h"
 #include "button.h"
+#include "log.h"
 #include "names.h"
 #include "net.h"
 #include "profiles.h"
@@ -139,6 +140,7 @@ static void buttons(uint32_t now) {
 
 void setup() {
   Serial.begin(115200);
+  logbook::begin();
   pinMode(board::LCD_POWER, OUTPUT);    // Display-Versorgung einschalten
   digitalWrite(board::LCD_POWER, HIGH);
 
@@ -163,10 +165,10 @@ void setup() {
   keyButton.begin();
   const bool en = rain.get(P_LANG);
   net::setEnglish(en);
+  logbook::add(en ? "Formula Rain " FIRMWARE_VERSION " started" : "Formelregen " FIRMWARE_VERSION " gestartet");
   net::begin();
   configTzTime(TIMEZONE, "pool.ntp.org", "time.google.com");
   web::begin(rain, profiles, onSettingChanged);
-  Serial.println(en ? "Formula Rain " FIRMWARE_VERSION : "Formelregen " FIRMWARE_VERSION);
 }
 
 void loop() {

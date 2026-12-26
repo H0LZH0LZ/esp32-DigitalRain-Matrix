@@ -23,6 +23,7 @@ bool   validNet(const String& ssid, const String& pw);
 bool   add(const String& ssid, const String& pw);   // false = Liste voll
 bool   remove(const String& ssid);
 void   reconnect();
+void   erase();                  // Netze und Passwort des Setup-WLANs vergessen, danach neu starten
 
 struct Found { String ssid; int rssi; bool open; };
 void         startScan();

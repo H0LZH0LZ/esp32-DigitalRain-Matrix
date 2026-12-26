@@ -2,7 +2,9 @@
 #include <WebServer.h>
 #include <sys/time.h>
 #include <WiFi.h>
+#include <Preferences.h>
 #include "config.h"
+#include "log.h"
 #include "names.h"
 #include "net.h"
 #include "webpage.h"
@@ -16,6 +18,8 @@ void       (*changed)(int) = nullptr;
 float        fps = 0;
 bool         reconnectPending = false;
 uint32_t     reconnectAt = 0;
+uint32_t     restartAt = 0;             // 0 = kein Neustart geplant
+bool         eraseAll = false;
 
 String quote(const String& s) {
   String o = "\"";
@@ -97,6 +101,7 @@ void postConfig() {
 }
 
 void postDefaults() {
+  logbook::add("Einstellungen auf Standard zurückgesetzt");
   profiles->mode = STANDARD;             // zuerst, damit die eigenen Einstellungen unberührt bleiben
   for (int i = 0; i < PARAM_COUNT; i++) if (i != P_LANG) apply(i, PARAMS[i].def);
   changed(-1);
@@ -172,6 +177,12 @@ void begin(FormulaRain& r, Profiles& p, void (*onChange)(int)) {
   server.on("/api/recent", HTTP_GET, sendRecent);
   server.on("/api/time", HTTP_POST, postTime);
   server.on("/api/status", HTTP_GET, sendStatus);
+  server.on("/api/log", HTTP_GET, [] {
+    server.sendHeader("Cache-Control", "no-store");
+    server.send(200, "text/plain; charset=utf-8", logbook::text());
+  });
+  server.on("/api/restart", HTTP_POST, [] { result("ok"); restartAt = (millis() + 800) | 1; });
+  server.on("/api/reset", HTTP_POST, [] { result("ok"); eraseAll = true; restartAt = (millis() + 800) | 1; });
   server.on("/api/scan", HTTP_GET, sendScan);
   server.on("/api/wifi", HTTP_POST, postWifi);
   server.on("/api/wifi/delete", HTTP_POST, postWifiDelete);
@@ -188,6 +199,17 @@ void begin(FormulaRain& r, Profiles& p, void (*onChange)(int)) {
 
 void loop() {
   server.handleClient();
+  if (restartAt && int32_t(millis() - restartAt) >= 0) {
+    if (eraseAll) {
+      Preferences p;
+      p.begin("fr-set");
+      p.clear();
+      p.end();
+      net::erase();
+      names::erase();
+    }
+    ESP.restart();
+  }
   if (reconnectPending && int32_t(millis() - reconnectAt) >= 0) {
     reconnectPending = false;
     net::reconnect();

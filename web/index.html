@@ -119,6 +119,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.modes button{margin:0}.modes button:first-child{grid-column:1/-1}
 .rec{list-style:none;height:min(60vh,430px);overflow-y:auto;margin:12px 0 0;padding:0;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2)}
 .rec li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#log{max-height:300px;overflow:auto;margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);font:12.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 .rec .fm{font:600 18px/1.5 var(--mono);color:var(--acc);overflow-wrap:anywhere}.rec sub,.rec sup{font-size:.72em;line-height:0}
 .rec time{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .rec p{grid-column:1/-1;margin:0;font-size:15px}.rec p b{display:block}.rec li.empty{display:block;color:var(--mute)}
@@ -133,7 +134,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 <label>Sprache / Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select></label>
 <label><span data-i="appear">Darstellung</span><select id="themeSel"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
 <h3 data-i="secs">Abschnitte</h3>
-<a href="#s_pre" data-i="pre">Voreinstellungen</a><a href="#s_form" data-i="form">Formeln</a><a href="#s_disp" data-i="disp">Tempo und Display</a><a href="#s_extra" data-i="extra">Extras</a><a href="#s_recent" data-i="recent">Zuletzt gefallen</a><a href="#s_adv" data-i="adv">Erweitert</a><a href="#s_wifi" data-i="wifi">WLAN</a><a href="#s_status">Status</a>
+<a href="#s_pre" data-i="pre">Voreinstellungen</a><a href="#s_form" data-i="form">Formeln</a><a href="#s_disp" data-i="disp">Tempo und Display</a><a href="#s_extra" data-i="extra">Extras</a><a href="#s_recent" data-i="recent">Zuletzt gefallen</a><a href="#s_adv" data-i="adv">Erweitert</a><a href="#s_wifi" data-i="wifi">WLAN</a><a href="#s_status">Status</a><a href="#s_logt" data-i="s_logt">Protokoll</a><a href="#s_reset" data-i="s_reset">Zurücksetzen</a>
 <h3 data-i="help">Hilfe</h3>
 <a id="proj" href="https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/" target="_blank" rel="noopener" data-i="proj">Projektseite ↗</a>
 </nav>
@@ -153,7 +154,6 @@ h2.coll[aria-expanded=false]+*{display:none}
 </div>
 <small id="modeInfo" aria-live="polite"></small>
 <button type="button" id="mineBtn" data-i="mine" hidden>Als meine Einstellungen speichern</button>
-<button type="button" class="sec" id="defBtn" data-i="defs">Alles auf Standard zurücksetzen</button>
 </section>
 
 <h2 id="s_form" data-i="form">Formeln</h2>
@@ -296,6 +296,17 @@ h2.coll[aria-expanded=false]+*{display:none}
 
 <h2 id="s_status">Status</h2>
 <section class="card" id="status"><div class="srow"><div class="k" data-i="loading">Wird geladen …</div></div></section>
+
+<h2 id="s_logt" data-i="s_logt">Protokoll</h2>
+<section class="card"><pre id="log" tabindex="0"></pre></section>
+
+<h2 id="s_reset" data-i="s_reset">Zurücksetzen</h2>
+<section class="card">
+<button type="button" class="sec" id="defBtn" data-i="defs">Einstellungen auf Standard</button>
+<small data-i="h_defs">„Meine Einstellungen“, WLAN und Name im Netz bleiben.</small>
+<button type="button" class="sec" id="restartBtn" data-i="rst">Neu starten</button>
+<button type="button" class="sec" id="facBtn" data-i="fac">Alles löschen, auch das WLAN</button>
+</section>
 </div>
 <div id="msg"></div>
 </main>
@@ -315,10 +326,10 @@ upward:'Reading direction',up1:'Bottom to top',up0:'Top to bottom',h_upward:'Bot
 multi:'Formulas per column',mu0:'One',mu1:'Several',h_multi:'One: the next formula only appears once the old one has faded or left the screen. Applies from the next pass of each column.',
 density:'How dense',h_density:'Fewer formulas leave more room for symbols.',light:'Brightness of the formulas',glow:'Afterglow',h_glow:'How bright a faded formula stays until the next one arrives.',
 hold:'Stays bright for',fade:'Fades within',linger:'Longer afterglow at the top',h_linger:'Each drop goes out from bottom to top. This is how much longer the tail and the upper part keep glowing.',fields:'Subjects',f0:'Basics',f1:'Networks',f2:'Electric and magnetic fields',f3:'Alternating current',
-speed:'Speed',h_speed:'Fastest on the left, slowest on the right.',vary:'Different speeds of the columns',h_vary:'Applies to the rain and to the changing symbols. Far left: all columns run at the same speed. Far right: some very fast, some very slow.',backlight:'Display brightness',rotation:'Rotation',dlang:'Display language',h_dlang:'Applies to formulas (V instead of U in English), names, Wi-Fi info and start-up animation. Also changes when you switch the language of this page in the menu.',h_rotation:'On the board: short-press BOOT.',defs:'Reset everything to defaults',
+speed:'Speed',h_speed:'Fastest on the left, slowest on the right.',vary:'Different speeds of the columns',h_vary:'Applies to the rain and to the changing symbols. Far left: all columns run at the same speed. Far right: some very fast, some very slow.',backlight:'Display brightness',rotation:'Rotation',dlang:'Display language',h_dlang:'Applies to formulas (V instead of U in English), names, Wi-Fi info and start-up animation. Also changes when you switch the language of this page in the menu.',h_rotation:'On the board: short-press BOOT.',defs:'Settings to defaults',
 h_wifi:'Enter your Wi-Fi here to reach this page in your home network at http://formelregen.local. Without Wi-Fi the display works just the same, it is then set up through the setup Wi-Fi “Formelregen” only.',
 nets:'Saved networks',ssid:'Network name (SSID)',npw:'Password',h_npw:'Leave empty for open networks. Up to 8 networks, the board picks the strongest.',netsave:'Save network and connect',
-appw:'Password of the setup Wi-Fi',save:'Save',host:'Name in the network',h_host:'Letters, digits and hyphens. Several boards on the same network number themselves: the first is called …-1.local, the next -2. The first one also answers to the name without a number.',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Long-press BOOT, the display shows it.',loading:'Loading …',demo:'<b>Demo:</b> this is the page your board serves. Everything is simulated here, nothing is sent.'};
+s_logt:'Log',s_reset:'Reset',h_defs:'“My settings”, Wi-Fi and network name stay.',rst:'Restart',fac:'Delete everything, including Wi-Fi',appw:'Password of the setup Wi-Fi',save:'Save',host:'Name in the network',h_host:'Letters, digits and hyphens. Several boards on the same network number themselves: the first is called …-1.local, the next -2. The first one also answers to the name without a number.',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Long-press BOOT, the display shows it.',loading:'Loading …',demo:'<b>Demo:</b> this is the page your board serves. Everything is simulated here, nothing is sent.'};
 const $=id=>document.getElementById(id),doc=document.documentElement;
 let lang='de';
 const T=(de,en)=>lang==='en'?en:de;
@@ -473,6 +484,9 @@ function status(s){st=s;nets(s);const R=[],row=(k,v,c)=>R.push('<div class="srow
  row(T('Bildrate','Frame rate'),Math.round(s.fps)+' fps');row(T('Freier Speicher','Free memory'),s.heap+' KB');row(T('Uhrzeit','Time'),s.time||T('noch unbekannt','not known yet'));row(T('Laufzeit','Uptime'),dur(s.up));row('Firmware',esc(s.v));
  $('status').innerHTML=R.join('');$('apst').textContent=s.appass?T('gesetzt','set'):T('offen','open');$('mode').textContent=s.ap&&!s.online?T('Setup-WLAN','Setup Wi-Fi'):''}
 let stT=null;
-function loadStatus(){clearTimeout(stT);fetch('/api/status').then(r=>r.json()).then(status).catch(()=>{}).finally(()=>{stT=setTimeout(loadStatus,document.hidden?20000:5000)})}
+async function loadLog(){try{const l=$('log'),end=l.scrollTop+l.clientHeight>=l.scrollHeight-4,t=await(await fetch('/api/log')).text();if(l.textContent!==t){l.textContent=t;if(end)l.scrollTop=l.scrollHeight}}catch(e){}}
+$('restartBtn').addEventListener('click',()=>call('/api/restart',{},T('Startet neu …','Restarting …')));
+$('facBtn').addEventListener('click',()=>{if(confirm(T('Wirklich alles löschen? Danach ist das Board nur noch über sein Setup-WLAN erreichbar.','Really delete everything? The board can then only be reached through its setup Wi-Fi.')))call('/api/reset',{},T('Gelöscht, startet neu …','Deleted, restarting …'))});
+function loadStatus(){clearTimeout(stT);loadLog();fetch('/api/status').then(r=>r.json()).then(status).catch(()=>{}).finally(()=>{stT=setTimeout(loadStatus,document.hidden?20000:5000)})}
 call('/api/time',{t:Date.now()});setLang(lang,true);load();loadStatus();spy();
 </script></body></html>
