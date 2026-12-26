@@ -3,6 +3,7 @@
 #include <sys/time.h>
 #include <WiFi.h>
 #include "config.h"
+#include "names.h"
 #include "net.h"
 #include "webpage.h"
 
@@ -108,7 +109,7 @@ void sendStatus() {
   const time_t t = time(nullptr);
   tm local;
   if (t > 1700000000 && localtime_r(&t, &local)) strftime(clock, sizeof(clock), "%H:%M", &local);
-  String j = String("{\"online\":") + (on ? 1 : 0) + ",\"ssid\":" + quote(on ? WiFi.SSID() : String()) +
+  String j = "{" + names::json() + ",\"online\":" + (on ? 1 : 0) + ",\"ssid\":" + quote(on ? WiFi.SSID() : String()) +
              ",\"ip\":\"" + (on ? WiFi.localIP().toString() : String()) + "\",\"rssi\":" + (on ? WiFi.RSSI() : 0) +
              ",\"ap\":" + (net::apOn() ? 1 : 0) + ",\"appass\":" + (net::apPass().length() ? 1 : 0) +
              ",\"fps\":" + String(fps, 1) + ",\"heap\":" + ESP.getFreeHeap() / 1024 + ",\"up\":" + millis() / 1000 +
@@ -175,6 +176,7 @@ void begin(FormulaRain& r, Profiles& p, void (*onChange)(int)) {
   server.on("/api/wifi", HTTP_POST, postWifi);
   server.on("/api/wifi/delete", HTTP_POST, postWifiDelete);
   server.on("/api/appass", HTTP_POST, [] { result(net::setApPass(server.arg("pw")) ? "ok" : "invalid"); });
+  server.on("/api/host", HTTP_POST, [] { result(names::set(server.arg("name")) ? "ok" : "badname"); });
   server.onNotFound([] {
     if (!net::apOn()) { server.send(404, "text/plain", "404"); return; }
     // Setup-WLAN: das Handy fragt fremde Adressen ab und öffnet dann von selbst diese Seite

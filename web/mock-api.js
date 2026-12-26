@@ -1,6 +1,6 @@
 /* Demo: beantwortet die Anfragen der Einstellungsseite im Browser (statt FormulaRain/web.cpp) */
 (function () {
-  var real = window.fetch, t0 = Date.now(), nets = ['FRITZ!Box Demo'], appass = 0, paused = 0, p = null, presets = null, mode = 0, scanAt = 0;
+  var real = window.fetch, t0 = Date.now(), nets = ['FRITZ!Box Demo'], appass = 0, host = 'formelregen', paused = 0, p = null, presets = null, mode = 0, scanAt = 0;
   var found = [['FRITZ!Box Demo', -52, 0], ['Werkstatt', -64, 0], ['Labor E-Technik', -71, 0], ['Gast', -83, 1]];
   // Voreinstellungen wie FormulaRain/profiles.h; presets[0] sind die eigenen Einstellungen
   function modified() { for (var k in presets[mode]) { if (p[k][0] !== presets[mode][k]) { return 1; } } return 0; }
@@ -25,7 +25,7 @@
     if (path === '/api/moment' || path === '/api/time') { return { r: 'ok' }; }
     if (path === '/api/status') {
       var on = nets.length > 0;
-      return { online: +on, ssid: nets[0] || '', ip: on ? '192.168.178.42' : '', rssi: on ? -52 : 0, ap: +!on, appass: appass,
+      return { base: host, host: host + '-1', boards: [], online: +on, ssid: nets[0] || '', ip: on ? '192.168.178.42' : '', rssi: on ? -52 : 0, ap: +!on, appass: appass,
                fps: 50, heap: 118, up: Math.round((Date.now() - t0) / 1000) + 5400, v: 'Demo', time: new Date().toTimeString().slice(0, 5), nets: nets };
     }
     if (path === '/api/scan') { scanAt = Date.now(); return { running: 1 }; }
@@ -38,6 +38,7 @@
       return { r: 'ok' };
     }
     if (path === '/api/wifi/delete') { nets = nets.filter(function (n) { return n !== d.get('ssid'); }); return { r: 'ok' }; }
+    if (path === '/api/host') { if (!/^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$/i.test(d.get('name'))) { return { r: 'badname' }; } host = d.get('name').toLowerCase(); return { r: 'ok' }; }
     if (path === '/api/appass') { appass = d.get('pw') ? 1 : 0; return { r: 'ok' }; }
   }
   window.fetch = function (url, opt) {

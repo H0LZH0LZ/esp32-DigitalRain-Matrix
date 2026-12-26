@@ -6,3 +6,4 @@ out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
 "${CXX:-g++}" -std=c++11 -O1 -g -Wall -Wextra -Wno-missing-field-initializers -fsanitize=address,undefined -fno-sanitize-recover \
   -o "$out/test" tests/test_rain.cpp FormulaRain/rain.cpp FormulaRain/moment.cpp FormulaRain/intro.cpp
 "$out/test"
+bash tests/names/run.sh

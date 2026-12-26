@@ -15,6 +15,7 @@
 #include "lgfx_config.h"
 #include "config.h"
 #include "button.h"
+#include "names.h"
 #include "net.h"
 #include "profiles.h"
 #include "rain.h"
@@ -94,7 +95,7 @@ static void showInfo(uint32_t now) {
 static void drawInfo() {
   const bool en = rain.get(P_LANG);
   String t;
-  if (net::online()) t += String(en ? "Home network" : "Heimnetz") + "\n>" + WiFi.SSID() + "\n>" + HOSTNAME + ".local\n>" + WiFi.localIP().toString() + "\n";
+  if (net::online()) t += String(en ? "Home network" : "Heimnetz") + "\n>" + WiFi.SSID() + "\n>" + names::host() + ".local\n>" + WiFi.localIP().toString() + "\n";
   if (net::apOn())   t += String(en ? "Setup Wi-Fi\n>" : "Setup-WLAN\n>") + AP_NAME + "\n>" + WiFi.softAPIP().toString() + "\n" +
                           (net::apPass().length() ? String(en ? "Password" : "Passwort") + "\n>" + net::apPass() + "\n"
                                                   : String(en ? "no password\n" : "ohne Passwort\n"));

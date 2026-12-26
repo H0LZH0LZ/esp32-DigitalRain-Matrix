@@ -293,6 +293,11 @@ h2.coll[aria-expanded=false]+*{display:none}
 <div class="inl"><input type="password" id="appw" autocomplete="new-password" maxlength="63"><button type="submit" class="sec" data-i="save">Speichern</button></div>
 <small data-i="h_appw">8–63 Zeichen, leer speichern = offen. Gilt ab dem nächsten Öffnen. Vergessen? BOOT lang drücken, das Display zeigt es an.</small>
 </form>
+<form id="f_host" autocomplete="off">
+<label for="host" data-i="host">Name im Netz</label>
+<div class="inl"><input type="text" id="host" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="submit" class="sec" data-i="save">Speichern</button></div>
+<small data-i="h_host">Buchstaben, Ziffern und Bindestrich. Mehrere Boards im selben Netz nummerieren sich selbst: Das erste heißt …-1.local, das nächste -2. Auf den Namen ohne Nummer hört das erste.</small>
+</form>
 </section>
 
 <h2 id="s_status">Status</h2>
@@ -391,7 +396,7 @@ window.ERKLAERUNGEN={"U=R·I":["Je größer Widerstand oder Strom, desto größe
 </script>
 <script>/* Demo: beantwortet die Anfragen der Einstellungsseite im Browser (statt FormulaRain/web.cpp) */
 (function () {
-  var real = window.fetch, t0 = Date.now(), nets = ['FRITZ!Box Demo'], appass = 0, paused = 0, p = null, presets = null, mode = 0, scanAt = 0;
+  var real = window.fetch, t0 = Date.now(), nets = ['FRITZ!Box Demo'], appass = 0, host = 'formelregen', paused = 0, p = null, presets = null, mode = 0, scanAt = 0;
   var found = [['FRITZ!Box Demo', -52, 0], ['Werkstatt', -64, 0], ['Labor E-Technik', -71, 0], ['Gast', -83, 1]];
   // Voreinstellungen wie FormulaRain/profiles.h; presets[0] sind die eigenen Einstellungen
   function modified() { for (var k in presets[mode]) { if (p[k][0] !== presets[mode][k]) { return 1; } } return 0; }
@@ -416,7 +421,7 @@ window.ERKLAERUNGEN={"U=R·I":["Je größer Widerstand oder Strom, desto größe
     if (path === '/api/moment' || path === '/api/time') { return { r: 'ok' }; }
     if (path === '/api/status') {
       var on = nets.length > 0;
-      return { online: +on, ssid: nets[0] || '', ip: on ? '192.168.178.42' : '', rssi: on ? -52 : 0, ap: +!on, appass: appass,
+      return { base: host, host: host + '-1', boards: [], online: +on, ssid: nets[0] || '', ip: on ? '192.168.178.42' : '', rssi: on ? -52 : 0, ap: +!on, appass: appass,
                fps: 50, heap: 118, up: Math.round((Date.now() - t0) / 1000) + 5400, v: 'Demo', time: new Date().toTimeString().slice(0, 5), nets: nets };
     }
     if (path === '/api/scan') { scanAt = Date.now(); return { running: 1 }; }
@@ -429,6 +434,7 @@ window.ERKLAERUNGEN={"U=R·I":["Je größer Widerstand oder Strom, desto größe
       return { r: 'ok' };
     }
     if (path === '/api/wifi/delete') { nets = nets.filter(function (n) { return n !== d.get('ssid'); }); return { r: 'ok' }; }
+    if (path === '/api/host') { if (!/^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$/i.test(d.get('name'))) { return { r: 'badname' }; } host = d.get('name').toLowerCase(); return { r: 'ok' }; }
     if (path === '/api/appass') { appass = d.get('pw') ? 1 : 0; return { r: 'ok' }; }
   }
   window.fetch = function (url, opt) {
@@ -455,7 +461,7 @@ hold:'Stays bright for',fade:'Fades within',linger:'Longer afterglow at the top'
 speed:'Speed',h_speed:'Fastest on the left, slowest on the right.',vary:'Different speeds of the columns',h_vary:'Applies to the rain and to the changing symbols. Far left: all columns run at the same speed. Far right: some very fast, some very slow.',backlight:'Display brightness',rotation:'Rotation',dlang:'Display language',h_dlang:'Applies to formulas (V instead of U in English), names, Wi-Fi info and start-up animation. Also changes when you switch the language of this page in the menu.',h_rotation:'On the board: short-press BOOT.',defs:'Reset everything to defaults',
 h_wifi:'Enter your Wi-Fi here to reach this page in your home network at http://formelregen.local. Without Wi-Fi the display works just the same, it is then set up through the setup Wi-Fi “Formelregen” only.',
 nets:'Saved networks',ssid:'Network name (SSID)',npw:'Password',h_npw:'Leave empty for open networks. Up to 8 networks, the board picks the strongest.',netsave:'Save network and connect',
-appw:'Password of the setup Wi-Fi',save:'Save',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Long-press BOOT, the display shows it.',loading:'Loading …',demo:'<b>Demo:</b> this is the page your board serves. Everything is simulated here, nothing is sent.'};
+appw:'Password of the setup Wi-Fi',save:'Save',host:'Name in the network',h_host:'Letters, digits and hyphens. Several boards on the same network number themselves: the first is called …-1.local, the next -2. The first one also answers to the name without a number.',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Long-press BOOT, the display shows it.',loading:'Loading …',demo:'<b>Demo:</b> this is the page your board serves. Everything is simulated here, nothing is sent.'};
 const $=id=>document.getElementById(id),doc=document.documentElement;
 let lang='de';
 const T=(de,en)=>lang==='en'?en:de;
@@ -575,7 +581,7 @@ $('recBtn').addEventListener('click',()=>{recHold=!recHold;recShow();recLoad()})
 if(window.IntersectionObserver)new IntersectionObserver(e=>{recSeen=e[e.length-1].isIntersecting;recLoad()}).observe($('recentBox'));else recSeen=true;
 setInterval(recLoad,2000);
 // ---- WLAN ----
-const MSG={ok:['Gespeichert ✓','Saved ✓'],invalid:['Name 1–32 Zeichen, Passwort leer oder 8–63 Zeichen','Name 1–32 characters, password empty or 8–63 characters'],
+const MSG={ok:['Gespeichert ✓','Saved ✓'],badname:['Nur Buchstaben, Ziffern und Bindestrich','Letters, digits and hyphens only'],invalid:['Name 1–32 Zeichen, Passwort leer oder 8–63 Zeichen','Name 1–32 characters, password empty or 8–63 characters'],
  full:['Liste voll (8 Netze), bitte erst eins löschen','List full (8 networks), please delete one first'],notfound:['Nicht gefunden','Not found']};
 async function post(u,d){let r=null;try{r=(await (await fetch(u,{method:'POST',body:new URLSearchParams(d)})).json()).r}catch(e){}
  if(!r)note(false,T('Keine Antwort vom Gerät','No answer from the device'));else note(r==='ok',T(...MSG[r]));if(r==='ok')loadStatus();return r==='ok'}
@@ -597,6 +603,7 @@ $('scanBtn').addEventListener('click',async()=>{scanBusy=true;scanText();const u
 const badPw=p=>p&&(p.length<8||p.length>63);
 $('f_net').addEventListener('submit',async e=>{e.preventDefault();const ssid=$('ssid').value.trim(),pw=$('npw').value;
  if(badPw(pw)){note(false,T(...MSG.invalid));return}if(await post('/api/wifi',{ssid,pw})){$('ssid').value='';$('npw').value=''}});
+$('f_host').addEventListener('submit',async e=>{e.preventDefault();$('host').blur();await post('/api/host',{name:$('host').value.trim()})});
 $('f_ap').addEventListener('submit',async e=>{e.preventDefault();const pw=$('appw').value;
  if(badPw(pw)){note(false,T('Passwort: leer oder 8–63 Zeichen','Password: empty or 8–63 characters'));return}if(await post('/api/appass',{pw}))$('appw').value=''});
 // ---- Status ----
@@ -604,7 +611,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function dur(s){const d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;return(d?d+T(' T. ',' d '):'')+h+T(' Std. ',' h ')+m+T(' Min.',' min')}
 function status(s){st=s;nets(s);const R=[],row=(k,v,c)=>R.push('<div class="srow"><div class="k">'+k+'</div><div class="v'+(c?' '+c:'')+'">'+v+'</div></div>');
  row(T('Heimnetz','Home network'),s.online?esc(s.ssid)+' ('+String(s.rssi).replace('-','−')+' dBm, '+bars(s.rssi)+')':T('nicht verbunden','not connected'),s.online?'ok':s.nets.length?'warn':'');
- if(s.online)row(T('Adresse','Address'),'formelregen.local<br>'+esc(s.ip));
+ if(s.online)row(T('Adresse','Address'),esc(s.host)+'.local<br>'+esc(s.ip));if(s.boards.length)row(T('Weitere Boards','Other boards'),s.boards.map(b=>'<a href="http://'+esc(b[1])+'/">'+esc(b[0])+'</a>').join('<br>'));if(document.activeElement!==$('host'))$('host').value=s.base;
  row(T('Setup-WLAN „Formelregen“','Setup Wi-Fi “Formelregen”'),s.ap?T('an','on')+', 192.168.4.1':T('aus','off'));
  row(T('Bildrate','Frame rate'),Math.round(s.fps)+' fps');row(T('Freier Speicher','Free memory'),s.heap+' KB');row(T('Uhrzeit','Time'),s.time||T('noch unbekannt','not known yet'));row(T('Laufzeit','Uptime'),dur(s.up));row('Firmware',esc(s.v));
  $('status').innerHTML=R.join('');$('apst').textContent=s.appass?T('gesetzt','set'):T('offen','open');$('mode').textContent=s.ap&&!s.online?T('Setup-WLAN','Setup Wi-Fi'):''}
