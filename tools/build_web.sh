@@ -25,6 +25,7 @@ mkdir -p docs/firmware
 cp "$build/bootloader.bin" "$build/partitions.bin" "$build/firmware.bin" docs/firmware/
 cp "$core/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin" docs/firmware/
 version="$(sed -n 's/.*FIRMWARE_VERSION "\(.*\)".*/\1/p' FormulaRain/config.h)"
+sed -i.bak -E "s/(<span class=\"ver\">v)[^<]*/\1$version/" docs/index.html && rm docs/index.html.bak
 # ?v=… an den Dateien: sonst liefert der Zwischenspeicher von GitHub Pages nach einem Update bis zu
 # 10 Minuten lang die alte Firmware zur neuen Versionsangabe
 sed -i.bak -E -e "s/\"version\": \".*\"/\"version\": \"$version\"/" -e "s/\.bin(\?v=[^\"]*)?\"/.bin?v=$version\"/" \

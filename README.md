@@ -12,8 +12,23 @@ dunkle Leiterbahn mit Schaltzeichen die Formeln. Gelesen wird von unten nach obe
 | <img src="docs/img/formelregen-stehend.gif" width="270" alt="Formeln bleiben stehen"> | <img src="docs/img/formelregen-laufend.gif" width="270" alt="Formeln laufen hinunter"> |
 | Nur das Licht läuft hinunter | Formel und Schweif wandern mit |
 
-**Projektseite** mit laufender Anzeige und Installation im Browser:
-<https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/>
+**[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/?lang=de)** · **[Demo](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/?lang=de)**
+
+> **Stand:** Firmware gebaut, Animation am PC geprüft, aber noch nicht am Board getestet.
+
+## Funktionen
+
+- 124 Formeln aus Grundlagen, Netzwerken, Feldern und Wechselstrom, jede auf der Projektseite kurz erklärt
+- Formeln bleiben stehen oder laufen hinunter, dazu Schaltzeichen auf einer Leiterbahn
+- Voreinstellungen, Formel des Augenblicks, Uhrzeit im Regen, Leuchtschein und Einschalt-Animation
+- Alle vier Drehrichtungen, Deutsch und Englisch, auch in der Schreibweise der Formeln
+
+## Installation
+
+- **Im Browser:** Projektseite in Chrome oder Edge am Computer öffnen, *Firmware installieren*.
+- **PlatformIO:** `pio run -t upload`
+- **Arduino IDE:** Bibliothek *LovyanGFX* installieren, `FormulaRain/FormulaRain.ino` öffnen,
+  Board *LilyGo T-Display-S3* wählen, hochladen.
 
 ## Bedienung
 
@@ -28,19 +43,10 @@ Das Board öffnet das WLAN **Formelregen** (ohne Passwort) mit einer Einstellung
 `http://192.168.4.1`: fertige Voreinstellungen (die eigenen bleiben gespeichert), Schaltzeichen, Anzahl und Helligkeit der
 Formeln, Fachgebiete, Tempo, Drehung, Formel des Augenblicks, Uhrzeit im Regen, Displaysprache Deutsch oder Englisch und mehr. Trägt man dort das eigene WLAN ein, ist die Seite
 im Heimnetz unter `http://formelregen.local` erreichbar.
-[Demo ohne Board](https://h0lzh0lz.github.io/esp32-DigitalRain-Matrix/demo/)
 
-## Installieren
+## Selbst bauen
 
-- **Im Browser:** Projektseite in Chrome oder Edge am Computer öffnen, *Firmware installieren*.
-- **PlatformIO:** `pio run -t upload`
-- **Arduino IDE:** Bibliothek *LovyanGFX* installieren, `FormulaRain/FormulaRain.ino` öffnen,
-  Board *LilyGo T-Display-S3* wählen, hochladen.
-
-> **Stand:** Die Firmware ist gebaut und die Animation am PC geprüft, aber noch nicht auf einem
-> echten T-Display-S3 getestet.
-
-## Eigene Formeln
+### Eigene Formeln
 
 In `FormulaRain/formulas.h`, eine Zeile pro Formel, bei Bedarf mit englischer Schreibweise (`V` statt `U`). Die Schreibweise (`I²`, `R_1`, `P_{ab}`) steht
 oben in der Datei. Dazu gehört ein kurzer Satz in `web/erklaerungen.txt`
@@ -53,7 +59,7 @@ python3 tools/make_gif.py     # die GIFs neu erzeugen (pip install pillow)
 bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install platformio ziglang)
 ```
 
-## Aufbau
+### Aufbau
 
 | Pfad | Inhalt |
 |---|---|
