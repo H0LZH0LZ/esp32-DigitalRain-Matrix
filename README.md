@@ -156,7 +156,7 @@ bash tools/build_web.sh       # Firmware und Webseite neu bauen (pip install pla
 
 ### Version
 
-Die letzte Stelle zählt von selbst: Jeder Commit mit einer Änderung an Code oder Webseite erhöht sie um eins, reine Text- und Doku-Änderungen nicht. Für einen größeren Schritt setzt man die Grundversion `FIRMWARE_VERSION` in `FormulaRain/config.h` von Hand, zum Beispiel auf `1.3.0`. `python3 tools/version.py` zeigt die aktuelle Nummer. Damit die neue Nummer auf der Projektseite ankommt, `tools/build_web.sh` ausführen und das Ergebnis mit committen.
+Die erste Stelle zeigt den Stand: `0` noch nicht am Board getestet, `1` getestet, `2` getestet und auf einem fremden Projekt aufgebaut. Die mittlere zählt größere Änderungen, die letzte kleinere. Diese zählt von selbst: Jeder Commit mit einer Änderung an Code oder Webseite erhöht sie um eins, reine Text- und Doku-Änderungen nicht. Für eine größere Änderung setzt man die Grundversion `FIRMWARE_VERSION` in `FormulaRain/config.h` von Hand, zum Beispiel auf `1.3.0`. `python3 tools/version.py` zeigt die aktuelle Nummer. Damit die neue Nummer auf der Projektseite ankommt, `tools/build_web.sh` ausführen und das Ergebnis mit committen.
 
 ## Herkunft und Lizenzen
 
