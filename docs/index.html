@@ -282,7 +282,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 </nav>
 
 <main>
- <h1><span class="ttl"><span data-l="de">Formelregen</span><span data-l="en">Formula Rain</span><span class="ver">v0.19.1</span></span></h1>
+ <h1><span class="ttl"><span data-l="de">Formelregen</span><span data-l="en">Formula Rain</span><span class="ver">v0.19.2</span></span></h1>
 
  <div class="grp" id="g-projekt">
   <h2 id="projekt"><span data-l="de">Projekt</span><span data-l="en">Project</span>
@@ -637,6 +637,7 @@ pio run -t upload</code></pre>
 <footer class="copy">© Christian Holz</footer>
 
 <script type="module" src="ewt/install-button.js"></script>
+<script src="demo/tasten.js"></script>
 <script src="erklaerungen.js?v=0af54318"></script>
 <script src="rain.js?v=3caf6179"></script>
 <script>
@@ -898,6 +899,14 @@ window.addEventListener('afterprint', function () {
   view.ready.then(function () { view.set('fall', 0); view.set('lang', lang() === 'en' ? 1 : 0); }).catch(function () {});
   second = new RainView($('#cvFall'));
   second.ready.then(function () { second.set('fall', 1); second.set('lang', lang() === 'en' ? 1 : 0); if (reduced.matches) { second.pause(true); } }).catch(function () {});
+  // Tasten am gezeichneten Board wie am Gerät: BOOT dreht um 90° weiter, KEY hält an
+  if (window.boardKeys) {
+    [[view, '#cvStay'], [second, '#cvFall']].forEach(function (x) {
+      var v = x[0], turn = 1;
+      boardKeys($(x[1]), { boot: function () { turn = (turn + 1) % 4; v.set('rotation', turn); }, key: function () { v.pause(!v.paused); },
+        text: { boot: ['Bild drehen', 'rotate the picture'], key: ['Regen anhalten', 'pause the rain'] } });
+    });
+  }
   view.ready.then(function () {
     ex = view.ex;
     if (reduced.matches) { view.pause(true); }   // bei „weniger Bewegung“ mit stehendem Bild beginnen

@@ -710,4 +710,8 @@ $('restartBtn').addEventListener('click',()=>call('/api/restart',{},T('Startet n
 $('facBtn').addEventListener('click',()=>{if(confirm(T('Wirklich alles löschen? Danach ist das Board nur noch über sein Setup-WLAN erreichbar.','Really delete everything? The board can then only be reached through its setup Wi-Fi.')))call('/api/reset',{},T('Gelöscht, startet neu …','Deleted, restarting …'))});
 function loadStatus(){clearTimeout(stT);loadLog();fetch('/api/status').then(r=>r.json()).then(status).catch(()=>{}).finally(()=>{stT=setTimeout(loadStatus,document.hidden?20000:5000)})}
 call('/api/time',{t:Date.now()});setLang(lang,true);load();loadStatus();spy();
-</script></body></html>
+</script><style>.btns:has(>#pauseBtn){display:none}</style>
+<script src="tasten.js"></script>
+<script>boardKeys('.pcb',{boot:function(){var r=[].slice.call(document.querySelectorAll('#rotation input'));r[(r.findIndex(function(x){return x.checked})+1)%r.length].click()},
+key:document.getElementById('pauseBtn'),text:{boot:['Bild drehen','rotate the picture'],key:['Regen anhalten','pause the rain']}})</script>
+</body></html>
