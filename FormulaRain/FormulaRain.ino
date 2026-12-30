@@ -113,7 +113,7 @@ static void drawInfo() {
   lcd.setFont(&fonts::DejaVu18);
   lcd.setTextColor(TFT_WHITE);
   lcd.setCursor(0, 4);
-  lcd.println(en ? "Formula Rain" : "Formelregen");
+  lcd.println(en ? "Formula Rain " FIRMWARE_VERSION : "Formelregen " FIRMWARE_VERSION);
   lcd.setFont(&fonts::DejaVu12);
   for (int a = 0, b; (b = t.indexOf('\n', a)) >= 0; a = b + 1) {
     const bool value = t[a] == '>';     // Werte grün, Überschriften weiß
