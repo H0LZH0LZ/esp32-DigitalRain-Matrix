@@ -6,6 +6,7 @@
 #include "../FormulaRain/formulas.h"
 #include "../FormulaRain/profiles.h"
 #include "../FormulaRain/symbols.h"
+#include "../FormulaRain/font_text.h"
 
 static int failed = 0;
 #define CHECK(ok, ...) do { if (!(ok)) { failed++; printf("FEHLER: " __VA_ARGS__); printf("\n"); } } while (0)
@@ -325,6 +326,17 @@ int main() {
   rain.set(P_FALL, 0);
   rain.resize(320, 170);
 
+  // WLAN-Info: auch mit langen Namen, Umlauten und langem Passwort vollständig im Bild
+  for (int quer = 0; quer <= 1; quer++) {
+    const int w = quer ? 320 : 170, h = quer ? 170 : 320;
+    std::vector<uint16_t> px(size_t(w) * h);
+    const int usual = drawInfo(px.data(), w, h, "Formula Rain 0.19.99", "Home network\n>Wohnzimmer Grün 2,4 GHz\n>formelregen-1.local\n>192.168.178.142\nSetup Wi-Fi\n>Formelregen\n>192.168.4.1\nPassword\n>MeinPasswort123\n", true);
+    CHECK(usual <= h, "WLAN-Info %s: %d Pixel hoch", quer ? "quer" : "hoch", usual);
+    CHECK(quer || usual == 4 + 24 + 9 * 16 || usual == 4 + 24 + 10 * 16, "WLAN-Info: Titel bricht um (%d)", usual);
+    drawInfo(px.data(), w, h, "Formelregen", ">WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW\n>WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW\n>\xE6\x97\xA5\xF0\n", true);
+  }
+  CHECK(textGlyph(TEXT_SMALL, 0x65E5).cp == '?', "unbekanntes Zeichen");
+
   // Formel des Augenblicks: jede Formel passt in beiden Sprachen und Formaten ins Bild
   for (int quer = 0; quer <= 1; quer++) {
     rain.resize(quer ? 320 : 170, quer ? 170 : 320);
@@ -335,6 +347,8 @@ int main() {
         FormulaRain::Layout l;
         CHECK(rain.layoutMoment(i, l), "Augenblick: %s passt nicht (%s)", FORMULAS[i].text, quer ? "quer" : "hoch");
         for (int k = 0; k < l.lines; k++) CHECK(l.lineWidth[k] <= rain.cols() * 17 + 6, "Augenblick: %s zu breit", FORMULAS[i].text);
+        for (int k = 0; k < l.textLines; k++) CHECK(l.textWidth[k] <= (quer ? 320 : 170), "Augenblick: Name %s zu breit", l.name);
+        for (const char* p = l.name; *p;) { const uint32_t cp = nextCodepoint(p); CHECK(textGlyph(TEXT_SMALL, cp).cp == cp, "Zeichen fehlt in font_text.h: %s", l.name); }
         tallest = l.height > tallest ? l.height : tallest;
       }
     }

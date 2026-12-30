@@ -148,7 +148,7 @@ bash tools/build_web.sh       # rebuilds firmware and page (pip install platform
 
 | Path | Content |
 |---|---|
-| `FormulaRain/` | firmware: `formulas.h` formulas, `symbols.h` symbols, `rain.cpp` animation, `moment.cpp` large formula and time, `intro.cpp` start-up animation, `original.cpp` original layout, `profiles.h` presets, `zones.h` time zones, `settings.h` settings, `net.cpp` Wi-Fi, `web.cpp` interface, `board.h` pins |
+| `FormulaRain/` | firmware: `formulas.h` formulas, `symbols.h` symbols, `rain.cpp` animation, `moment.cpp` large formula and time, `text.cpp` text and Wi-Fi info, `intro.cpp` start-up animation, `original.cpp` original layout, `profiles.h` presets, `zones.h` time zones, `settings.h` settings, `net.cpp` Wi-Fi, `web.cpp` interface, `board.h` pins |
 | `web/` | settings page of the board; `tools/gen_pages.py` turns it into firmware data and demo |
 | `docs/` | project page with web flasher and demo |
 | `emu/` | connects `rain.cpp` to the project page as WebAssembly |
@@ -163,5 +163,5 @@ The first digit shows the status: `0` not yet tested on the board, `1` tested, `
 Fork of [Digital Rain Animation](https://github.com/0015/TP_Arduino_DigitalRain_Anim) by Eric Nam
 (MIT, [License.txt](License.txt)); the original library in `src/` and `examples/` is unchanged
 ([guide](README.library.md)). Display: [LovyanGFX](https://github.com/lovyan03/LovyanGFX) (FreeBSD).
-Fonts: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and Raleway (SIL OFL 1.1). Browser
+Fonts: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) for the formulas and [Raleway](https://github.com/impallari/Raleway) for the other texts on the display and web page (SIL OFL 1.1). Browser
 installation: [ESP Web Tools](https://github.com/esphome/esp-web-tools) (Apache 2.0).

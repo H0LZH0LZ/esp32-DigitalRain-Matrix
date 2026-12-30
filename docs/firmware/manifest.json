@@ -1,15 +1,15 @@
 {
   "name": "Formelregen",
-  "version": "0.19.3",
+  "version": "0.19.4",
   "new_install_prompt_erase": true,
   "builds": [
     {
       "chipFamily": "ESP32-S3",
       "parts": [
-        { "path": "bootloader.bin?v=0.19.3", "offset": 0 },
-        { "path": "partitions.bin?v=0.19.3", "offset": 32768 },
-        { "path": "boot_app0.bin?v=0.19.3", "offset": 57344 },
-        { "path": "firmware.bin?v=0.19.3", "offset": 65536 }
+        { "path": "bootloader.bin?v=0.19.4", "offset": 0 },
+        { "path": "partitions.bin?v=0.19.4", "offset": 32768 },
+        { "path": "boot_app0.bin?v=0.19.4", "offset": 57344 },
+        { "path": "firmware.bin?v=0.19.4", "offset": 65536 }
       ]
     }
   ]

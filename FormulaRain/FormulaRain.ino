@@ -5,6 +5,7 @@
 //   symbols.h      die Schaltzeichen      web.cpp     Einstellungsseite
 //   rain.h/.cpp    Animation, Zeichnen    net.cpp     WLAN
 //   moment.cpp     große Formel, Uhrzeit   profiles.h  Voreinstellungen
+//   text.cpp       Text, WLAN-Info
 //   intro.cpp      Einschalt-Animation    original.cpp Original-Layout
 //
 // BOOT kurz: drehen       · lang: WLAN-Info anzeigen, Setup-WLAN öffnen
@@ -20,6 +21,7 @@
 #include "net.h"
 #include "profiles.h"
 #include "rain.h"
+#include "text.h"
 #include "web.h"
 #include "zones.h"
 
@@ -98,7 +100,7 @@ static void showInfo(uint32_t now) {
   infoText = "";
 }
 
-static void drawInfo() {
+static void updateInfo() {
   const bool en = rain.get(P_LANG);
   String t;
   if (net::online()) t += String(en ? "Home network" : "Heimnetz") + "\n>" + WiFi.SSID() + "\n>" + names::host() + ".local\n>" + WiFi.localIP().toString() + "\n";
@@ -108,18 +110,8 @@ static void drawInfo() {
   if (!t.length())   t = en ? "Connecting ...\n" : "Verbinde ...\n";
   if (t == infoText) return;            // nur bei Änderungen neu zeichnen
   infoText = t;
-  lcd.fillScreen(TFT_BLACK);
-  lcd.setTextWrap(true);
-  lcd.setFont(&fonts::DejaVu18);
-  lcd.setTextColor(TFT_WHITE);
-  lcd.setCursor(0, 4);
-  lcd.println(en ? "Formula Rain " FIRMWARE_VERSION : "Formelregen " FIRMWARE_VERSION);
-  lcd.setFont(&fonts::DejaVu12);
-  for (int a = 0, b; (b = t.indexOf('\n', a)) >= 0; a = b + 1) {
-    const bool value = t[a] == '>';     // Werte grün, Überschriften weiß
-    lcd.setTextColor(value ? lcd.color565(0, 255, 80) : TFT_WHITE);
-    lcd.println(t.substring(a + value, b));
-  }
+  drawInfo(frame, lcd.width(), lcd.height(), en ? "Formula Rain " FIRMWARE_VERSION : "Formelregen " FIRMWARE_VERSION, t.c_str(), true);
+  lcd.pushImage(0, 0, lcd.width(), lcd.height(), reinterpret_cast<const lgfx::swap565_t*>(frame));
 }
 
 static void buttons(uint32_t now) {
@@ -195,7 +187,7 @@ void loop() {
   }
   if (infoOn && now - infoSince > INFO_MS) infoOn = false;
   if (infoOn) {
-    drawInfo();
+    updateInfo();
   } else {
     rain.render(frame);
     lcd.pushImage(0, 0, lcd.width(), lcd.height(), reinterpret_cast<const lgfx::swap565_t*>(frame));

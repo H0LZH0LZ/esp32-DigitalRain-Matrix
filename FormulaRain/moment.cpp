@@ -4,8 +4,9 @@
 #include "config.h"
 #include "font.h"
 #include "font_large.h"
+#include "font_text.h"
 #include "formulas.h"
-#include "utf8.h"
+#include "text.h"
 
 namespace {
 constexpr int LINE_H = 42, TEXT_LINE = 18, GAP = 16, MARGIN = 6, INDEX_STEP = 10, EQUALS_PAD = 5;
@@ -52,23 +53,22 @@ bool FormulaRain::layoutMoment(int formula, Layout& l) const {
   l.lineWidth[l.lines] = width;
   l.lineEnd[l.lines++] = l.n;
 
-  const int maxChars = maxW / FONT_TEXT_W;
   const char* p = l.name;
   while (*p) {
     if (l.textLines == Layout::MAX_LINES) return false;
-    const char* end = p;                              // Ende des letzten ganzen Worts
-    int count = 0, endCount = 0;
+    const char* end = p;                              // Ende des letzten ganzen Worts, das noch passt
     for (const char* q = p;;) {
       const char* before = q;
       const uint32_t cp = nextCodepoint(q);
-      if (cp == 0 || cp == ' ') { end = before; endCount = count; }
-      if (cp == 0) break;
-      if (++count > maxChars) break;
+      if (cp && cp != ' ') continue;
+      if (textWidth(TEXT_SMALL, p, before) > maxW) break;
+      end = before;
+      if (!cp) break;
     }
     if (end == p) return false;                       // ein Wort ist breiter als das Bild
     l.text[l.textLines] = p;
     l.textEnd[l.textLines] = end;
-    l.textChars[l.textLines++] = endCount;
+    l.textWidth[l.textLines++] = textWidth(TEXT_SMALL, p, end);
     p = *end == ' ' ? end + 1 : end;
   }
   l.height = l.lines * LINE_H + GAP + l.textLines * TEXT_LINE;
@@ -138,13 +138,10 @@ void FormulaRain::drawMoment(uint16_t* buf, int m) const {
     }
   }
   y += GAP;
-  for (int line = 0; line < l.textLines; line++, y += TEXT_LINE) {
-    int x = (w_ - l.textChars[line] * FONT_TEXT_W) / 2;
-    for (const char* p = l.text[line]; p < l.textEnd[line]; x += FONT_TEXT_W) {
-      const int g = find(FONT_TEXT_CP, FONT_TEXT_N, nextCodepoint(p));
-      if (g >= 0) drawGlyph(buf, w_, h_, FONT_TEXT[g], FONT_TEXT_W, FONT_TEXT_H, x, y, level * 3 / 4, palette_[2]);
-    }
-  }
+  uint16_t colors[16];
+  for (int a = 0; a < 16; a++) colors[a] = palette_[2][a * (level * 3 / 4) / 15];
+  for (int line = 0; line < l.textLines; line++, y += TEXT_LINE)
+    drawText(buf, w_, h_, TEXT_SMALL, (w_ - l.textWidth[line]) / 2, y, l.text[line], l.textEnd[line], colors);
 }
 
 // ---- Uhrzeit als Tropfen ----------------------------------------------------

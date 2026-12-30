@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
-code="FormulaRain/rain.cpp FormulaRain/moment.cpp FormulaRain/intro.cpp FormulaRain/original.cpp"
+code="FormulaRain/rain.cpp FormulaRain/moment.cpp FormulaRain/text.cpp FormulaRain/intro.cpp FormulaRain/original.cpp"
 
 build_and_run() {   # Name, weitere Compiler-Optionen
   # shellcheck disable=SC2086

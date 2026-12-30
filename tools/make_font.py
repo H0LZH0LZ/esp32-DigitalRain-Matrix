@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Erzeugt FormulaRain/font.h, font_large.h und font_halo.h: genau die Zeichen, die in formulas.h vorkommen.
+Dazu font_text.h: Raleway Bold (docs/schnellstart/fonts/) für den Namen der Formel des Augenblicks und die WLAN-Info.
 
     pip install pillow fonttools
     python3 tools/make_font.py [JetBrainsMono-Bold.ttf]
@@ -21,7 +22,9 @@ ROOT = Path(__file__).resolve().parent.parent
 BIG = dict(size=18, w=11, h=20, base=15)     # Kasten und Grundlinie in Pixeln
 SMALL = dict(size=10, w=6, h=11, base=8)
 XL = dict(size=32, w=20, h=38, base=29)      # Formel des Augenblicks
-TEXT = dict(size=12, w=7, h=16, base=12)     # ... und ihr Name
+RALEWAY = ROOT / "docs/schnellstart/fonts/Raleway-Bold.ttf"
+TEXT = (("SMALL", 13, 12), ("TITLE", 16, 15))   # Größe und Grundlinie: Fließtext, Titel der WLAN-Info
+TEXT_CHARS = [chr(c) for c in (*range(32, 127), *range(0xC0, 0x100))] + list("ẞŒœ–…„“”‘’")
 CLOCK = "0123456789:"
 TITLE = "FORMELREGENFORMULARAIN"                      # Einschalt-Animation (intro.cpp)
 HALO_PAD = 5                                 # Leuchtschein: so viele Pixel über das Zeichen hinaus
@@ -80,12 +83,40 @@ def halo(ttf, ch):
     return [px[i] << 4 | px[i + 1] for i in range(0, len(px), 2)]
 
 
+def text_font(names):
+    """Raleway, Zeichen verschieden breit, gleich hohe Ziffern (lnum)"""
+    chars = sorted(set(TEXT_CHARS) | set(names))
+    missing = set(chars) - {chr(c) for c in TTFont(RALEWAY).getBestCmap()}
+    if missing:
+        sys.exit(f"Nicht in Raleway: {' '.join(sorted(missing))}")
+    out = ["// ERZEUGT von tools/make_font.py aus Raleway Bold – nicht von Hand ändern.",
+           "// SIL Open Font License 1.1 (LICENSE.Raleway). 4 Bit Deckkraft je Pixel.", "#pragma once", '#include "text.h"', ""]
+    for name, size, base in TEXT:
+        font = ImageFont.truetype(str(RALEWAY), size, layout_engine=ImageFont.Layout.RAQM)
+        glyphs, bits = [], []
+        for ch in chars:
+            x0, y0, x1, y1 = font.getbbox(ch, anchor="ls", features=["lnum"])
+            w, h = x1 - x0, y1 - y0
+            px = []
+            if w and h:
+                img = Image.new("L", (w, h))
+                ImageDraw.Draw(img).text((-x0, -y0), ch, font=font, fill=255, anchor="ls", features=["lnum"])
+                px = [round(v / 17) for v in img.tobytes()]
+            glyphs.append(f"{{0x{ord(ch):04X},{w},{h},{x0},{base + y0},{round(font.getlength(ch, features=['lnum']) * 16)},{len(bits)}}}")
+            bits += [px[i] << 4 | (px[i + 1] if i + 1 < len(px) else 0) for i in range(0, len(px), 2)]
+        out += [f"static const TextGlyph TEXT_{name}_G[] = {{"] + ["  " + ",".join(glyphs[i:i + 8]) + "," for i in range(0, len(glyphs), 8)]
+        out += ["};", f"static const uint8_t TEXT_{name}_BITS[] = {{"] + ["  " + ",".join(map(str, bits[i:i + 40])) + "," for i in range(0, len(bits), 40)]
+        out += ["};", f"static const TextFont TEXT_{name} = {{TEXT_{name}_G, {len(chars)}, TEXT_{name}_BITS}};", ""]
+        print(f"TEXT_{name}: {len(chars)} Zeichen, {len(bits) + 12 * len(chars)} Bytes")
+    (ROOT / "FormulaRain/font_text.h").write_text("\n".join(out), encoding="utf-8")
+
+
 def main():
     ttf = Path(sys.argv[1]).read_bytes() if len(sys.argv) > 1 else urllib.request.urlopen(URL).read()
     cmap = TTFont(io.BytesIO(ttf)).getBestCmap()
     big, small, xl, names = used_chars()
     for file, fonts in (("font.h", (("BIG", BIG, big), ("SMALL", SMALL, small))),
-                        ("font_large.h", (("XL", XL, xl), ("TEXT", TEXT, names)))):
+                        ("font_large.h", (("XL", XL, xl),))):
         out = ["// ERZEUGT von tools/make_font.py aus JetBrains Mono Bold – nicht von Hand ändern.",
                "// Copyright 2020 The JetBrains Mono Project Authors, SIL Open Font License 1.1",
                "// (LICENSE.JetBrainsMono). 4 Bit Deckkraft je Pixel, zeilenweise, linkes Pixel oben.",
@@ -102,6 +133,8 @@ def main():
             out += ["};", ""]
             print(f"{name}: {len(chars)} Zeichen, {len(chars) * size} Bytes")
         (ROOT / "FormulaRain" / file).write_text("\n".join(out), encoding="utf-8")
+
+    text_font(names)
 
     w, h = BIG["w"] + 2 * HALO_PAD, BIG["h"] + 2 * HALO_PAD
     out = ["// ERZEUGT von tools/make_font.py – nicht von Hand ändern. Leuchtschein zu den Zeichen in FONT_BIG,",

@@ -49,7 +49,7 @@ public:
     static constexpr int MAX_LINES = 5;
     Token token[MAX_ROWS];
     int   n = 0, lines = 0, textLines = 0, height = 0;
-    int   lineEnd[MAX_LINES] = {}, lineWidth[MAX_LINES] = {}, textChars[MAX_LINES] = {};
+    int   lineEnd[MAX_LINES] = {}, lineWidth[MAX_LINES] = {}, textWidth[MAX_LINES] = {};
     const char* name = "";
     const char* text[MAX_LINES] = {};
     const char* textEnd[MAX_LINES] = {};
